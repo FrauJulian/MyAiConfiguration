@@ -1,6 +1,6 @@
 ---
 name: plugin-workflow
-description: MUST use at session start/resume, task changes, and development phase transitions to coordinate installed workflow, UI, and communication plugins.
+description: MUST use for development tasks (code, script, hook, configuration, or UI changes; debugging; code review), on their resume, and at phase transitions to coordinate installed workflow, UI, and communication plugins. Not for questions or documentation and instruction-text changes.
 ---
 
 # Plugin Workflow
@@ -18,7 +18,7 @@ MUST load `using-superpowers` for development tasks and the matching skill befor
 - Review requests/feedback: `requesting-code-review`/`receiving-code-review`.
 - Completion claims: `verification-before-completion`, with matching evidence.
 
-Keep Context7 checkpoints within this workflow. Existing authorization stands; ask only about material unresolved decisions. Plugin defaults do not authorize commits, publishing, or additional approval rounds.
+Keep Context7 checkpoints within this workflow. Existing authorization stands; ask only about material unresolved decisions. Plugin defaults do not authorize commits, publishing, branch creation or switching, worktree creation, or additional approval rounds.
 
 ## Ponytail: implementation and review
 

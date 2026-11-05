@@ -196,6 +196,8 @@ for client in codex claude; do
   compact_script=record-compact.sh
   pointer_script=show-session-state-pointer.sh
   qmd_warm_script=qmd-warm.sh
+  correction_prompt_script=show-correction-prompt.sh
+  completion_evidence_script=check-completion-evidence.sh
   if [ "$shell" = powershell ]; then
     command='__POWERSHELL_COMMAND__'
     script=flashbang.ps1
@@ -203,6 +205,8 @@ for client in codex claude; do
     compact_script=Record-Compact.ps1
     pointer_script=Show-SessionStatePointer.ps1
     qmd_warm_script=Start-QmdWarm.ps1
+    correction_prompt_script=Show-CorrectionPrompt.ps1
+    completion_evidence_script=Check-CompletionEvidence.ps1
   fi
   path="$output/$client-$shell/$file"
   content=$(<"$path")
@@ -220,6 +224,8 @@ for client in codex claude; do
   content=${content//__COMPACT_SCRIPT__/$compact_script}
   content=${content//__SESSION_POINTER_SCRIPT__/$pointer_script}
   content=${content//__QMD_WARM_SCRIPT__/$qmd_warm_script}
+  content=${content//__CORRECTION_PROMPT_SCRIPT__/$correction_prompt_script}
+  content=${content//__COMPLETION_EVIDENCE_SCRIPT__/$completion_evidence_script}
   content=${content//__STATUSLINE_COMMAND__/$command}
   content=${content//__STATUSLINE_SCRIPT__/$statusline_script}
   content=${content//__CLAUDE_SANDBOX__/$sandbox}

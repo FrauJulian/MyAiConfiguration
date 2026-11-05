@@ -1,6 +1,6 @@
 ---
 name: semantic-search
-description: MUST apply before EVERY repository search or lookup, including direct reads, exact matches, and follow-up searches. Route known identifiers to direct reads or rg; run semantic retrieval first for unknown identifiers and behavior questions.
+description: MUST apply before open repository searches - run semantic retrieval first for unknown identifiers and behavior questions. Not needed for known paths, symbols, or exact strings, which use direct reads or rg.
 ---
 
 # Semantic Search
@@ -9,7 +9,7 @@ Search the current Git repository, plus the user's registered QMD collections, b
 
 ## Rule
 
-Apply `research`, `repository-research`, and this routing rule before each repository lookup. Known exact identifiers, paths, or strings use direct reads or `rg` under the same research checks. Unknown identifiers require semantic retrieval first; guessed keywords are not known identifiers. Reevaluate the route for every follow-up query. Reuse instructions already in context.
+Apply `research`, `repository-research`, and this routing rule before each open repository search. Known exact identifiers, paths, or strings use direct reads or `rg` without loading these skills. Unknown identifiers require semantic retrieval first; guessed keywords are not known identifiers. Reevaluate the route for every follow-up query. Reuse instructions already in context.
 
 ## Run
 

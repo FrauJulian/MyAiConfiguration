@@ -1,11 +1,11 @@
 ---
 name: repository-research
-description: MUST use before EVERY repository search or lookup, including direct reads, file discovery, exact strings, known symbols, familiar areas, and follow-up searches in any workflow; also before repository changes, reviews, or answers.
+description: MUST use before open repository searches - unknown locations or identifiers, behavior questions, and cross-file tracing for changes, reviews, or answers. Not needed for direct reads of known paths or exact matches of known identifiers.
 ---
 
 # Repository Research
 
-Apply `research` and this skill to every repository lookup. Earlier inspection and known identifiers do not waive the workflow. Reuse loaded instructions, but check the question, scope, and evidence for each lookup. Ground changes and answers in current files.
+Apply `research` and this skill to open repository searches. Direct reads of known paths and exact matches of known identifiers need no skill load. Reuse loaded instructions, but check the question, scope, and evidence for each lookup. Ground changes and answers in current files.
 
 ## Workflow
 

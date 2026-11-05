@@ -93,8 +93,9 @@ Examples of valid commit messages:
 
 ## Branches
 
-* Do not create a branch unless explicitly requested.
-* Do not switch branches unless necessary for the requested task.
+* Never create a branch without first asking the user and receiving approval.
+* Never switch branches without first asking the user and receiving approval, even when the task appears to require it.
+* Never create a worktree without first asking the user and receiving approval.
 * Never delete branches unless explicitly requested.
 * Never rename branches unless explicitly requested.
 * Never assume the target branch for a merge, rebase, or push.
@@ -159,6 +160,8 @@ The agent must not autonomously:
 * amend commits
 * create pull requests
 * create or delete tags
+* create or switch branches
+* create worktrees
 * delete branches
 * rewrite Git history
 * discard working-tree changes
