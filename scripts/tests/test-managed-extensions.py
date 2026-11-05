@@ -336,6 +336,31 @@ class CommandTests(unittest.TestCase):
                 result = extensions.run_command([str(executable), 'plugin', 'list', '--json'], True, home)
             self.assertEqual([str(home / '.codex'), str(home / '.claude')], result.splitlines())
 
+    def test_global_npm_cli_is_found_when_its_directory_is_not_on_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            prefix = Path(temporary)
+            bin_dir = prefix if os.name == 'nt' else prefix / 'bin'
+            bin_dir.mkdir(exist_ok=True)
+            tool = bin_dir / ('mcporter.cmd' if os.name == 'nt' else 'mcporter')
+            tool.write_text('@echo off\n' if os.name == 'nt' else '#!/bin/sh\n')
+            tool.chmod(0o700)
+            real_which = shutil.which
+
+            def which(name, mode=os.F_OK | os.X_OK, path=None):
+                if path is None:
+                    return '/usr/bin/npm' if name == 'npm' else None
+                return real_which(name, mode, path)
+
+            prefix_result = subprocess.CompletedProcess(['npm'], 0, stdout=f'{prefix}\n', stderr='')
+            with patch.object(extensions.shutil, 'which', side_effect=which), \
+                    patch.object(extensions.subprocess, 'run', return_value=prefix_result):
+                found = extensions.find_executable('mcporter')
+            self.assertEqual(Path(found).resolve(), tool.resolve())
+
+    def test_missing_cli_stays_missing_without_npm(self):
+        with patch.object(extensions.shutil, 'which', return_value=None):
+            self.assertIsNone(extensions.find_executable('mcporter'))
+
 
 if __name__ == '__main__':
     unittest.main()

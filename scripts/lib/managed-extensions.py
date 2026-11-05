@@ -55,8 +55,27 @@ def atomic_write(path, data):
             temporary.unlink(missing_ok=True)
 
 
+def find_executable(name):
+    found = shutil.which(name)
+    if found or name == 'npm':
+        return found
+    # npm's global bin directory is often missing from PATH right after a Node.js setup on Windows,
+    # so a CLI this setup just installed globally (such as mcporter) would not be found otherwise.
+    npm = shutil.which('npm')
+    if npm is None:
+        return None
+    try:
+        prefix = subprocess.run([npm, 'prefix', '--global'], stdin=subprocess.DEVNULL, capture_output=True,
+                                text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if not prefix:
+        return None
+    return shutil.which(name, path=prefix if os.name == 'nt' else os.path.join(prefix, 'bin'))
+
+
 def run_command(arguments, summary=False, home=None):
-    executable = shutil.which(arguments[0])
+    executable = find_executable(arguments[0])
     if executable is None:
         raise ValueError(f'{arguments[0]} CLI is required to manage plugins.')
     environment = os.environ.copy()

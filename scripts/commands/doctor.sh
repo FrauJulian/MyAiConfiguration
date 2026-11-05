@@ -36,6 +36,20 @@ for tool in codex claude; do
   else result WARN "$tool unavailable"; fi
 done
 command -v jq >/dev/null && result PASS 'jq available for Claude Bash status line' || result WARN 'jq unavailable; Claude Bash status line is disabled'
+# Globally installed npm CLIs (qmd, mcporter) must be callable by agents, so npm's global bin directory belongs on PATH.
+if command -v npm >/dev/null 2>&1; then
+  npm_prefix=$(npm prefix --global 2>/dev/null | tr -d '' | tail -n 1)
+  if [ -n "$npm_prefix" ]; then
+    case "$(uname -s 2>/dev/null)" in
+      MINGW*|MSYS*|CYGWIN*) npm_bin=$(cygpath -u "$npm_prefix" 2>/dev/null || printf '%s' "$npm_prefix") ;;
+      *) npm_bin="$npm_prefix/bin" ;;
+    esac
+    case ":$PATH:" in
+      *":$npm_bin:"*|*":$npm_bin/:"*) result PASS "npm global bin directory is on PATH ($npm_bin)" ;;
+      *) result WARN "npm global bin directory $npm_bin is not on PATH; agents cannot call globally installed CLIs such as mcporter. Add it to your user PATH and restart the terminal." ;;
+    esac
+  fi
+fi
 if resolve_python; then
   result PASS "Python available ($(python_display))"
 else

@@ -20,7 +20,7 @@ WINDOWS = os.name == 'nt'
 
 def run(arguments, env=None, timeout=1800, check=True):
     result = subprocess.run(arguments, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace',
-                            timeout=timeout, shell=WINDOWS and arguments[0] in ('npm', 'qmd'))
+                            timeout=timeout, shell=WINDOWS and arguments[0] == 'npm')
     if check and result.returncode != 0:
         raise ValueError(f'{" ".join(arguments[:3])} failed: {(result.stderr or result.stdout).strip()[-300:]}')
     return result.stdout
@@ -93,6 +93,12 @@ class Setup:
 
     def node(self, script, *arguments, env=None, timeout=1800):
         return self.run(['node', str(self.scripts / script), *arguments], env=env, timeout=timeout)
+
+    def qmd_cli(self, *arguments, timeout=1800):
+        # Run the CLI through node from the global package, as qmd-lib.mjs does, so it also works
+        # when npm's global bin directory is not on PATH (common on Windows right after install).
+        package = os.environ.get('QMD_PACKAGE_DIR') or str(Path(self.run(['npm', 'root', '--global']).strip()) / '@tobilu' / 'qmd')
+        return self.run(['node', str(Path(package) / 'dist' / 'cli' / 'qmd.js'), *arguments], timeout=timeout)
 
     def package_installed(self):
         # npm list exits non-zero on tree problems (ELSPROBLEMS) but still prints valid JSON.
@@ -180,7 +186,7 @@ class Setup:
             state['models_block'] = True
             atomic_json(self.state_path, state)
         before = {p.name for p in self.models.iterdir()} if self.models.is_dir() else set()
-        self.run(['qmd', 'pull'], timeout=3600)
+        self.qmd_cli('pull', timeout=3600)
         after = {p.name for p in self.models.iterdir()} if self.models.is_dir() else set()
         state['owned_models'] = sorted(set(state['owned_models']) | (after - before))
         atomic_json(self.state_path, state)
@@ -228,7 +234,7 @@ class Setup:
         for name in names:
             if re.fullmatch(r'repo-[0-9a-f]{12}', name):
                 try:
-                    self.run(['qmd', 'collection', 'remove', name])
+                    self.qmd_cli('collection', 'remove', name)
                 except (ValueError, subprocess.SubprocessError):
                     pass
         if state['models_block'] and self.scripts.joinpath('qmd-config.mjs').exists():
