@@ -10,5 +10,6 @@ For Java or JVM work, open only the topic rules relevant to the task. Follow the
 | Async work and concurrency | `references/async-and-concurrency.md` | `rules-java-async-and-concurrency` |
 | Performance | `references/performance.md` | `rules-java-performance` |
 | Security | `references/security.md` | `rules-java-security` |
+| Spring Boot and Spring Security | `references/spring.md` | `rules-java-spring` |
 | Validation, errors, and logging | `references/safety-and-errors.md` | `rules-java-safety-and-errors` |
 | Tests, dependencies, and build diagnostics | `references/testing-and-dependencies.md` | `rules-java-testing-and-dependencies` |

@@ -121,7 +121,7 @@ class RemoveCustomizationTests(unittest.TestCase):
         for name in ('remove-credentials.ps1', 'remove-credentials.sh'):
             shutil.copy2(ROOT / 'scripts' / 'commands' / name, commands / name)
         shutil.copy2(ROOT / 'scripts/lib/install-targets.ps1', library / 'install-targets.ps1')
-        (library / 'credentials.ps1').write_text('''
+        (library / 'with-credential.ps1').write_text('''
 function Assert-CredentialKey { param([string]$Value)
     if ($Value -notmatch '^[A-Za-z_][A-Za-z0-9_]{0,127}$') { throw 'Invalid credential key.' }
 }

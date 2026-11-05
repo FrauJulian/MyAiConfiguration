@@ -2,7 +2,8 @@
 
 Apply these rules when defining TypeScript types, public function contracts, or domain data models.
 
-* Prefer `strict: true`, precise types, and `unknown` for values whose shape has not been validated. Avoid `any`, broad assertions, and non-null assertions that hide uncertainty.
+* Keep `strict` enabled (the default since TypeScript 6.0; set it explicitly on older versions) and never weaken it to make code compile. Enable `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` for new projects where the codebase allows it.
+* Use precise types and `unknown` for values whose shape has not been validated. Avoid `any`, broad assertions, and non-null assertions that hide uncertainty. Use `satisfies` to check a literal against a type without widening it.
 * Model variants with discriminated unions and use literal unions for constrained values. Make invalid states difficult to represent.
 * Prefer `readonly` and immutable data when mutation is unnecessary. Use interfaces for implementation contracts or declaration merging; use type aliases for unions and compositions.
 * Give exported APIs, callbacks, and non-trivial functions explicit contracts; rely on inference for simple local values where it keeps code clearer.

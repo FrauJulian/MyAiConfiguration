@@ -2,7 +2,7 @@
 
 Apply these rules when designing public APIs, service boundaries, or application structure.
 
-* Give APIs explicit request, response, and error contracts. Validate external input at the boundary without scattering redundant checks through trusted internal code.
+* Give APIs explicit request, response, and error contracts. Validate external input at the boundary without scattering redundant format checks through trusted internal code; authorization, ownership, and tenant scoping are never such redundant checks.
 * Separate transport models, domain models, and persistence entities. Accept only fields callers may set and return only fields they may read.
 * Authorize the specific resource and operation where data is accessed or changed. Preserve ownership and tenant scope across alternate paths and background work.
 * Bound payloads, page sizes, query complexity, and operation cost. Use pagination or streaming for potentially large results.

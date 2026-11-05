@@ -1,3 +1,4 @@
+. (Join-Path $PSScriptRoot '../../shared/hooks/scripts/Resolve-Python.ps1')
 function Invoke-PluginCommand {
     param(
         [Parameter(Mandatory=$true)][string]$Command,
@@ -161,7 +162,7 @@ function Invoke-ManagedExtensions {
     if ($Update) { $arguments += '--update' }
     if ($Summary) { $arguments += '--summary' }
     if ($PSBoundParameters.ContainsKey('Entries')) { $arguments += '--selected'; $arguments += @($Entries | ForEach-Object { $_.name }) }
-    & python @arguments
+    Invoke-Python @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Managed extension reconciliation failed.' }
 }
 

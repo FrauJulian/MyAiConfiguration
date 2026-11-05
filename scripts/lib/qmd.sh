@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck source=../../shared/hooks/scripts/resolve-python.sh
+. "$(dirname -- "${BASH_SOURCE[0]}")/../../shared/hooks/scripts/resolve-python.sh"
+resolve_python || true
 
 sync_qmd() {
   local root=$1 client=$2 home_path=$3 enabled=$4 dry_run=$5 update=$6 summary=${7:-false}
@@ -6,7 +9,7 @@ sync_qmd() {
   [ "$dry_run" != true ] || arguments+=(--dry-run)
   [ "$update" != true ] || arguments+=(--update)
   [ "$summary" != true ] || arguments+=(--summary)
-  python3 "${arguments[@]}"
+  run_python "${arguments[@]}"
 }
 
 test_qmd_device() {
@@ -14,7 +17,7 @@ test_qmd_device() {
   local arguments=("$root/scripts/lib/qmd.py" benchmark --root "$root" --home "$home_path")
   [ "$summary" != true ] || arguments+=(--summary)
   local status
-  if python3 "${arguments[@]}" >&2; then return 0; else status=$?; fi
+  if run_python "${arguments[@]}" >&2; then return 0; else status=$?; fi
   [ "$status" -eq 2 ] && return 1
   return 2
 }

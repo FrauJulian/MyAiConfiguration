@@ -1,13 +1,12 @@
 # C# Security
 
-Apply these rules when implementing or reviewing security-sensitive .NET code. Load the matching shared security rule for the affected API, identity, data, file, network, cryptographic, or dependency boundary as well.
+Apply these rules when implementing or reviewing security-sensitive .NET code. Load the shared security rule for each affected boundary (API, auth, web, data, files, network, crypto, supply chain, AI); this file adds only .NET specifics.
 
-* Use parameterized database APIs. If a query identifier or sort expression cannot be parameterized, select it from a fixed allowlist; never concatenate untrusted input into SQL.
-* For file access, canonicalize the resolved path and verify it remains inside the authorized root. Account for reparse points and symlinks when the attacker can affect directory contents.
-* For process execution, avoid a shell. Pass executable and arguments separately using APIs supported by the target framework, validate each argument, and restrict executable paths.
-* Deserialize into explicit DTOs or allowlisted types. Avoid unsafe polymorphic type activation and unbounded object graphs for untrusted data.
-* Apply timeouts to regular expressions that evaluate untrusted input and prefer patterns with predictable complexity.
-* Keep secrets in an approved secret store or protected configuration source. Never embed them in assemblies, client bundles, or source.
-* Use platform TLS and established cryptographic APIs. Do not create custom cryptography or disable certificate validation; use cryptographically secure randomness for security tokens.
-* Use framework output encoding and safe APIs for HTML, XML, and other interpreters. Do not build executable markup or queries from untrusted strings.
-* Review security-sensitive changes with tests for rejected, malformed, oversized, unauthenticated, and cross-tenant inputs, as applicable.
+* Use parameters with ADO.NET (`SqlParameter`) and EF Core (`FromSql` or `FromSqlInterpolated`, never concatenation into `FromSqlRaw` or `ExecuteSqlRaw`). Select dynamic identifiers and sort expressions from a fixed allowlist.
+* Resolve file paths with `Path.GetFullPath(Path.Combine(root, input))` and require the result to start with the root plus a trailing directory separator, using `StringComparison.OrdinalIgnoreCase` on Windows. Account for reparse points and symlinks when the attacker can affect directory contents.
+* For process execution, set `ProcessStartInfo.UseShellExecute = false` explicitly (its default is `true` on .NET Framework), start the executable by absolute path, and pass arguments through `ArgumentList` (.NET Core 2.1+). On .NET Framework, build `Arguments` with correct Windows argument escaping instead of ad-hoc quoting. Never pass untrusted arguments to `.bat` or `.cmd` targets, because `cmd.exe` re-parses them; validate each argument against an allowlist.
+* Deserialize into explicit DTOs or allowlisted types. Prefer `System.Text.Json` and allow polymorphism only through registered `[JsonDerivedType]` types. For untrusted data never use `BinaryFormatter` (it throws since .NET 9; do not restore it through the unsupported compatibility package), `NetDataContractSerializer`, `SoapFormatter`, `LosFormatter`, or Newtonsoft.Json `TypeNameHandling` other than `None`. Bound object-graph depth and size.
+* For regular expressions on untrusted input on .NET 7+, use `RegexOptions.NonBacktracking` when the pattern needs no backreferences or lookarounds; otherwise pass an explicit match timeout, because there is none by default. Declare regexes with `[GeneratedRegex]` on .NET 7+.
+* Use `RandomNumberGenerator` for security values and `CryptographicOperations.FixedTimeEquals` for comparing secrets. Never return `true` unconditionally from `ServerCertificateCustomValidationCallback` or `RemoteCertificateValidationCallback`.
+* Keep secrets in user secrets during development and in a secret store such as Azure Key Vault in deployed environments; use ASP.NET Core Data Protection for application-level protection of payloads. Never embed secrets in assemblies or client bundles.
+* Use Razor's automatic encoding and `System.Text.Encodings.Web` encoders; avoid `Html.Raw` and `MarkupString` with untrusted content.

@@ -1,3 +1,7 @@
+# UI Visual Design, Accessibility, and Responsive Layout
+
+Apply these rules when choosing layout, typography, color, focus behavior, accessibility, or responsive behavior.
+
 ## Visual Design
 
 * Prefer modern, clean and restrained visual design.

@@ -1,4 +1,4 @@
-## Decision Rule
+# Decision Rule
 
 * Gather evidence from the repository, available tooling, and current technical sources before making technical decisions.
 * Make technical implementation and code-style decisions independently when existing code, reliable documentation, or established standards provide sufficient evidence and the decision is reversible.

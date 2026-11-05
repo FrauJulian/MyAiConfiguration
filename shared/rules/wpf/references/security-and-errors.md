@@ -1,53 +1,37 @@
+# WPF Security, Errors, and Validation
+
+Apply these rules when a WPF application handles secrets, files, processes, untrusted data, exceptions, logging, or input validation. Load the C# security rule and the shared security rules as well.
+
 ## Security
 
-* Treat all external input as untrusted.
-* Never expose secrets, credentials or tokens in UI code.
-* Do not store secrets in configuration files committed to source control.
-* Avoid leaking sensitive information through logs, dialogs or exception messages.
-* Validate file paths and external resources.
-* Do not execute external processes or files without explicit validation.
-* Avoid insecure deserialization.
-* Do not weaken TLS, authentication or certificate validation.
-* Prefer secure defaults.
-* Never disable security controls for convenience.
+* A desktop client cannot keep a secret from its user. Never ship service credentials or API keys in the application; use per-user authentication (for example MSAL with the Windows broker) and server-side authorization.
+* Store user tokens and other per-user secrets with DPAPI (`ProtectedData` with `DataProtectionScope.CurrentUser`) or Windows Credential Manager, never in plain settings, `app.config`, or files.
+* Follow the C# deserialization rule. Never pass untrusted XAML to `XamlReader.Load` or `XamlReader.Parse`, which can instantiate arbitrary types, and treat clipboard and drag-and-drop payloads from other processes as untrusted input.
+* Run with standard user rights; request elevation only for the specific operation that needs it, never for the whole application.
 
 ## File and Process Access
 
-* Validate file paths before use.
-* Avoid assuming files or directories exist.
-* Handle permissions and locked files gracefully.
-* Avoid arbitrary shell execution.
-* Quote and validate process arguments safely.
-* Do not concatenate untrusted input into shell commands.
-* Avoid elevated privileges unless explicitly required.
-* Clean up temporary files when appropriate.
+* Resolve and validate file paths as the C# security rule defines before use.
+* Do not assume files or directories exist; handle missing files, permissions, and locked files with clear user feedback.
+* Start processes as the C# security rule defines: `UseShellExecute = false` set explicitly (it defaults to `true` on .NET Framework), an absolute executable path, `ArgumentList` on .NET Core 2.1+, and no untrusted arguments to `.bat` or `.cmd` targets.
+* Create temporary files with `Path.GetTempFileName` or a private directory and delete them when done.
 
 ## Error Handling
 
-* Handle expected errors explicitly.
-* Do not swallow exceptions.
-* Preserve useful exception context.
-* Avoid showing raw technical exceptions directly to end users.
-* Log enough information for diagnosis without exposing sensitive data.
-* Keep user-facing error messages clear and actionable.
-* Avoid using exceptions for normal control flow.
-* Ensure background exceptions are observed.
+Follow the C# safety and error-handling rule, plus:
+
+* Show users clear, actionable messages instead of raw exception text.
+* Wire `Application.DispatcherUnhandledException`, `TaskScheduler.UnobservedTaskException`, and `AppDomain.CurrentDomain.UnhandledException` once at startup to log the failure and decide whether the app can continue.
+* Wrap the body of every `async void` event handler in `try`/`catch`, and do not start fire-and-forget tasks whose exceptions nobody observes.
 
 ## Logging
 
-* Use structured logging.
-* Avoid excessive logging on the UI thread.
-* Do not log every property change or binding update.
-* Never log secrets, tokens, credentials or sensitive user data.
-* Include relevant context for operational failures.
-* Avoid logging the same exception repeatedly at multiple layers.
+Follow the C# logging rule (message templates, no secrets), plus:
+
+* Do not log every property change or binding update, and keep logging off the UI thread's hot paths.
 
 ## Validation
 
-* Validate user input at the appropriate boundary.
-* Keep validation logic out of XAML when it becomes complex.
-* Prefer reusable validation rules or ViewModel validation for non-trivial cases.
-* Display validation errors consistently.
-* Do not rely on UI validation as a security boundary.
-* Validate again at backend or domain boundaries when required.
-* Preserve user input on recoverable errors.
+* Implement input validation in view models with `INotifyDataErrorInfo` (or the project's MVVM library, such as CommunityToolkit.Mvvm `ObservableValidator`); keep complex validation out of XAML `ValidationRule`s.
+* Display validation errors consistently and preserve user input on recoverable errors.
+* UI validation is not a security boundary; validate again in the domain or backend.

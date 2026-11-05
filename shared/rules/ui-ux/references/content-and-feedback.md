@@ -1,3 +1,7 @@
+# UI Content, Feedback, and Responsiveness
+
+Apply these rules when writing interface text or designing loading, progress, success, and error feedback.
+
 ## Content and Language
 
 * Use plain, concise language.

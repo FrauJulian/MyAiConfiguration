@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2154
+# shellcheck source=../../shared/hooks/scripts/resolve-python.sh
+. "$(dirname -- "${BASH_SOURCE[0]}")/../../shared/hooks/scripts/resolve-python.sh"
+resolve_python || true
 
 read_update_selection() {
   local saved key value
-  saved=$(python3 "$root/scripts/lib/selection-state.py" read --home "$home_path" --manifest "$root/adapters/plugins.tsv" --format tsv) || return
+  saved=$(run_python "$root/scripts/lib/selection-state.py" read --home "$home_path" --manifest "$root/adapters/plugins.tsv" --format tsv) || return
   selected_plugins=()
   deselected_plugins=()
   while IFS=$'\t' read -r key value; do
@@ -21,7 +24,7 @@ read_update_selection() {
 }
 
 save_update_selection() {
-  python3 "$root/scripts/lib/selection-state.py" write --home "$home_path" --manifest "$root/adapters/plugins.tsv" \
+  run_python "$root/scripts/lib/selection-state.py" write --home "$home_path" --manifest "$root/adapters/plugins.tsv" \
     --shell "$shell" --client "$client" --flashbang "$flashbang" --statusline "${statusline:-true}" --semantic-retrieval "${semantic_retrieval:-false}" \
     --selected "${selected_plugins[@]}" --deselected "${deselected_plugins[@]}"
 }

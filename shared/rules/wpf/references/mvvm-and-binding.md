@@ -1,3 +1,7 @@
+# WPF MVVM, Binding, and Properties
+
+Apply these rules when writing view models, data bindings, property notifications, dependency properties, or behaviors.
+
 ## MVVM
 
 * Keep ViewModels focused on presentation state and commands.
@@ -38,7 +42,7 @@
 * Keep dependent property notifications explicit.
 * Avoid hidden notification chains that are difficult to reason about.
 * Prefer reusable base implementations only when they reduce duplication without obscuring behavior.
-* Do not use reflection-based notification mechanisms unless there is a concrete benefit.
+* Use the project's MVVM library for notifications. Without one, prefer CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`; on partial properties from 8.4.1 with C# 14) or a base class using `[CallerMemberName]`. Avoid reflection- or proxy-based notification frameworks unless the project already uses one.
 
 ## Dependency Properties
 

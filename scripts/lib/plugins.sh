@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck source=../../shared/hooks/scripts/resolve-python.sh
+. "$(dirname -- "${BASH_SOURCE[0]}")/../../shared/hooks/scripts/resolve-python.sh"
+resolve_python || true
 set -euo pipefail
 
 plugin_installed() {
@@ -6,7 +9,7 @@ plugin_installed() {
   local inventory
   command -v "$client" >/dev/null 2>&1 || return 1
   inventory=$("$client" plugin list --json) || return 2
-  printf '%s' "$inventory" | python3 -c '
+  printf '%s' "$inventory" | run_python -c '
 import json, sys
 try:
     client, plugin = sys.argv[1:]
@@ -70,7 +73,7 @@ mcporter_server_installed() {
   local path="$1/.mcporter/mcporter.json" server=$2 url=$3
   if [ -L "$1/.mcporter" ] || [ -L "$path" ]; then printf 'MCPorter configuration path contains a link.\n' >&2; return 2; fi
   [ -f "$path" ] || return 1
-  python3 -c '
+  run_python -c '
 import json, sys
 try:
     with open(sys.argv[1], encoding="utf-8-sig") as stream:
@@ -193,7 +196,7 @@ managed_extensions() {
     local -n extension_names_ref=$selected_name
     arguments+=(--selected "${extension_names_ref[@]}")
   fi
-  python3 "${arguments[@]}"
+  run_python "${arguments[@]}"
 }
 
 sync_configured_plugins() {

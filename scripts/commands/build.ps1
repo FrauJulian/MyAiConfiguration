@@ -2,12 +2,15 @@
 param([switch]$Summary)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+. (Join-Path $root 'shared/hooks/scripts/Resolve-Python.ps1')
 $shared = Join-Path $root 'shared'
 $final = Join-Path $root 'generated'
 # Keep the name short: it lengthens every generated path, and Windows PowerShell 5.1 fails beyond 260 characters.
 $output = Join-Path $root ("generated.build-ps$PID-" + [Guid]::NewGuid().ToString('N').Substring(0, 6))
 # A trap covers the whole script scope, so every terminating error discards this run's tree.
 trap { Remove-Item -LiteralPath $output -Recurse -Force -ErrorAction SilentlyContinue; break }
+# Fail early with an actionable message instead of a generic validation error after the build.
+$null = Get-PythonCommand -Required
 $sandboxSupported = [Environment]::OSVersion.Platform -eq [PlatformID]::Unix
 if ($sandboxSupported) {
     $kernel = (& uname -r 2>$null | Out-String).Trim()
@@ -16,6 +19,21 @@ if ($sandboxSupported) {
 $claudeSandbox = if ($sandboxSupported) { '{"enabled": true, "allowUnsandboxedCommands": false, "failIfUnavailable": true, "network": {"allowedDomains": ["mcp.context7.com"]}}' } else { '{"enabled": false}' }
 $pluginManifest = Join-Path $root 'adapters/plugins.tsv'
 $capabilityManifest = Join-Path $root 'adapters/claude/capabilities.tsv'
+$placeholderManifest = Join-Path $root 'adapters/placeholders.tsv'
+
+# Shell-specific template values live in one table shared with build.sh, so adding a hook or
+# script means adding one row instead of editing both builds.
+if (-not (Test-Path -LiteralPath $placeholderManifest)) { throw "Missing placeholder manifest: $placeholderManifest" }
+$placeholders = @(Import-Csv -LiteralPath $placeholderManifest -Delimiter ([char]9))
+foreach ($placeholder in $placeholders) {
+    if ($placeholder.placeholder -cnotmatch '^__[A-Z0-9_]+__$' -or [string]::IsNullOrEmpty($placeholder.powershell) -or [string]::IsNullOrEmpty($placeholder.bash)) {
+        throw "Invalid placeholder manifest row: $($placeholder.placeholder)"
+    }
+}
+function Expand-ShellPlaceholders([string]$text, [string]$shell) {
+    foreach ($placeholder in $placeholders) { $text = $text.Replace($placeholder.placeholder, $placeholder.$shell) }
+    return $text
+}
 
 if (-not (Test-Path -LiteralPath $pluginManifest)) { throw "Missing plugin manifest: $pluginManifest" }
 $pluginEntries = @(Import-Csv -LiteralPath $pluginManifest -Delimiter ([char]9))
@@ -158,17 +176,11 @@ foreach ($shell in @('powershell','bash')) {
         }
     }
 
-    $sharedTemplate = Get-Content (Join-Path $shared 'global-instructions.md') -Raw
     $generalContent = Get-Content (Join-Path $shared 'rules/general.md') -Raw
-    $credentialHelperExtension = if ($shell -eq 'powershell') { 'ps1' } else { 'sh' }
-
-    $agentsContent = $sharedTemplate.Replace('__CLIENT__', 'codex').Replace('__SHELL__', $credentialHelperExtension)
-    $agentsContent = $agentsContent.TrimEnd() + "`r`n`r`n---`r`n`r`n$generalContent"
-    Set-Content (Join-Path $output "codex-$shell/AGENTS.md") $agentsContent -Encoding UTF8
-
-    $claudeContent = $sharedTemplate.Replace('__CLIENT__', 'claude').Replace('__SHELL__', $credentialHelperExtension)
-    $claudeContent = $claudeContent.TrimEnd() + "`r`n`r`n---`r`n`r`n$generalContent"
-    Set-Content (Join-Path $output "claude-$shell/CLAUDE.md") $claudeContent -Encoding UTF8
+    $instructionsContent = Expand-ShellPlaceholders (Get-Content (Join-Path $shared 'global-instructions.md') -Raw) $shell
+    $instructionsContent = $instructionsContent.TrimEnd() + "`r`n`r`n---`r`n`r`n$generalContent"
+    Set-Content (Join-Path $output "codex-$shell/AGENTS.md") $instructionsContent -Encoding UTF8
+    Set-Content (Join-Path $output "claude-$shell/CLAUDE.md") $instructionsContent -Encoding UTF8
 
     Copy-Item (Join-Path $root 'adapters/codex/config/config.toml') (Join-Path $output "codex-$shell/config.toml") -Force
     Copy-Item (Join-Path $root 'adapters/claude/config/settings.json') (Join-Path $output "claude-$shell/settings.json") -Force
@@ -185,9 +197,8 @@ foreach ($shell in @('powershell','bash')) {
             if ($client -eq 'codex') {
                 Set-Content (Join-Path $agentsOutput "$name.toml") "name = $(Quote-Toml $name)`r`ndescription = $(Quote-Toml $description)`r`ndeveloper_instructions = $(Quote-Toml $instructions)" -Encoding UTF8
             } else {
-                $shellTool = if ($shell -eq 'powershell') { 'PowerShell' } else { 'Bash' }
                 $tools = $agentTools[$name]
-                if ($tools) { $tools = $tools.Replace('__SHELL__', $shellTool) }
+                if ($tools) { $tools = Expand-ShellPlaceholders $tools $shell }
                 $frontmatter = "---`r`nname: $name`r`ndescription: $description`r`n"
                 if ($tools) { $frontmatter += "tools: $tools`r`n" }
                 Set-Content (Join-Path $agentsOutput "$name.md") ($frontmatter + "---`r`n`r`n$instructions") -Encoding UTF8
@@ -195,30 +206,16 @@ foreach ($shell in @('powershell','bash')) {
         }
     }
 
-    foreach ($client in @('codex','claude')) {
-        $file = if ($client -eq 'codex') { 'config.toml' } else { 'settings.json' }
-        $path = Join-Path $output "$client-$shell/$file"
-        $command = if ($shell -eq 'powershell') { '__POWERSHELL_COMMAND__' } else { 'bash' }
-        $script = if ($shell -eq 'powershell') { 'flashbang.ps1' } else { 'flashbang.sh' }
-        $statusLineScript = if ($shell -eq 'powershell') { 'statusline.ps1' } else { 'statusline.sh' }
-        $content = Get-Content -LiteralPath $path -Raw
-        # Claude can offer both shell tools on Windows, so every package denies the destructive commands in both.
-        $denyRules = @('PowerShell(git reset --hard*)','PowerShell(git clean*)','PowerShell(Remove-Item *-Recurse*)','Bash(git reset --hard*)','Bash(git clean*)','Bash(rm -rf*)')
-        $denyRulesJson = ConvertTo-Json -InputObject $denyRules -Compress
-        $shellTool = if ($shell -eq 'powershell') { 'PowerShell' } else { 'Bash' }
-        $allowRulesJson = ConvertTo-Json -InputObject @('Agent', "$shellTool(mcporter call context7.*)") -Compress
-        $compactScript = if ($shell -eq 'powershell') { 'Record-Compact.ps1' } else { 'record-compact.sh' }
-        $pointerScript = if ($shell -eq 'powershell') { 'Show-SessionStatePointer.ps1' } else { 'show-session-state-pointer.sh' }
-        $qmdWarmScript = if ($shell -eq 'powershell') { 'Start-QmdWarm.ps1' } else { 'qmd-warm.sh' }
-        $correctionPromptScript = if ($shell -eq 'powershell') { 'Show-CorrectionPrompt.ps1' } else { 'show-correction-prompt.sh' }
-        $completionEvidenceScript = if ($shell -eq 'powershell') { 'Check-CompletionEvidence.ps1' } else { 'check-completion-evidence.sh' }
-        $content = $content.Replace('__HOOK_COMMAND__', $command).Replace('__POWERSHELL_HOOK_COMMAND__', $command).Replace('__HOOK_SCRIPT__', $script).Replace('__POWERSHELL_HOOK_SCRIPT__', $script).Replace('__COMPACT_SCRIPT__', $compactScript).Replace('__SESSION_POINTER_SCRIPT__', $pointerScript).Replace('__QMD_WARM_SCRIPT__', $qmdWarmScript).Replace('__CORRECTION_PROMPT_SCRIPT__', $correctionPromptScript).Replace('__COMPLETION_EVIDENCE_SCRIPT__', $completionEvidenceScript).Replace('__STATUSLINE_COMMAND__', $command).Replace('__STATUSLINE_SCRIPT__', $statusLineScript).Replace('__CLAUDE_SANDBOX__', $claudeSandbox).Replace('__CLAUDE_DENY_RULES__', $denyRulesJson).Replace('__CLAUDE_ALLOW_RULES__', $allowRulesJson)
+    foreach ($path in @((Join-Path $output "codex-$shell/config.toml"), (Join-Path $output "claude-$shell/settings.json"))) {
+        $content = Expand-ShellPlaceholders (Get-Content -LiteralPath $path -Raw) $shell
+        # The sandbox depends on the build platform, not the shell, so it is not part of the placeholder table.
+        $content = $content.Replace('__CLAUDE_SANDBOX__', $claudeSandbox)
         Set-Content -LiteralPath $path -Value $content -Encoding UTF8
     }
 
     $tomlPath = Join-Path $output "codex-$shell/config.toml"
     $settingsPath = Join-Path $output "claude-$shell/settings.json"
-    & python (Join-Path $root 'scripts/checks/validate-config.py') $tomlPath $settingsPath
+    Invoke-Python (Join-Path $root 'scripts/checks/validate-config.py') $tomlPath $settingsPath
     if ($LASTEXITCODE -ne 0) { throw "Generated configuration validation failed for $shell." }
     Test-CodexSchema $tomlPath
 }

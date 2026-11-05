@@ -1,3 +1,7 @@
+# WPF Resources, Windows, and Lifecycle
+
+Apply these rules when managing resources and styles, windows and dialogs, navigation, memory, or images in WPF.
+
 ## Resources and Styles
 
 * Use shared resources for repeated styles, brushes, templates and dimensions.
@@ -16,7 +20,7 @@
 * Avoid creating duplicate windows unintentionally.
 * Do not keep hidden windows alive without a reason.
 * Separate dialog logic from business logic.
-* Prefer dialog services when ViewModels need to request user interaction.
+* Show dialogs through the dialog service described in the MVVM rule.
 * Keep ownership relationships explicit.
 * Avoid application shutdown behavior that depends on accidental window lifetime.
 
@@ -40,7 +44,7 @@
   * Cached views
   * Closures
   * Collection views
-  * Binding-related references
+  * Binding-related references: binding to a CLR property of a source that does not implement `INotifyPropertyChanged` keeps the source alive; bind only to `INotifyPropertyChanged` or dependency-property sources.
 * Dispose resources correctly.
 * Stop timers and background work when no longer needed.
 * Avoid retaining closed windows or unloaded views.
@@ -49,10 +53,6 @@
 
 ## Images and Media
 
-* Load images at an appropriate resolution.
-* Avoid decoding images significantly larger than their displayed size.
-* Release streams and file handles correctly.
-* Avoid locking image files unintentionally.
-* Cache images only when there is a clear memory strategy.
-* Avoid keeping large bitmaps alive unnecessarily.
-* Prefer frozen image resources when they are immutable.
+* Decode images at display size with `BitmapImage.DecodePixelWidth` or `DecodePixelHeight`.
+* Load file-based images with `BitmapCacheOption.OnLoad` and close the stream, so the file is not locked.
+* Call `Freeze()` on immutable bitmaps and brushes, and cache images only with a clear memory limit.

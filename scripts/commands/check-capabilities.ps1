@@ -11,14 +11,12 @@ function Check-Version([string]$name, [string]$version, [version]$minimum) { if 
 Check-Version 'PowerShell' $PSVersionTable.PSVersion.ToString() ([version]'5.1')
 if (Get-Command jq -ErrorAction SilentlyContinue) { Pass 'jq available for Claude Bash status line' }
 else { Write-Warning 'jq unavailable; Claude Bash status line is disabled' }
-$pythonVersion = $null
-foreach ($python in @('python', 'python3')) {
-    if (-not (Get-Command $python -ErrorAction SilentlyContinue)) { continue }
-    $candidate = & $python --version 2>$null
-    $pythonExitCode = $LASTEXITCODE
-    if ($pythonExitCode -eq 0) { $pythonVersion = $candidate -replace '^Python\s+', ''; break }
-}
-if ($null -ne $pythonVersion) { Check-Version 'Python' $pythonVersion ([version]'3.11') } else { Fail 'Python 3.11 or newer is required' }
+. (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'shared/hooks/scripts/Resolve-Python.ps1')
+$python = Get-PythonCommand
+if ($python) {
+    $pythonVersion = (& $python.Path @($python.Arguments) -c 'import platform; print(platform.python_version())' 2>$null | Out-String).Trim()
+    Check-Version 'Python' $pythonVersion ([version]'3.11')
+} else { Fail (Get-PythonMissingMessage) }
 
 if ($failed) { Write-Error 'Capability check: FAIL'; exit 1 }
 Write-Output 'Capability check: PASS'

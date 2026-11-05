@@ -10,7 +10,7 @@ $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $root 'scripts/lib/install-targets.ps1')
 $selectedClient = $Client
 $selectedKey = $Key
-. (Join-Path $root 'scripts/lib/credentials.ps1')
+. (Join-Path $root 'scripts/lib/with-credential.ps1')
 $Client = $selectedClient
 $Key = $selectedKey
 
@@ -28,8 +28,8 @@ if ($ValueFromStdin) {
 
 $bin = Join-Path $HomePath '.my-ai-configuration/bin'
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
-foreach ($source in @('credentials.ps1', 'with-credential.sh')) {
-    $destination = Join-Path $bin $(if ($source -eq 'credentials.ps1') { 'with-credential.ps1' } else { $source })
+foreach ($source in @('with-credential.ps1', 'with-credential.sh')) {
+    $destination = Join-Path $bin $source
     if (-not (Test-Path -LiteralPath $destination)) { Copy-Item (Join-Path $root "scripts/lib/$source") $destination }
 }
 foreach ($target in $(if ($Client -eq 'Both') { @('Codex', 'Claude') } else { @($Client) })) {

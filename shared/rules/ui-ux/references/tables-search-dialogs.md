@@ -1,3 +1,7 @@
+# UI Tables, Search, and Dialogs
+
+Apply these rules when designing data tables, search and filtering, or dialogs and modals.
+
 ## Tables and Data-Dense Views
 
 * Use tables only for genuinely tabular data.

@@ -1,37 +1,20 @@
+# Angular Security and Accessibility
+
+Apply these rules when Angular code renders untrusted content, binds HTML or URLs, configures HTTP security, handles tokens, or builds interactive UI. Load `rules-security-web` for the general browser rules and `rules-ui-ux-visual-and-accessibility` for general accessibility; this file adds only Angular specifics.
+
 ## Security
 
-* Treat all external data as untrusted.
-* Never bypass Angular sanitization without a verified reason.
-* Avoid direct DOM manipulation.
-* Avoid `innerHTML` with untrusted content.
-* Avoid `bypassSecurityTrust*` unless explicitly required and the input is fully controlled.
-* Never expose secrets in frontend code.
-* Never store sensitive credentials in the Angular application.
-* Do not rely on frontend checks for authorization.
-* Enforce authentication and authorization on the backend.
-* Avoid leaking sensitive information through logs or error messages.
-* Use secure cookie or token handling according to the application's authentication architecture.
-* Avoid storing sensitive tokens in insecure browser storage without a deliberate security decision.
-* Do not disable security controls for convenience.
-
-## DOM and Browser APIs
-
-* Prefer Angular APIs and declarative templates over direct DOM manipulation.
-* Use `Renderer2` only when direct rendering abstraction is actually needed.
-* Avoid accessing globals directly when it harms testability or SSR compatibility.
-* Consider SSR and hydration compatibility for browser-specific code.
-* Guard access to `window`, `document`, `localStorage` and similar browser-only APIs when SSR is supported.
-* Clean up event listeners, observers and timers.
-* Avoid layout thrashing in performance-sensitive code.
+* Use `bypassSecurityTrust*` only as the shared web security rule allows: compile-time constants, developer-controlled values, or output of a maintained sanitizer, with the reason in a comment.
+* `[innerHTML]` is sanitized, but `ElementRef.nativeElement.innerHTML` and `Renderer2.setProperty(el, 'innerHTML', ...)` bypass sanitization; never use them with untrusted content.
+* Never build templates from user data or compile templates at runtime.
+* Angular's `HttpClient` sends the XSRF token (configured with `withXsrfConfiguration`) only on mutating requests to relative or same-origin URLs. APIs on another origin that use cookie authentication need their own CSRF protection.
+* Prefer `autoCsp` (build option, inline scripts only, not with SSR) or a nonce through `ngCspNonce` or `CSP_NONCE` over relaxing the Content Security Policy.
+* Never place server secrets in the Angular application. Handle session tokens as the shared web security rule defines: prefer `HttpOnly` cookies or a backend-for-frontend; tokens the app must hold stay in memory, and refresh tokens never go into `localStorage` or `sessionStorage`.
+* Route guards and hidden UI are navigation aids, not authorization; enforce authorization on the backend.
 
 ## Accessibility
 
-* Use semantic HTML.
-* Preserve keyboard navigation.
-* Ensure interactive elements are actually interactive elements.
-* Do not replace buttons with clickable `div` elements.
-* Provide labels for form controls.
-* Maintain visible focus behavior.
-* Use ARIA only when native HTML semantics are insufficient.
-* Avoid unnecessary custom widgets.
-* Keep accessible names and states synchronized with UI state.
+* Bind ARIA attributes with `[attr.aria-*]`, and keep accessible names and states synchronized with signal or component state.
+* Use Angular CDK accessibility utilities (`FocusTrap`, `LiveAnnouncer`, `FocusMonitor`) instead of hand-written focus management, or `@angular/aria` where the project uses it.
+* After router navigation, move focus to the main content or heading and update the page title (`Title` service or route `title`).
+* Do not replace buttons or links with clickable `div` elements.

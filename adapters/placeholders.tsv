@@ -1,0 +1,15 @@
+placeholder	powershell	bash
+__HOOK_COMMAND__	__POWERSHELL_COMMAND__	bash
+__POWERSHELL_HOOK_COMMAND__	__POWERSHELL_COMMAND__	bash
+__STATUSLINE_COMMAND__	__POWERSHELL_COMMAND__	bash
+__HOOK_SCRIPT__	flashbang.ps1	flashbang.sh
+__POWERSHELL_HOOK_SCRIPT__	flashbang.ps1	flashbang.sh
+__STATUSLINE_SCRIPT__	statusline.ps1	statusline.sh
+__COMPACT_SCRIPT__	Record-Compact.ps1	record-compact.sh
+__SESSION_POINTER_SCRIPT__	Show-SessionStatePointer.ps1	show-session-state-pointer.sh
+__QMD_WARM_SCRIPT__	Start-QmdWarm.ps1	start-qmd-warm.sh
+__CORRECTION_PROMPT_SCRIPT__	Show-CorrectionPrompt.ps1	show-correction-prompt.sh
+__COMPLETION_EVIDENCE_SCRIPT__	Check-CompletionEvidence.ps1	check-completion-evidence.sh
+__COMMAND_SAFETY_SCRIPT__	Validate-CommandSafety.ps1	validate-command-safety.sh
+__SHELL_TOOL__	PowerShell	Bash
+__SCRIPT_EXTENSION__	ps1	sh
