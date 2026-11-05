@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -89,6 +90,43 @@ def validate_agent_tools(package: Path) -> None:
             fail(f"{path}: unknown Claude tool name(s): {', '.join(unknown)}")
 
 
+RULE_PATH = re.compile(r"`(rules/[A-Za-z0-9_./-]+\.md)`")
+RULE_SKILL = re.compile(r"`(rules-[a-z0-9-]+)`")
+REFERENCE_LINK = re.compile(r"`(references/[A-Za-z0-9_./-]+\.md)`")
+
+
+def validate_rule_tree(codex_package: Path) -> None:
+    """Keep the rule catalog routable: unique H1 titles, complete indexes, and no dangling links."""
+    rules = codex_package / "rules"
+    titles: dict[str, Path] = {}
+    for path in sorted(rules.rglob("*.md")):
+        first = next((line for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()), "")
+        if not first.startswith("# "):
+            fail(f"{path}: a rule must start with a level-1 heading; it becomes the Claude skill description")
+        title = first[2:].strip().lower()
+        if title in titles:
+            fail(f"{path}: title duplicates {titles[title]}; rule titles must be unique")
+        titles[title] = path
+    for index in sorted(rules.rglob("index.md")):
+        linked = set(REFERENCE_LINK.findall(index.read_text(encoding="utf-8-sig")))
+        for link in linked:
+            if not (index.parent / link).is_file():
+                fail(f"{index}: links missing rule {link}")
+        for reference in sorted((index.parent / "references").glob("*.md")):
+            if f"references/{reference.name}" not in linked:
+                fail(f"{reference}: not linked from {index}")
+    for link in RULE_PATH.findall((codex_package / "AGENTS.md").read_text(encoding="utf-8-sig")):
+        if not (codex_package / link).is_file():
+            fail(f"{codex_package / 'AGENTS.md'}: routes to missing rule {link}")
+
+
+def validate_rule_routing(claude_package: Path) -> None:
+    instructions = claude_package / "CLAUDE.md"
+    for skill in set(RULE_SKILL.findall(instructions.read_text(encoding="utf-8-sig"))):
+        if not (claude_package / "skills" / skill / "SKILL.md").is_file():
+            fail(f"{instructions}: routes to missing skill {skill}")
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("usage: validate-config.py <codex-toml> <claude-json>", file=sys.stderr)
@@ -97,6 +135,8 @@ def main() -> int:
     validate_claude(Path(sys.argv[2]))
     validate_rule_skills(Path(sys.argv[2]).parent)
     validate_agent_tools(Path(sys.argv[2]).parent)
+    validate_rule_tree(Path(sys.argv[1]).parent)
+    validate_rule_routing(Path(sys.argv[2]).parent)
     return 0
 
 

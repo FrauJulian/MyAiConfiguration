@@ -1,3 +1,7 @@
+# UI Navigation and Actions
+
+Apply these rules when designing navigation structure, buttons, menus, and primary or secondary actions.
+
 ## Navigation
 
 * Navigation must be predictable and consistent.

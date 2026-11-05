@@ -2,3 +2,7 @@
 # defective sample projects, so they are excluded.
 target-version = "py311"
 extend-exclude = ["scripts/benchmarks/tasks", "generated", "generated.*"]
+
+[lint]
+# Pin the rule set: newer ruff releases widen the default selection.
+select = ["E4", "E7", "E9", "F"]

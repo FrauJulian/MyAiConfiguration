@@ -8,5 +8,6 @@
 * Define safe retry and idempotency behavior for state-changing requests. Protect against replay and duplicate side effects where relevant.
 * Return only authorized fields. Do not expose stack traces, internal models, secrets, or implementation details in API responses or errors.
 * Prefer explicit DTOs and schemas; reject unknown or ambiguous fields when accepting them could alter privileged state.
+* Deserialize request bodies into explicit types. Never let the payload choose the runtime type (polymorphic type names, class names, or default typing) unless the allowed subtypes are registered explicitly; bound body size and nesting depth. Parse XML with external entities and DTDs disabled.
 * Keep authorization, validation, serialization, and error responses consistent with the published schema and supported clients.
 * Test malformed, oversized, unauthenticated, unauthorized, cross-user, cross-tenant, and duplicate requests within the user's requested scope.

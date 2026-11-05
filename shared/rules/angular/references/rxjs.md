@@ -1,3 +1,7 @@
+# Angular RxJS
+
+Apply these rules when writing or changing RxJS streams, subscriptions, or signal and observable interop in Angular.
+
 ## RxJS
 
 * Use RxJS for asynchronous streams, events and complex reactive flows.

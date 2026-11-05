@@ -1,9 +1,12 @@
+# WPF Architecture, Dependency Injection, Testing, and Performance
+
+Apply these rules when structuring a WPF application, wiring dependency injection, testing view models, or optimizing performance. Load the C# rules for language-level guidance.
+
 ## Architecture
 
-* Use modern C# and current WPF conventions. Prefer MVVM for non-trivial views and keep code-behind limited to view-specific behavior.
+* Use the C# version the project targets (see the C# coding-style rule; .NET Framework 4.x WPF apps default to C# 7.3). Prefer MVVM for non-trivial views and keep code-behind limited to view-specific behavior.
 * Keep UI, application, and domain logic separate. Avoid business logic in views and direct service access from controls.
 * Keep dependencies explicit and testable; prefer composition over inheritance and avoid unnecessary abstractions or framework wrappers.
-* Keep presentation, application, domain and infrastructure concerns separated.
 * Avoid direct database access from views or ViewModels.
 * Avoid direct HTTP access from controls.
 * Keep external integrations behind focused services.
@@ -16,13 +19,11 @@
 
 ## Dependency Injection
 
-* Use dependency injection where lifecycle management, substitution or testability benefits from it.
-* Avoid service locator patterns.
-* Keep constructor dependencies minimal.
-* Do not inject dependencies that are not used.
-* Choose service lifetimes intentionally.
-* Do not make stateful services global without a concrete reason.
-* Avoid introducing interfaces solely for dependency injection when no abstraction is needed.
+Follow the C# architecture rule for general dependency injection, plus:
+
+* Register views and view models as transient unless they hold intentionally shared state; register shared services as singletons only when they are thread-safe and stateless or own deliberately shared state.
+* Do not resolve services from `App.Current` or a static container inside view models; inject them.
+* Create EF Core contexts per operation through `IDbContextFactory<T>` (see the C# architecture rule).
 
 ## Testing
 
@@ -37,30 +38,22 @@
 
 ## Code Quality
 
-* Use nullable reference types.
-* Prefer modern, readable C# syntax.
-* Avoid unnecessary interfaces and abstractions.
-* Prefer concrete types where no abstraction is required.
-* Use descriptive names.
-* Remove dead code.
-* Add comments only for non-obvious decisions or public contracts.
-* Treat compiler, analyzer and binding warnings seriously.
-* Do not suppress warnings without a concrete reason.
-* Prefer correctness, responsiveness, security and maintainability over cleverness.
+Follow the C# coding-style and testing rules, plus:
+
+* Treat binding errors as defects: check the debugger output or XAML binding failures diagnostics for failed bindings after UI changes.
 
 ## Performance
 
 * Keep the UI thread responsive.
 * Minimize visual tree depth.
-* Keep virtualization enabled.
+* Keep virtualization enabled (see the virtualization section of the collections rule).
 * Avoid unnecessary bindings.
 * Avoid unnecessary converters.
 * Avoid unnecessary resource lookups.
 * Avoid unnecessary property change notifications.
 * Avoid frequent full collection refreshes.
 * Avoid loading large datasets eagerly.
-* Avoid loading large images at full resolution when unnecessary.
-* Freeze `Freezable` objects where practical.
+* Load images as the images section of the resources rule defines, and freeze `Freezable` objects where practical.
 * Reuse immutable resources where appropriate.
 * Avoid unnecessary animations.
 * Avoid high-frequency timers on the UI thread.

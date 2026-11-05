@@ -1,6 +1,6 @@
 # WPF Rules
 
-For WPF, XAML, or MVVM work, open only the focused topic rules relevant to the change.
+For WPF, XAML, or MVVM work, open only the focused topic rules relevant to the change. WPF code is C#: load the matching C# topic rules (`rules/csharp/index.md` / `rules-csharp`) for language, async, and API guidance, and the shared security rules (`rules/security/index.md` / `rules-security`) for security-relevant changes.
 
 | Topic | Codex rule | Claude skill |
 | --- | --- | --- |
@@ -8,5 +8,5 @@ For WPF, XAML, or MVVM work, open only the focused topic rules relevant to the c
 | Commands, async, and threading | `references/commands-and-async.md` | `rules-wpf-commands-and-async` |
 | Collections and XAML | `references/collections-and-xaml.md` | `rules-wpf-collections-and-xaml` |
 | Resources and lifecycle | `references/resources-and-lifecycle.md` | `rules-wpf-resources-and-lifecycle` |
-| Security and errors | `references/security-and-errors.md` | `rules-wpf-security-and-errors` |
-| Architecture, testing, and performance | `references/architecture-and-quality.md` | `rules-wpf-architecture-and-quality` |
+| Security, errors, logging, and validation | `references/security-and-errors.md` | `rules-wpf-security-and-errors` |
+| Architecture, dependency injection, testing, and performance | `references/architecture-and-quality.md` | `rules-wpf-architecture-and-quality` |

@@ -116,7 +116,7 @@ class InstallOptionsTests(unittest.TestCase):
 
     def test_qmd_warm_match_is_anchored(self):
         self.assertTrue(OPTIONS.is_qmd_warm({'command': 'bash "/c/hooks/scripts/qmd-warm.sh"'}))
-        self.assertTrue(OPTIONS.is_qmd_warm({'command_windows': 'pwsh "C:\hooks\Start-QmdWarm.ps1"'}))
+        self.assertTrue(OPTIONS.is_qmd_warm({'command_windows': r'pwsh "C:\hooks\Start-QmdWarm.ps1"'}))
         self.assertFalse(OPTIONS.is_qmd_warm({'command': 'bash "/c/hooks/scripts/my-qmd-warm.sh"'}))
 
     def test_merge_json_keeps_user_session_hook_and_drops_qmd_when_disabled(self):

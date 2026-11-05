@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import tempfile
@@ -53,6 +54,8 @@ class UserCustomizationTests(unittest.TestCase):
                              (home / '.my-ai-configuration/instructions/codex.md').read_text())
 
     def test_add_credentials_installs_a_client_scoped_helper(self):
+        if os.name != 'nt':
+            self.skipTest('The OS credential store is supported on Windows only.')
         powershell = shutil.which('powershell') or shutil.which('pwsh')
         if powershell is None:
             self.skipTest('PowerShell is unavailable.')

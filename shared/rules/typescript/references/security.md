@@ -1,13 +1,12 @@
 # TypeScript Security
 
-Apply these rules when implementing or reviewing security-sensitive TypeScript code. Load the matching shared security rule for the affected API, identity, data, browser, file, network, cryptographic, or dependency boundary as well.
+Apply these rules when implementing or reviewing security-sensitive TypeScript or JavaScript code. Load the shared security rule for each affected boundary (API, auth, web, data, files, network, crypto, supply chain, AI); this file adds only TypeScript and JavaScript specifics. Runtime validation lives in the runtime-safety rule.
 
-* Validate external data at runtime before using it in authorization decisions, database operations, filesystem access, or privileged actions. A type assertion is not validation.
-* Enforce authentication, authorization, tenant scoping, and input validation on the server. Browser checks, hidden controls, route guards, and TypeScript types do not create a security boundary.
-* Keep credentials and private keys on trusted servers. Never embed secrets in frontend bundles, source maps, browser storage, or public runtime configuration.
-* Use cryptographically secure platform randomness for tokens and security-sensitive identifiers. Do not use `Math.random()` for secrets, session values, or authorization codes.
-* Use parameterized database APIs and allowlists for dynamic identifiers. Avoid constructing SQL, shell commands, HTML, or other interpreted input by string concatenation.
-* For server-side URL fetching, restrict protocols and destinations, validate redirects, and bound time, response size, and concurrency to reduce SSRF and resource-exhaustion risk.
-* Use the framework's safe output encoding and preserve CSP, TLS, cookie, and CSRF protections. Do not disable these controls to make a request or test pass.
-* Review untrusted object merges for prototype pollution, unsafe deserialization, and mass assignment. Copy only fields the caller is allowed to control.
-* Review dependency additions and upgrades for source, package identity, install scripts, transitive risk, and lockfile changes.
+* A type, generic parameter, or assertion is not validation; construct trusted values only after a runtime check.
+* Use `crypto.randomUUID()` or `crypto.getRandomValues()` (Node: `node:crypto`) for tokens and security-sensitive identifiers, never `Math.random()`. Compare secrets with `crypto.timingSafeEqual` in Node.
+* Run processes with `execFile` or `spawn` and an argument array; never use `exec` or `shell: true` with interpolated input.
+* Never pass untrusted strings to `eval`, `new Function`, or the string forms of `setTimeout` and `setInterval`.
+* Use `Map` or `Object.create(null)` for untrusted keys, and reject `__proto__`, `constructor`, and `prototype` when merging untrusted objects.
+* Use Trusted Types where the Content Security Policy enforces them, instead of disabling the policy.
+* In Node, resolve file paths with `path.resolve(root, input)` and require the result to start with `root + path.sep`; use `fs.realpath` when symlinks matter.
+* Use the database driver's parameter binding or a query builder's parameterized API; never build SQL with template literals.

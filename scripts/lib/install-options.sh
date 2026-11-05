@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2154
 # shellcheck source=../../shared/hooks/scripts/resolve-python.sh
 . "$(dirname -- "${BASH_SOURCE[0]}")/../../shared/hooks/scripts/resolve-python.sh"
 resolve_python || true
-# shellcheck disable=SC2154
 
 read_install_boolean() {
   local prompt=$1 default=$2 hint=y/N answer

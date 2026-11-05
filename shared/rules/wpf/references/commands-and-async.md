@@ -1,3 +1,7 @@
+# WPF Commands, Async, and Threading
+
+Apply these rules when implementing commands, async operations, UI-thread work, or event subscriptions in WPF.
+
 ## Commands
 
 * Prefer commands over click handlers for ViewModel-driven actions.
@@ -6,8 +10,7 @@
 * Keep `CanExecute` logic cheap.
 * Refresh command availability only when relevant state changes.
 * Avoid command implementations with hidden side effects.
-* Handle async commands safely.
-* Prevent accidental duplicate execution when an async action must not run concurrently.
+* Implement async commands with the project's MVVM library (for example CommunityToolkit.Mvvm `AsyncRelayCommand` or `[RelayCommand]`): disable re-entry unless concurrent runs are intended, expose cancellation for long operations, and surface failures to the user.
 * Never use `async void` except for true event handlers.
 
 ## Async and Threading
@@ -17,8 +20,7 @@
 * Do not block the UI thread.
 * Run I/O asynchronously.
 * Move expensive CPU work off the UI thread only when necessary.
-* Marshal UI updates back to the UI thread when required.
-* Keep Dispatcher usage minimal and explicit.
+* Let `await` resume on the UI thread in view models instead of calling the Dispatcher. When marshaling is unavoidable, inject a dispatcher abstraction; never use `Application.Current.Dispatcher` in view models, which breaks testing without a UI thread.
 * Do not use the Dispatcher to hide incorrect threading design.
 * Support `CancellationToken` for cancellable long-running operations.
 * Cancel obsolete work when views or selections change.
@@ -27,13 +29,8 @@
 
 ## UI Thread
 
-* Treat the UI thread as a scarce resource.
-* Keep the interface responsive and do not block the UI thread with I/O or expensive CPU work. Move CPU work off-thread only when needed and marshal UI changes back explicitly.
-* Avoid expensive loops, parsing, serialization, database access or network calls on the UI thread.
-* Avoid excessive Dispatcher invocations.
-* Batch UI updates where practical.
-* Do not update UI-bound collections excessively in tight loops.
-* Avoid synchronous waits on background work.
+* Treat the UI thread as a scarce resource: no I/O, parsing, serialization, database, or network work on it.
+* Batch UI updates and avoid updating bound collections in tight loops; see the collections rule for bulk changes.
 * Keep rendering-related callbacks lightweight.
 
 ## Events
@@ -41,7 +38,7 @@
 * Avoid unnecessary event subscriptions.
 * Unsubscribe from long-lived publishers when required.
 * Prevent memory leaks from event handlers.
-* Prefer weak events where publisher lifetime significantly exceeds subscriber lifetime.
+* Use `WeakEventManager<TSource, TEventArgs>` where the publisher lives significantly longer than the subscriber.
 * Keep event handlers small.
 * Do not use events as hidden global communication channels.
 * Avoid excessive event chaining.

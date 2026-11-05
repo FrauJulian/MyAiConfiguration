@@ -1,5 +1,14 @@
+# Angular Testing and Architecture
+
+Apply these rules when writing Angular tests, organizing features, or changing Angular package versions.
+
 ## Testing
 
+Apply the TypeScript testing rule for general test design, and these Angular specifics.
+
+* Use the project's test runner. New CLI projects use Vitest since Angular 21; Karma remains supported, so do not migrate runners as part of another task.
+* In zoneless tests, configure `TestBed` with `provideZonelessChangeDetection()` and use `await fixture.whenStable()` instead of `fakeAsync` and `tick`, which require zone.js.
+* Set signal inputs with `fixture.componentRef.setInput()`. Test HTTP with `provideHttpClient()` plus `provideHttpClientTesting()` and `HttpTestingController`. Prefer Angular CDK component harnesses for interacting with material or CDK components.
 * Test behavior, not implementation details.
 * Prefer focused component tests.
 * Test critical user interactions.
@@ -26,29 +35,10 @@
 * Avoid exposing internal implementation details across feature boundaries.
 * Prefer local ownership of state and logic.
 
-## Code Quality
+## Code Quality and Dependencies
 
-* Use strict TypeScript settings.
-* Avoid `any`.
-* Avoid unnecessary type assertions.
-* Avoid non-null assertions unless safety is guaranteed.
-* Prefer modern, readable syntax.
-* Use descriptive names.
-* Avoid vague names such as `data`, `item`, `value` or `temp` when better names exist.
-* Remove dead code.
-* Remove unused imports and dependencies.
-* Add comments only for non-obvious decisions or public contracts.
-* Treat Angular, TypeScript and lint warnings seriously.
-* Do not suppress diagnostics without a concrete reason.
-* Prefer correctness, security and maintainability over cleverness.
+Apply the TypeScript rules for types, style, and dependency review, plus these Angular specifics.
 
-## Dependency Rules
-
+* Treat Angular compiler, template type-checking, and lint warnings seriously; do not suppress them without a concrete reason.
+* Keep all `@angular/*` packages on the same major and minor version, and upgrade them with `ng update` so migrations run.
 * Prefer Angular and browser platform capabilities before adding third-party libraries.
-* Do not add dependencies without a clear benefit.
-* Avoid libraries that duplicate existing framework functionality.
-* Avoid abandoned or poorly maintained packages.
-* Keep Angular package versions aligned.
-* Do not mix incompatible Angular package versions.
-* Respect the existing lockfile and package manager.
-* Avoid unrelated dependency upgrades.

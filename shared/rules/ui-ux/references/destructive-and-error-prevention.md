@@ -1,3 +1,7 @@
+# UI Destructive Actions and Error Prevention
+
+Apply these rules when designing destructive or irreversible actions, defaults, undo, and safeguards against user error.
+
 ## Destructive Actions
 
 * Clearly label destructive actions.
