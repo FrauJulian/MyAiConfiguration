@@ -220,6 +220,11 @@ class SetupTest(unittest.TestCase):
         self.assertTrue(self.setup(FakeRunner(list_output='{"dependencies": {"@tobilu/qmd": {}}, "error": {}}')).package_installed())
         self.assertFalse(self.setup(FakeRunner(list_output='{"dependencies": {}}')).package_installed())
 
+    def test_package_installed_treats_missing_global_prefix_as_not_installed(self):
+        # npm reports ENOENT for the global prefix before anything was ever installed globally.
+        output = '{"error": {"code": "ENOENT", "summary": "ENOENT: no such file or directory, lstat \'C:\\\\Users\\\\me\\\\AppData\\\\Roaming\\\\npm\'"}}'
+        self.assertFalse(self.setup(FakeRunner(list_output=output)).package_installed())
+
     def test_non_mapping_previous_models_are_restored_verbatim(self):
         runner = FakeRunner(previous='custom.gguf')
         setup = self.setup(runner)

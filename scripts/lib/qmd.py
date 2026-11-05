@@ -101,6 +101,11 @@ class Setup:
             listing = json.loads(output)
         except json.JSONDecodeError:
             raise ValueError('npm list did not return JSON.')
+        # Before the first global install the global prefix directory does not exist; npm then
+        # reports ENOENT without a dependency list, which means nothing is installed yet.
+        error = listing.get('error') if isinstance(listing, dict) else None
+        if isinstance(error, dict) and error.get('code') == 'ENOENT' and 'dependencies' not in listing:
+            return False
         if not isinstance(listing, dict) or not isinstance(listing.get('dependencies'), dict):
             raise ValueError('npm list did not report the global packages.')
         return PACKAGE in listing['dependencies']
