@@ -228,6 +228,9 @@ class InstallOptionsTests(unittest.TestCase):
                 commands = scripts / 'commands'
                 commands.mkdir(parents=True)
                 shutil.copytree(ROOT / 'scripts/lib', scripts / 'lib', ignore=shutil.ignore_patterns('__pycache__'))
+                (root / 'shared/hooks/scripts').mkdir(parents=True)
+                for resolver in ('resolve-python.sh', 'Resolve-Python.ps1'):
+                    shutil.copy(ROOT / 'shared/hooks/scripts' / resolver, root / 'shared/hooks/scripts' / resolver)
                 home = Path(directory) / 'home'
                 home.mkdir()
                 (root / 'adapters').mkdir()

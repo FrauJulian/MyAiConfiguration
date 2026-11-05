@@ -105,7 +105,7 @@ Install and update also rebuild internally; the explicit build above lets you ch
 
 - PowerShell 5.1 or newer; PowerShell 7 is supported as well.
 - Bash 4.3 or newer, with standard utilities such as `awk`, `sed`, and `sha256sum`.
-- Python 3.11 or newer for configuration validation and task-state hooks/helpers (`python` for PowerShell scripts, `python3` for Bash scripts).
+- Python 3.11 or newer for configuration validation and the Python-based hooks and helpers. Scripts and hooks try `python`, `python3`, and the `py -3` launcher (Bash: `python3` first) and use the first one that actually runs Python 3.11+, so the Windows Store app execution alias is ignored. Without Python, build and capability checks stop with an actionable message, doctor reports a failure, and the registered Python-based hooks are skipped.
 - `jq` for Claude's Bash status line; without it, that status line produces no output.
 - Node.js 22 or newer and `npm` when local QMD search or MCPorter is selected.
 

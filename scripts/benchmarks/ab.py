@@ -183,7 +183,8 @@ def codex_provenance(arm, args, cwd):
     server = AppServer(codex_env(arm, args), cwd)
     try:
         config = server.call('config/read', {})['config']
-        listing = lambda: server.call('skills/list', {'cwds': [str(cwd)], 'forceReload': True})['data'][0]['skills']
+        def listing():
+            return server.call('skills/list', {'cwds': [str(cwd)], 'forceReload': True})['data'][0]['skills']
         skills = listing()
         if arm == 'baseline':
             # Codex reads ~/.agents/skills from the real profile even with another CODEX_HOME; disable those skills there.
@@ -396,7 +397,8 @@ def summarize(results):
         category = json.loads(spec.read_text(encoding='utf-8')).get('category', '?') if spec.is_file() else '?'
         groups.setdefault((category, result['client'], result['arm']), []).append(result)
     for (category, client, arm), runs in sorted(groups.items()):
-        median = lambda key: statistics.median(run[key] for run in runs)
+        def median(key):
+            return statistics.median(run[key] for run in runs)
         lines.append(f'| {category} | {client} | {arm} | {len(runs)} | {sum(run["passed"] for run in runs) / len(runs):.0%} | '
                      f'{sum(run["first_try"] for run in runs) / len(runs):.0%} | {sum(run["rework_turns"] for run in runs)} | '
                      f'{median("seconds"):.0f} | {median("input_tokens"):.0f} | {median("output_tokens"):.0f} | {median("tool_calls"):.0f} | '

@@ -82,7 +82,7 @@ class UserCustomizationTests(unittest.TestCase):
             finally:
                 cleanup = subprocess.run([
                     powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
-                    f". '{ROOT / 'scripts/lib/credentials.ps1'}'; Remove-ManagedCredential -Client Codex -Key {key}",
+                    f". '{ROOT / 'scripts/lib/with-credential.ps1'}'; Remove-ManagedCredential -Client Codex -Key {key}",
                 ], capture_output=True, text=True, timeout=20)
                 if stored:
                     self.assertEqual(0, cleanup.returncode, cleanup.stderr)

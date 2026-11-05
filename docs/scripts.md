@@ -51,7 +51,7 @@ The A/B benchmark measures whole sessions. Auto selection of local QMD search us
 
 ## Checks and tests
 
-Gitea Actions runs the repository checks from `.gitea/workflows/ci.yml`.
+Gitea Actions runs the repository checks from `.gitea/workflows/ci.yml`. The `build` job builds the packages once, checks that a rebuild is identical, and passes `generated/` as an artifact to the integration and client smoke-test jobs. Python is linted with ruff (default rules, configured in `ruff.toml`; benchmark task fixtures are excluded), JavaScript modules with `node --check`, and Bash with shellcheck. Every action is pinned to a full commit SHA.
 
 Doctor captures native-command diagnostics and checks exit codes. A warning on stderr does not abort the
 PowerShell 5.1 script; failed version or configuration checks contribute to the final failure summary.
@@ -61,7 +61,8 @@ On Windows, an unavailable profile-folder lookup falls back to PowerShell's home
 | --- | --- |
 | `checks/validate-config.py` | Validate generated Codex TOML and Claude JSON. |
 | `tests/test-build-validation.ps1`, `tests/test-build-validation.sh` | Validate build failures and generated output. |
-| `tests/test-capabilities.ps1` | Guard PowerShell capability detection. |
+| `tests/test-capabilities.ps1`, `tests/test-capabilities.sh` | Check that Python resolution skips a broken interpreter on PATH (such as the Windows Store alias) and that the capability check reports the resolved interpreter. |
+| `tests/test-command-safety.py` | Validate the command-safety hook: destructive Bash, PowerShell, and cmd variants are blocked, ordinary commands pass, unusable input fails open, and both shell wrappers pass stdin and exit codes through. |
 | `tests/test-install-guards.ps1`, `tests/test-install-guards.sh` | Validate install and update guard conditions. |
 | `tests/test-config-effects.py` | Check that generated limits and permissions take effect: Codex keeps the V1 multi-agent implementation that honors `agents.max_depth`; with `AI_CONFIG_LIVE_TESTS=1`, short Haiku sessions confirm that Claude withholds the Agent tool from subagents, refuses subagents above the concurrency limit, and blocks `git reset --hard` in every shell tool. |
 | `tests/test-client-smoke.py` | Install a package into a temporary home with foreign settings and ask the installed Claude and Codex CLIs which skills, agents, and hooks they discover, without completing a model request. Skips a client whose CLI is unavailable unless `AI_CONFIG_REQUIRE_CLIENTS=1`, which the CI `client-smoke` job sets. |
@@ -138,7 +139,7 @@ Benchmark fixture READMEs describe the starting task state and are retained as t
 | Script | Purpose |
 | --- | --- |
 | `lib/install-options.ps1`, `lib/install-options.sh` | Read installation options and calculate client-specific choices. |
-| `lib/credentials.ps1`, `lib/with-credential.sh` | Write a tool credential to Windows Credential Manager and expose it to one child process. |
+| `lib/with-credential.ps1`, `lib/with-credential.sh` | Write a tool credential to Windows Credential Manager and expose it to one child process. |
 | `lib/install-options.py` | Filter configuration templates and merge setup-owned client settings with local configuration. |
 | `lib/install-targets.ps1`, `lib/install-targets.sh` | Resolve configuration targets for the selected client and shell. |
 | `lib/manifest.ps1`, `lib/manifest.sh` | Synchronize managed files and their ownership manifest. |

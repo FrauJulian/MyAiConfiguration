@@ -27,5 +27,7 @@ if ($Pointer) { $arguments += '--pointer' }
 if ($Reset) { $arguments += '--reset' }
 $payload = $values | ConvertTo-Json -Depth 4 -Compress
 $payload = [regex]::Replace($payload, '[^\x00-\x7F]', { param($match) '\u{0:x4}' -f [int][char]$match.Value })
-$payload | & python @arguments
+. (Join-Path $PSScriptRoot '../../shared/hooks/scripts/Resolve-Python.ps1')
+$python = Get-PythonCommand -Required
+$payload | & $python.Path @($python.Arguments) @arguments
 exit $LASTEXITCODE

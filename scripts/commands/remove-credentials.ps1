@@ -8,7 +8,7 @@ $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $root 'scripts/lib/install-targets.ps1')
 $selectedClient = $Client
 $selectedKey = $Key
-. (Join-Path $root 'scripts/lib/credentials.ps1')
+. (Join-Path $root 'scripts/lib/with-credential.ps1')
 $Client = $selectedClient
 $Key = $selectedKey
 

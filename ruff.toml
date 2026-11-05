@@ -1,0 +1,4 @@
+# Lint configuration for the repository's own Python. Benchmark task fixtures are deliberately
+# defective sample projects, so they are excluded.
+target-version = "py311"
+extend-exclude = ["scripts/benchmarks/tasks", "generated", "generated.*"]

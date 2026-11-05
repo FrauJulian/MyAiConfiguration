@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/lib'))
-from personal_instructions import CLIENT_FILES, START, refresh, render
+from personal_instructions import CLIENT_FILES, START, refresh, render  # noqa: E402 - needs the sys.path entry above
 
 
 class PersonalInstructionTests(unittest.TestCase):

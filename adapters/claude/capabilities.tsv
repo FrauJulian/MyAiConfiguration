@@ -1,6 +1,6 @@
 role	tools
-architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL__
-researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL__
-reviewer	Read,Grep,Glob,__SHELL__
-verifier	Read,Grep,Glob,__SHELL__
-implementer	Read,Grep,Glob,Edit,Write,__SHELL__
+architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__
+researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__
+reviewer	Read,Grep,Glob,__SHELL_TOOL__
+verifier	Read,Grep,Glob,__SHELL_TOOL__
+implementer	Read,Grep,Glob,Edit,Write,__SHELL_TOOL__

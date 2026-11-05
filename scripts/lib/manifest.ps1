@@ -1,3 +1,4 @@
+. (Join-Path $PSScriptRoot '../../shared/hooks/scripts/Resolve-Python.ps1')
 function Get-ManagedManifestPath {
     param([Parameter(Mandatory=$true)][string]$Destination)
     return (Join-Path $Destination '.ai-config-manifest.tsv')
@@ -117,7 +118,7 @@ function Invoke-InstallOptions {
             [System.IO.File]::WriteAllBytes($managedPath, $Managed)
             $Arguments += @('--managed', $managedPath)
         }
-        & python (Join-Path $PSScriptRoot 'install-options.py') @Arguments --output $outputPath
+        Invoke-Python (Join-Path $PSScriptRoot 'install-options.py') @Arguments --output $outputPath
         if ($LASTEXITCODE -ne 0) { throw $ErrorMessage }
         return [System.IO.File]::ReadAllText($outputPath, (New-Object System.Text.UTF8Encoding($false)))
     } finally {

@@ -1,8 +1,9 @@
+. (Join-Path $PSScriptRoot '../../shared/hooks/scripts/Resolve-Python.ps1')
 function Read-UpdateSelection {
     param([string]$HomePath, [string]$RepositoryRoot, [switch]$AllowLegacy)
     $arguments = @((Join-Path $PSScriptRoot 'selection-state.py'), 'read', '--home', $HomePath, '--manifest', (Join-Path $RepositoryRoot 'adapters/plugins.tsv'))
     if ($AllowLegacy) { $arguments += '--allow-legacy' }
-    $output = & python @arguments
+    $output = Invoke-Python @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Could not load the saved selection.' }
     return ($output | Out-String | ConvertFrom-Json)
 }
@@ -14,6 +15,6 @@ function Save-UpdateSelection {
     $arguments += @($Plugins.Selected | ForEach-Object { $_.name })
     $arguments += '--deselected'
     $arguments += @($Plugins.Deselected | ForEach-Object { $_.name })
-    & python @arguments
+    Invoke-Python @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Could not save the selection.' }
 }

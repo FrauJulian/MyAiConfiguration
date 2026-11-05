@@ -10,6 +10,9 @@ while [ $# -gt 0 ]; do
 done
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+# shellcheck source=../../shared/hooks/scripts/resolve-python.sh
+. "$root/shared/hooks/scripts/resolve-python.sh"
+resolve_python || true
 . "$root/scripts/lib/manifest.sh"
 home_path=${HOME:?HOME is required}
 failed=false
@@ -33,6 +36,11 @@ for tool in codex claude; do
   else result WARN "$tool unavailable"; fi
 done
 command -v jq >/dev/null && result PASS 'jq available for Claude Bash status line' || result WARN 'jq unavailable; Claude Bash status line is disabled'
+if resolve_python; then
+  result PASS "Python available ($(python_display))"
+else
+  result FAIL "$(python_missing_message) Without it, build validation fails and the completion-evidence, correction-prompt, and session-state hooks are silently skipped."
+fi
 
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
 source_skill_count=$(find "$root/shared/skills" -name SKILL.md | wc -l)
@@ -62,8 +70,8 @@ done
 if [ -f "$home_path/.claude/settings.json" ]; then
   if command -v jq >/dev/null 2>&1; then
     if jq empty "$home_path/.claude/settings.json" >/dev/null 2>&1; then result PASS 'installed .claude/settings.json is valid JSON'; else result FAIL 'installed .claude/settings.json is not valid JSON'; fi
-  elif command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
-    if python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$home_path/.claude/settings.json" 2>/dev/null; then
+  elif resolve_python; then
+    if run_python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$home_path/.claude/settings.json" 2>/dev/null; then
       result PASS 'installed .claude/settings.json is valid JSON'
     else
       result FAIL 'installed .claude/settings.json is not valid JSON'
@@ -71,7 +79,9 @@ if [ -f "$home_path/.claude/settings.json" ]; then
   fi
 fi
 if [ -f "$home_path/.codex/config.toml" ]; then
-  if python3 -c 'import sys,tomllib,pathlib; tomllib.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8-sig"))' "$home_path/.codex/config.toml"; then
+  if ! resolve_python; then
+    result WARN 'Python unavailable; skipped installed .codex/config.toml TOML check'
+  elif run_python -c 'import sys,tomllib,pathlib; tomllib.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8-sig"))' "$home_path/.codex/config.toml"; then
     result PASS 'installed .codex/config.toml parses as TOML'
   else
     result FAIL 'installed .codex/config.toml is invalid TOML'

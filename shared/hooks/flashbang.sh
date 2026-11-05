@@ -5,12 +5,15 @@ set -uo pipefail
 # Python's standard tkinter module because Bash itself cannot create windows.
 # No third-party Python package is required.
 
-if ! command -v python3 >/dev/null 2>&1; then
+hook_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=scripts/resolve-python.sh
+. "$hook_dir/scripts/resolve-python.sh" 2>/dev/null || resolve_python() { return 1; }
+if ! resolve_python; then
   command -v notify-send >/dev/null 2>&1 && notify-send 'AI assistant requires attention'
   exit 0
 fi
 
-python3 - "$@" 2>/dev/null <<'PY' || exit 0
+run_python - "$@" 2>/dev/null <<'PY' || exit 0
 import argparse
 import re
 import shutil

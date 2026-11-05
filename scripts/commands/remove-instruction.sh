@@ -19,6 +19,7 @@ case "$client" in codex|Codex|claude|Claude|both|Both) ;; *) printf 'Unknown --c
 case "$home_path" in /*|[A-Za-z]:[\\/]*) ;; *) printf 'Home path must be absolute.\n' >&2; exit 1 ;; esac
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-python_command=$(command -v python || command -v python3 || true)
-[ -n "$python_command" ] || { printf 'Python is required to remove instructions.\n' >&2; exit 1; }
-"$python_command" "$script_dir/../lib/remove-instruction.py" --client "${client,,}" --instruction "$instruction" --home "$home_path"
+# shellcheck source=../../shared/hooks/scripts/resolve-python.sh
+. "$script_dir/../../shared/hooks/scripts/resolve-python.sh"
+resolve_python || { python_missing_message >&2; exit 1; }
+run_python "$script_dir/../lib/remove-instruction.py" --client "${client,,}" --instruction "$instruction" --home "$home_path"

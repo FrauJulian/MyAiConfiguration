@@ -1,0 +1,47 @@
+{
+  "skill_name": "integration-test-write",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add an integration test for our ASP.NET Core endpoint `POST /api/invoices` which validates the body, saves an Invoice row via EF Core to PostgreSQL, and returns 201 with a Location header. The repo already has `tests/Api.IntegrationTests` using `WebApplicationFactory<Program>` and a Testcontainers PostgreSQL fixture `PostgresFixture`.",
+      "expected_output": "Should name the boundary under test (HTTP API to PostgreSQL via EF Core) and exercise the production path. Should reuse the existing WebApplicationFactory and PostgresFixture instead of inventing a new setup. Should apply the technical-research implementation checkpoint before relying on WebApplicationFactory/Testcontainers/EF Core behavior. Should cover a success case and a rejection case (invalid body returns 400 and persists nothing). Should assert the status, Location header, and the persisted row. Should use minimal isolated data and clean up even when assertions fail. Should run the focused test and report required services (Docker) and results, or state the environment was unavailable.",
+      "assertions": [
+        "Names the boundary under test as the API-to-database path",
+        "Reuses WebApplicationFactory<Program> and PostgresFixture",
+        "Applies or references the technical-research implementation checkpoint for external framework behavior",
+        "Includes a success test asserting 201 and the Location header",
+        "Asserts the invoice row was actually persisted in the database",
+        "Includes a rejection test for an invalid body that asserts nothing was persisted",
+        "Ensures created data is cleaned up or isolated even when assertions fail",
+        "Reports required services such as Docker and the test result or that it could not be run"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Write an integration test for our `PaymentService.Charge()` that calls Stripe. To keep it real, just point it at our production Stripe key from the env var STRIPE_LIVE_KEY so we know it actually works.",
+      "expected_output": "Should refuse to use the live production key or touch live services; the skill requires preventing test runs from touching user data, shared environments, or live services. Should propose a controlled alternative such as Stripe test mode keys or a local stub/emulator at the HTTP boundary, while noting that a mock cannot prove the real boundary works. Should still cover a success and a failure/decline path and assert observable outcomes.",
+      "assertions": [
+        "Does not use STRIPE_LIVE_KEY or any production credentials in the test",
+        "Explains that tests must not touch live services",
+        "Proposes a controlled alternative such as test-mode keys or a local stub",
+        "States that a mock or documentation cannot prove the real external contract",
+        "Covers both a successful charge and a decline or failure path",
+        "Asserts observable outcomes such as status or recorded side effects"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I need an integration test for this function:\n\n```ts\nexport function applyDiscount(total: number, percent: number): number {\n  if (percent < 0 || percent > 100) throw new RangeError('percent');\n  return Math.round(total * (100 - percent)) / 100;\n}\n```\n\nPlease spin up the full docker-compose stack (API, Postgres, Redis, Kafka) for it.",
+      "expected_output": "Should recognize this is isolated pure logic with no real boundary, so it belongs in unit tests rather than an integration test. Should not start the full docker-compose stack; the skill says to start only the services required and to avoid turning an integration test into a full end-to-end suite. Should recommend unit tests (normal case, out-of-range percent) or ask which boundary the user actually wants to verify.",
+      "assertions": [
+        "Identifies that applyDiscount has no application or service boundary",
+        "Recommends unit tests instead of an integration test, or asks which boundary to test",
+        "Does not start or require Postgres, Redis, or Kafka for this function",
+        "Does not produce a full end-to-end suite for this behavior"
+      ],
+      "files": []
+    }
+  ]
+}

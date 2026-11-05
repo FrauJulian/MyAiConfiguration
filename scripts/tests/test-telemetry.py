@@ -23,6 +23,8 @@ class TelemetryTests(unittest.TestCase):
             script = root / 'scripts/commands/telemetry.sh'
             script.parent.mkdir(parents=True)
             shutil.copy(ROOT / 'scripts/commands/telemetry.sh', script)
+            (root / 'shared/hooks/scripts').mkdir(parents=True)
+            shutil.copy(ROOT / 'shared/hooks/scripts/resolve-python.sh', root / 'shared/hooks/scripts/resolve-python.sh')
             env = dict(os.environ, AI_CONFIG_TELEMETRY='1')
             result = subprocess.run([bash, str(script), 'record', 'subagent-stop', '--role', 'reviewer', '--filesRead', '3', '--outcome', 'findings'], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

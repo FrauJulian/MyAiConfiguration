@@ -333,7 +333,8 @@ class Manager:
             if client == 'claude' and item.get('enabled') is False:
                 self.command([client, 'plugin', 'enable', selector])
             if record is not None and item.get('version') is not None:
-                record['version'] = item['version']; self.save()
+                record['version'] = item['version']
+                self.save()
             return
         if item is not None and client == 'claude':
             self.command([client, 'plugin', 'marketplace', 'update', selector.rsplit('@', 1)[1]])
@@ -343,7 +344,9 @@ class Manager:
             if record is not None:
                 self.cache.pop(client, None)
                 version = self.installed(client).get(selector, {}).get('version')
-                if version is not None: record['version'] = version; self.save()
+                if version is not None:
+                    record['version'] = version
+                    self.save()
             return
         marketplace = entry[client + '_marketplace']
         if marketplace not in ('', '-', 'openai-curated-remote'):
@@ -363,7 +366,8 @@ class Manager:
             resolved_version = self.installed(client).get(selector, {}).get('version')
         if record is None:
             record = dict(client=client, name=entry['name'], kind='plugin', selector=selector, source=entry.get(client + '_marketplace', '-'))
-            if resolved_version is not None: record['version'] = resolved_version
+            if resolved_version is not None:
+                record['version'] = resolved_version
             self.state['resources'].append(record)
             self.save()
         self.cache[client][selector] = {'scope': 'user'}
