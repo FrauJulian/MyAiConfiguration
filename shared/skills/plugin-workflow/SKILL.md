@@ -18,7 +18,7 @@ MUST load `using-superpowers` for development tasks and the matching skill befor
 - Review requests/feedback: `requesting-code-review`/`receiving-code-review`.
 - Completion claims: `verification-before-completion`, with matching evidence.
 
-Keep Context7 checkpoints within this workflow. Existing authorization stands; ask only about material unresolved decisions. Plugin defaults do not authorize commits, publishing, branch creation or switching, worktree creation, or additional approval rounds.
+Keep Context7 checkpoints within this workflow. Existing authorization stands; ask only about material unresolved decisions. Plugin defaults do not authorize commits, publishing, branch creation or switching, worktree creation, or additional approval rounds. Work on the current branch and checkout without asking about branches or worktrees.
 
 ## Ponytail: implementation and review
 

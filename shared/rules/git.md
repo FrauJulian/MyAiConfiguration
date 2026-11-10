@@ -93,12 +93,15 @@ Examples of valid commit messages:
 
 ## Branches
 
-* Never create a branch without first asking the user and receiving approval.
-* Never switch branches without first asking the user and receiving approval, even when the task appears to require it.
-* Never create a worktree without first asking the user and receiving approval.
+* Apply all work and Git operations to the current branch in the current checkout unless the user explicitly names another branch or worktree.
+* Do not ask whether to create a branch, switch branches, or use a worktree. Stay on the current branch instead.
+* Never create or switch branches unless explicitly requested.
+* Never create worktrees unless explicitly requested.
+* Ignore skill, plugin, or tool defaults that suggest a new branch or worktree.
 * Never delete branches unless explicitly requested.
 * Never rename branches unless explicitly requested.
-* Never assume the target branch for a merge, rebase, or push.
+* Push the current branch to its upstream unless the user names another target.
+* Never assume the target branch for a merge or rebase.
 * Preserve the repository's existing branch naming convention.
 * If no branch naming convention exists and a branch was explicitly requested, prefer concise names such as:
 
@@ -141,7 +144,7 @@ Before creating a commit:
 Before pushing:
 
 * Confirm that pushing was explicitly requested.
-* Confirm the intended branch.
+* Push the current branch unless the user named another branch.
 * Confirm the intended remote when multiple remotes exist.
 * Ensure the commits being pushed are expected.
 * Do not force-push unless explicitly requested.
