@@ -2,13 +2,19 @@
 
 The user-level plugin manifest is `adapters/plugins.tsv`. It maps each logical extension to the client-specific plugin, skill, or MCP installation method.
 
-The current baseline includes Ponytail, i-have-adhd, Superpowers, Context7, Caveman, MCPorter, Humanizer, Impeccable, and Anthropic Frontend Design. Install and update operate at user scope and show an extension selector unless running a dry run or Quickupdate. Selections are collected before configuration changes. Both rebuild generated packages before synchronizing client files and extensions. Choosing Auto for local search can prepare and benchmark QMD earlier, during option selection.
+The current baseline includes Ponytail, i-have-adhd, Superpowers, Context7, Caveman, MCPorter, Humanizer, Impeccable, Anthropic Frontend Design, and REA. Install and update operate at user scope and show an extension selector unless running a dry run or Quickupdate. Selections are collected before configuration changes. Both rebuild generated packages before synchronizing client files and extensions. Choosing Auto for local search can prepare and benchmark QMD earlier, during option selection.
 
 ### Automatic workflow integration
 
 The always-loaded general rules route both clients to the shared `plugin-workflow` skill for development tasks, on resume, and at phase changes; questions and prose-only changes skip it, and the general rules carry the core response style. The policy requires Superpowers at development phase boundaries, Ponytail for implementation and review, Impeccable for UI planning through verification, and i-have-adhd response structure with Caveman's concise style when available. Superpowers owns process; Ponytail constrains implementation to the smallest complete, verified change; Impeccable owns UI decisions; Frontend Design supplements uncovered needs without starting another workflow. User authorization, research gates, and proportionate checks retain precedence.
 
 The installed i-have-adhd 0.4.1 skill declares `disable-model-invocation: true`. The shared policy therefore supplies automatic response guidance without forcing a manual-only skill invocation or relying on its optional hook. It does not diagnose the user. Style stop commands persist through task changes and resume; `normal mode` disables i-have-adhd, Caveman, and Ponytail for the session. Explicit mode levels override defaults. Missing plugins are reported once and do not trigger installation. These are instruction-level requirements, not runtime interception or a guarantee of model compliance. Existing installations receive them through the normal configuration update; builds do not modify local plugin caches or hook trust.
+
+### REA (Reverse Engineer Anything)
+
+REA installs as the native `rea@rea` plugin from the `morluto/rea` marketplace for both clients. The plugin bundles the `reverse-engineer-anything` skill and its MCP server, pinned to one `rea-agents` npm version per release. The general rules and `plugin-workflow` require the skill for reverse-engineering work on artifacts without usable source, limited to targets the user is authorized to inspect.
+
+The client needs a standalone `node` on its `PATH`. Analysis providers such as Ghidra (12.1 or later with a matching 64-bit JDK) are not installed by the plugin; set `GHIDRA_INSTALL_DIR` and `JAVA_HOME` in the environment the client starts from. Do not also run `npx rea-agents setup` for the same client: that registers a second `rea` server. `rea doctor` cannot see plugin-owned state, so check a plugin installation with `claude plugin list` or `codex plugin list` instead.
 
 ### Context7 routing
 
