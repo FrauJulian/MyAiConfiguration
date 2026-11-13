@@ -100,6 +100,7 @@ Examples of valid commit messages:
 * Ignore skill, plugin, or tool defaults that suggest a new branch or worktree.
 * Never delete branches unless explicitly requested.
 * Never rename branches unless explicitly requested.
+* Commit on the current branch unless the user names another branch.
 * Push the current branch to its upstream unless the user names another target.
 * Never assume the target branch for a merge or rebase.
 * Preserve the repository's existing branch naming convention.
