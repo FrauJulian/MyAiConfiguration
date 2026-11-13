@@ -75,10 +75,12 @@ jobs:
           if ! command -v pwsh >/dev/null 2>&1; then
             # Microsoft's signed apt repository; the job fails when PowerShell cannot be installed.
             . /etc/os-release
-            wget -q -O "$RUNNER_TEMP/packages-microsoft-prod.deb" "https://packages.microsoft.com/config/$ID/$VERSION_ID/packages-microsoft-prod.deb"
+            # Runner DNS fails intermittently (wget exit 4); retry transient network errors and keep them visible.
+            wget -nv --tries=5 --waitretry=10 --retry-connrefused --retry-on-host-error \
+              -O "$RUNNER_TEMP/packages-microsoft-prod.deb" "https://packages.microsoft.com/config/$ID/$VERSION_ID/packages-microsoft-prod.deb"
             sudo dpkg -i "$RUNNER_TEMP/packages-microsoft-prod.deb"
-            sudo apt-get update
-            sudo apt-get install --yes --no-install-recommends powershell
+            sudo apt-get -o Acquire::Retries=5 update
+            sudo apt-get -o Acquire::Retries=5 install --yes --no-install-recommends powershell
           fi
           pwsh -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()'
       - name: Run PowerShell tests
