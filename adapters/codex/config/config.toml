@@ -49,6 +49,15 @@ command = '__HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_S
 command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_SCRIPT__"'
 timeout = 6
 
+# Reminds once per session to run semantic-search before open shell searches; a no-op without QMD.
+[[hooks.PreToolUse]]
+matcher = "Bash"
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '__HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__SEARCH_REMINDER_SCRIPT__"'
+command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__SEARCH_REMINDER_SCRIPT__"'
+timeout = 4
+
 # Impeccable's design detector; the wrapper is a no-op unless the Impeccable Codex skill is installed.
 [[hooks.PostToolUse]]
 matcher = "Edit|Write|apply_patch"

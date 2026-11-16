@@ -9,7 +9,7 @@ from personal_instructions import CLIENT_FILES, render
 
 
 # Hook scripts this configuration installs; merges replace these and keep any foreign hooks.
-OWNED_HOOK_PATTERN = r'(?:flashbang|statusline|record-compact|session-state-pointer|qmd-warm|Start-QmdWarm|completion-?evidence|correction-?prompt|command-?safety|impeccable-?hook)\.(?:ps1|sh)'
+OWNED_HOOK_PATTERN = r'(?:flashbang|statusline|record-compact|session-state-pointer|qmd-warm|Start-QmdWarm|completion-?evidence|correction-?prompt|command-?safety|impeccable-?hook|search-?reminder)\.(?:ps1|sh)'
 
 
 def is_flashbang(hook):

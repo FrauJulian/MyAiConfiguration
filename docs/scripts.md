@@ -79,7 +79,7 @@ On Windows, an unavailable profile-folder lookup falls back to PowerShell's home
 | `tests/test-qmd-lib.mjs`, `test-qmd-daemon.mjs`, `test-qmd-search.mjs`, `test-qmd-warm.mjs`, `test-qmd-benchmark.mjs` | Model-free QMD unit tests; require the YAML dependency. |
 | `tests/test-qmd-integration.mjs` | Manual integration test using real QMD and downloaded models; excluded from CI. |
 | `tests/test-qmd-setup.py` | Validate QMD installation, migration, and removal. |
-| `tests/test-agent-guards.py` | Validate the completion-evidence and correction-prompt hooks. |
+| `tests/test-agent-guards.py` | Validate the completion-evidence, correction-prompt, and search-reminder hooks. |
 | `tests/test-session-state.py` | Validate session-state helpers. |
 | `tests/test-shell-packages.ps1`, `tests/test-shell-packages.sh` | Validate generated package contents and client settings. |
 | `tests/test-runtime-status.ps1`, `tests/test-runtime-status.sh` | Validate build summaries and status-line output. |
