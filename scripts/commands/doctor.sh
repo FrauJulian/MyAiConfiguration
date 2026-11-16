@@ -55,6 +55,16 @@ if resolve_python; then
 else
   result FAIL "$(python_missing_message) Without it, build validation fails and the completion-evidence, correction-prompt, and session-state hooks are silently skipped."
 fi
+# QMD local search: reports nothing when the setup did not enable it.
+if resolve_python; then
+  if qmd_output=$(run_python "$root/scripts/lib/qmd.py" doctor --root "$root" --home "$home_path" 2>&1); then
+    while IFS= read -r line; do
+      case "$line" in PASS\ *|WARN\ *|FAIL\ *) result "${line%% *}" "${line#* }" ;; esac
+    done <<< "$qmd_output"
+  else
+    result WARN "QMD checks failed: ${qmd_output//$'\n'/ }"
+  fi
+fi
 
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
 source_skill_count=$(find "$root/shared/skills" -name SKILL.md | wc -l)

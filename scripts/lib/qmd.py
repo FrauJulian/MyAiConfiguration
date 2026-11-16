@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 
 PACKAGE = '@tobilu/qmd'
 VERSION = '2.8.3'
@@ -109,6 +110,10 @@ class Setup:
         return self.run(['node', str(Path(package) / 'dist' / 'cli' / 'qmd.js'), *arguments], timeout=timeout)
 
     def package_installed(self):
+        return self.package_version() is not None
+
+    def package_version(self):
+        """Installed global QMD version, '' when npm lists it without one, or None when it is absent."""
         # npm list exits non-zero on tree problems (ELSPROBLEMS) but still prints valid JSON.
         output = self.run(['npm', 'list', '--global', '--depth=0', '--json'], check=False)
         try:
@@ -119,10 +124,30 @@ class Setup:
         # reports ENOENT without a dependency list, which means nothing is installed yet.
         error = listing.get('error') if isinstance(listing, dict) else None
         if isinstance(error, dict) and error.get('code') == 'ENOENT' and 'dependencies' not in listing:
-            return False
+            return None
         if not isinstance(listing, dict) or not isinstance(listing.get('dependencies'), dict):
             raise ValueError('npm list did not report the global packages.')
-        return PACKAGE in listing['dependencies']
+        entry = listing['dependencies'].get(PACKAGE)
+        if entry is None:
+            return None
+        return str(entry.get('version') or '') if isinstance(entry, dict) else ''
+
+    def stop_daemon(self):
+        """Stop the setup's QMD daemon and wait until it releases the scripts, models, and package."""
+        daemon = self.scripts / 'daemon.json'
+        try:
+            pid = json.loads(daemon.read_text(encoding='utf-8')).get('pid') if daemon.is_file() else None
+        except (OSError, ValueError, AttributeError):
+            pid = None
+        try:
+            if self.scripts.joinpath('qmd-search.mjs').exists():
+                self.node('qmd-search.mjs', '--stop', timeout=60)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
+        if isinstance(pid, int) and pid > 0:
+            deadline = time.monotonic() + 10
+            while process_alive(pid) and time.monotonic() < deadline:
+                time.sleep(0.2)
 
     def require_node(self):
         if not node_version_ok(self.run(['node', '--version'])):
@@ -179,9 +204,16 @@ class Setup:
         """Steps shared by Yes and Auto: package, scripts, models block, model download."""
         self.require_node()
         self.migrate(state)
-        if not self.package_installed():
+        # A running daemon keeps old code and models loaded and locks the model files on Windows.
+        self.stop_daemon()
+        version = self.package_version()
+        if version is None or (state['owned_package'] and version != VERSION):
             self.run(['npm', 'install', '--global', f'{PACKAGE}@{VERSION}'])
             state['owned_package'] = True
+        elif version != VERSION:
+            # A foreign installation is never changed; the runtime scripts rely on internals of the tested version.
+            print(f'QMD local search: the installed {PACKAGE} {version or "(unknown version)"} is not the tested {VERSION}; '
+                  f'search may fall back to the slower CLI. Run: npm install --global {PACKAGE}@{VERSION}', file=sys.stderr)
         self.install_scripts(state)
         atomic_json(self.state_path, state)
         # Rewrite the setup-owned block on every run so changed default models reach existing installs.
@@ -246,20 +278,7 @@ class Setup:
         self.say(f'QMD local search enabled on {state["device"].upper()}.')
 
     def remove_all(self, state):
-        daemon = self.scripts / 'daemon.json'
-        try:
-            pid = json.loads(daemon.read_text(encoding='utf-8')).get('pid') if daemon.is_file() else None
-        except (OSError, ValueError, AttributeError):
-            pid = None
-        try:
-            if self.scripts.joinpath('qmd-search.mjs').exists():
-                self.node('qmd-search.mjs', '--stop', timeout=60)
-        except (ValueError, OSError, subprocess.SubprocessError):
-            pass
-        if isinstance(pid, int) and pid > 0:
-            deadline = time.monotonic() + 10  # the daemon must release the model files and the package
-            while process_alive(pid) and time.monotonic() < deadline:
-                time.sleep(0.2)
+        self.stop_daemon()
         collections = self.scripts / 'collections.json'
         names = json.loads(collections.read_text(encoding='utf-8')) if collections.exists() else []
         for name in names:
@@ -356,9 +375,51 @@ class Setup:
         return True
 
 
+def doctor_checks(setup):
+    """Read-only QMD checks for the doctor command, as (PASS|WARN|FAIL, message) pairs; none when QMD is not set up."""
+    if not setup.state_path.exists():
+        return []
+    state = setup.load()
+    checks = []
+    scripts = {name: setup.scripts / name for name in state['files']}
+    missing = sorted(name for name, path in scripts.items() if not path.is_file())
+    changed = sorted(name for name, path in scripts.items() if path.is_file() and digest(path) != state['files'][name])
+    checks.append(('FAIL', f'QMD runtime scripts are missing: {", ".join(missing)}') if missing
+                  else ('WARN', f'QMD runtime scripts were modified: {", ".join(changed)}') if changed
+                  else ('PASS', 'QMD runtime scripts match the setup'))
+    try:
+        version = setup.package_version()
+        checks.append(('FAIL', f'{PACKAGE} is not installed') if version is None
+                      else ('PASS', f'{PACKAGE} {version} installed') if version == VERSION
+                      else ('WARN', f'{PACKAGE} {version or "(unknown version)"} is not the tested {VERSION}; search may fall back to the slower CLI'))
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        checks.append(('WARN', f'could not read the {PACKAGE} version: {error}'))
+    library = setup.scripts / 'qmd-lib.mjs'
+    wanted = sorted(n for n in model_files(library.read_text(encoding='utf-8') if library.is_file() else '') if n.endswith('.gguf'))
+    absent = [n for n in wanted if not (setup.models / n).is_file()]
+    checks.append(('WARN', f'QMD model files are not downloaded yet: {", ".join(absent)}') if absent
+                  else ('PASS', f'QMD model files present ({len(wanted)})'))
+    info = None
+    try:
+        info = json.loads((setup.scripts / 'daemon.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        pass
+    if isinstance(info, dict) and info.get('port') and info.get('token'):
+        request = urllib.request.Request(f'http://127.0.0.1:{int(info["port"])}/health', headers={'x-qmd-token': str(info['token'])})
+        try:
+            with urllib.request.urlopen(request, timeout=2) as response:
+                running = json.loads(response.read().decode('utf-8')).get('service') == 'ai-config-qmd'
+        except (OSError, ValueError):
+            running = False
+        checks.append(('PASS', 'QMD daemon answers') if running else ('WARN', 'QMD daemon.json is stale; the next search starts a new daemon'))
+    else:
+        checks.append(('PASS', 'QMD daemon is not running; the next search starts it'))
+    return checks
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('sync', 'benchmark'))
+    parser.add_argument('action', choices=('sync', 'benchmark', 'doctor'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--home', required=True, type=Path)
     parser.add_argument('--client', choices=('codex', 'claude', 'both'))
@@ -370,6 +431,10 @@ def main():
     setup = Setup(args.home.resolve(), args.root.resolve(), run, args.dry_run, args.summary)
     if args.action == 'benchmark':
         raise SystemExit(0 if setup.benchmark() else 2)
+    if args.action == 'doctor':
+        for status, message in doctor_checks(setup):
+            print(f'{status} {message}')
+        return
     if args.client is None or args.enabled is None:
         parser.error('sync requires --client and --enabled')
     clients = ['codex', 'claude'] if args.client == 'both' else [args.client]

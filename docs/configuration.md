@@ -85,6 +85,9 @@ Install and update rewrite the setup-owned `models:` block, so changed models re
 When a new embedding model produces vectors of another size, the daemon clears all old vectors and
 re-embeds each repository on its next search; run `qmd embed` to re-embed your own QMD collections.
 Install and update also delete model files the setup downloaded that the current models no longer use.
+They stop a running QMD daemon first, so the next search uses the new scripts and models. A QMD package
+the setup installed is reinstalled at the tested version; a foreign installation of another version is kept
+and reported. `doctor` checks the runtime scripts, the QMD version, the model files, and the daemon.
 Repository indexes skip git-ignored files, npm and pnpm lockfiles, and minified `*.min.js` bundles.
 Auto thresholds can be overridden with `QMD_BENCHMARK_MAX_QUERY_SECONDS` and
 `QMD_BENCHMARK_MIN_CHUNKS_PER_SECOND`. The benchmark uses a temporary database and a deterministic
