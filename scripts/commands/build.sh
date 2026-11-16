@@ -30,7 +30,9 @@ case "$platform" in
     ;;
 esac
 sandbox='{"enabled": false}'
-[ "$sandbox_supported" != true ] || sandbox='{"enabled": true, "allowUnsandboxedCommands": false, "failIfUnavailable": true, "network": {"allowedDomains": ["mcp.context7.com"]}}'
+# QMD search must reach its localhost daemon and write its index under the home directory, which the sandbox blocks.
+# The exact skill command keeps the exclusion narrow; harmless when local search is disabled.
+[ "$sandbox_supported" != true ] || sandbox='{"enabled": true, "allowUnsandboxedCommands": false, "failIfUnavailable": true, "excludedCommands": ["node \"$HOME/.my-ai-configuration/qmd/qmd-search.mjs\" *"], "network": {"allowedDomains": ["mcp.context7.com"]}}'
 plugin_manifest="$root/adapters/plugins.tsv"
 capability_manifest="$root/adapters/claude/capabilities.tsv"
 placeholder_manifest="$root/adapters/placeholders.tsv"

@@ -33,10 +33,12 @@ export function unsetModels(text, YAML) {
 }
 
 // Returns the new text, or null when index.yml has no such collection (QMD's write-through always creates it).
-export function setCollectionIgnore(text, YAML, name, ignore) {
+// A pattern also refreshes collections created with an older file mask.
+export function setCollectionIgnore(text, YAML, name, ignore, pattern) {
   const document = YAML.parseDocument(text || '');
   if (document.errors.length) throw new Error(`index.yml cannot be parsed: ${document.errors[0].message}`);
   if (!document.hasIn(['collections', name])) return null;
+  if (pattern) document.setIn(['collections', name, 'pattern'], pattern);
   if (ignore.length) document.setIn(['collections', name, 'ignore'], document.createNode(ignore));
   else document.deleteIn(['collections', name, 'ignore']);
   return document.toString();

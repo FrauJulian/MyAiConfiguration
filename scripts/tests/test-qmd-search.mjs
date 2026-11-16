@@ -4,10 +4,17 @@ import { EventEmitter } from 'node:events';
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { callDaemon, runSearch, startDaemon, toCliResults } from '../../shared/qmd/qmd-search.mjs';
+import { callDaemon, getDocument, runSearch, startDaemon, toCliResults } from '../../shared/qmd/qmd-search.mjs';
 import { collectionName } from '../../shared/qmd/qmd-lib.mjs';
 
 const hit = [{ path: 'src/a.ts', line: 3, score: 0.9, snippet: 's' }];
+
+test('getDocument reads qmd URIs through the QMD CLI and rejects other input', () => {
+  const calls = [];
+  assert.equal(getDocument('qmd://notes/a b.md:10', (args) => { calls.push(args); return 'body'; }), 'body');
+  assert.deepEqual(calls, [['get', 'qmd://notes/a b.md:10']]);
+  for (const bad of ['notes/a.md', 'qmd://notes', '--help', 'qmd:///a.md']) assert.throws(() => getDocument(bad, () => 'x'), /qmd:\/\//);
+});
 
 test('uses the daemon when it answers', async () => {
   const results = await runSearch({ root: '/My Repo/ü', query: 'q', topK: 5,

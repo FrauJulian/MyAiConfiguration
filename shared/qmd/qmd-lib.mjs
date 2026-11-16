@@ -12,7 +12,9 @@ export const MODELS = {
   rerank: 'hf:giladgd/Qwen3-Reranker-4B-GGUF/Qwen3-Reranker-4B.Q4_K_M.gguf',
   generate: 'hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf',
 };
-export const MASK = '**/*.{md,py,cs,ts,tsx,js,jsx,mjs,go,rs,java,ps1,sh,json,yml,yaml,xml,sql}';
+// Covers the stacks with rules in this configuration: web templates and styles, .NET and WPF markup and projects, and JVM builds.
+export const MASK = '**/*.{md,py,cs,ts,tsx,mts,cts,js,jsx,mjs,cjs,go,rs,java,kt,kts,ps1,sh,json,yml,yaml,toml,xml,sql,'
+  + 'html,css,scss,xaml,razor,cshtml,csproj,props,targets,gradle,properties}';
 
 export function collectionName(repoPath) {
   return 'repo-' + createHash('sha256').update(resolve(repoPath), 'utf8').digest('hex').slice(0, 12);

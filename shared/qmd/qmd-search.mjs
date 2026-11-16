@@ -88,10 +88,20 @@ export async function runSearch({ root, query, topK, daemon = callDaemon, startD
   }
 }
 
+// Hits from the user's own collections are qmd:// URIs, which only QMD can resolve to a file; no model is loaded.
+export function getDocument(uri, cli = runQmdCli) {
+  if (!/^qmd:\/\/[^/]+\/.+/.test(uri)) throw new Error('--get needs a qmd://<collection>/<path> URI');
+  return cli(['get', uri], { windowsHide: true });
+}
+
 async function main() {
-  const { values } = parseArgs({ options: { query: { type: 'string' }, 'top-k': { type: 'string', default: '5' }, root: { type: 'string' }, stop: { type: 'boolean' } } });
+  const { values } = parseArgs({ options: { query: { type: 'string' }, 'top-k': { type: 'string', default: '5' }, root: { type: 'string' }, stop: { type: 'boolean' }, get: { type: 'string' } } });
   if (values.stop) {
     try { await callDaemon('/stop', {}); } catch { /* nothing running */ }
+    return;
+  }
+  if (values.get !== undefined) {
+    process.stdout.write(getDocument(values.get));
     return;
   }
   if (!values.query?.trim()) throw new Error('--query is required');

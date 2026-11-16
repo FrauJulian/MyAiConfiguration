@@ -242,7 +242,7 @@ async function main() {
     persistIgnore: async (name, ignore) => {
       const path = qmdConfigPath();
       const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
-      const next = setCollectionIgnore(text, YAML, name, ignore);
+      const next = setCollectionIgnore(text, YAML, name, ignore, MASK);
       if (next === null) return; // never re-sync without the collection: the sync would delete it from SQLite
       if (next !== text) writeTextAtomic(path, next);
       syncConfigToDb(store.internal.db, loadConfig());
