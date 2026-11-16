@@ -66,6 +66,17 @@ function Get-InstalledPlugins {
     }
 }
 
+function Test-CliCommand {
+    param([Parameter(Mandatory=$true)][string]$Name)
+    if (Get-Command $Name -ErrorAction SilentlyContinue) { return $true }
+    # npm's global bin directory is often missing from PATH on Windows; match managed-extensions.py find_executable.
+    if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { return $false }
+    $prefix = @(& npm prefix --global 2>$null | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) | Select-Object -Last 1
+    if (-not $prefix) { return $false }
+    $directory = if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) { $prefix } else { Join-Path $prefix 'bin' }
+    return [bool](@('', '.cmd', '.exe', '.ps1') | Where-Object { Test-Path -LiteralPath (Join-Path $directory ($Name + $_)) -PathType Leaf })
+}
+
 function Test-InstalledMCPServer {
     param([string]$HomePath, [string]$Name, [string]$Url)
     $path = Join-Path $HomePath '.mcporter/mcporter.json'
@@ -119,7 +130,7 @@ function Select-ConfiguredPlugins {
     if ($Mode -eq 'Update') { foreach ($referenceClient in $referenceClients) { $installed[$referenceClient] = @(Get-InstalledPlugins -Client $referenceClient -HomePath $HomePath) } }
     $checked = @($toggleable | ForEach-Object {
         if ($Mode -eq 'Install') { $true; return }
-        if ($_.codex_method -eq 'cli') { return $null -ne (Get-Command $_.codex_source -ErrorAction SilentlyContinue) }
+        if ($_.codex_method -eq 'cli') { return Test-CliCommand -Name $_.codex_source }
         $entry = $_
         $found = if ($entry.mcporter_name -and $entry.mcporter_url) {
             Test-InstalledMCPServer -HomePath $HomePath -Name $entry.mcporter_name -Url $entry.mcporter_url

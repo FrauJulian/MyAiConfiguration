@@ -66,6 +66,19 @@ try {
     $selection = Select-ConfiguredPlugins -RepositoryRoot $root -Client Codex -Mode Update -HomePath $mcporterHome
     if (@($selection.Deselected | Where-Object { $_.name -eq 'Context7' }).Count -ne 1) { throw 'A different MCPorter server must not select Context7.' }
 } finally { Remove-Item -LiteralPath $mcporterHome -Recurse -Force -ErrorAction SilentlyContinue }
+$npmPrefix = Join-Path $root ('.npm-test-' + [Guid]::NewGuid())
+$cliName = 'ai-config-test-cli-' + [Guid]::NewGuid().ToString('N')
+try {
+    New-Item (Join-Path $npmPrefix 'bin') -ItemType Directory -Force | Out-Null
+    function npm { $npmPrefix }
+    if (Test-CliCommand -Name $cliName) { throw 'A missing CLI must not be detected.' }
+    New-Item (Join-Path $npmPrefix "$cliName.cmd") -ItemType File | Out-Null
+    New-Item (Join-Path $npmPrefix "bin/$cliName") -ItemType File | Out-Null
+    if (-not (Test-CliCommand -Name $cliName)) { throw 'A CLI in the npm global prefix must be detected when it is not on PATH.' }
+} finally {
+    Remove-Item function:npm -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $npmPrefix -Recurse -Force -ErrorAction SilentlyContinue
+}
 $script:managedArguments = @()
 function Invoke-Python { $script:managedArguments = @($args); $global:LASTEXITCODE = 0 }
 $entry = [pscustomobject]@{ name = 'Test'; codex_method = 'plugin'; codex_marketplace = '-'; codex_plugin = 'test@market' }
