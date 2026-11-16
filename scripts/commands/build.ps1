@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Summary)
+param([switch]$Summary, [switch]$SkipCodexSchema)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $root 'shared/hooks/scripts/Resolve-Python.ps1')
@@ -217,7 +217,8 @@ foreach ($shell in @('powershell','bash')) {
     $settingsPath = Join-Path $output "claude-$shell/settings.json"
     Invoke-Python (Join-Path $root 'scripts/checks/validate-config.py') $tomlPath $settingsPath
     if ($LASTEXITCODE -ne 0) { throw "Generated configuration validation failed for $shell." }
-    Test-CodexSchema $tomlPath
+    # Claude-only installs and updates never use the Codex packages, so their schema check is skipped.
+    if (-not $SkipCodexSchema) { Test-CodexSchema $tomlPath }
 }
 
 $leftoverPlaceholders = @(Get-ChildItem $output -File -Recurse | ForEach-Object {

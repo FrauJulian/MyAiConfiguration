@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 summary=false
+skip_codex_schema=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --summary) summary=true; shift ;;
+    --skip-codex-schema) skip_codex_schema=true; shift ;;
     *) printf 'Unknown argument: %s\n' "$1" >&2; exit 1 ;;
   esac
 done
@@ -216,7 +218,10 @@ done
 toml_path="$output/codex-$shell/config.toml"
 settings_path="$output/claude-$shell/settings.json"
 run_python "$root/scripts/checks/validate-config.py" "$toml_path" "$settings_path"
-if command -v codex >/dev/null; then
+# Claude-only installs and updates never use the Codex packages, so their schema check is skipped.
+if [ "$skip_codex_schema" = true ]; then
+  :
+elif command -v codex >/dev/null; then
   schema_home=$(mktemp -d)
   cp "$toml_path" "$schema_home/config.toml"
   CODEX_HOME="$schema_home" codex --strict-config --help >/dev/null

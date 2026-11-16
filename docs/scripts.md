@@ -15,7 +15,7 @@ Run scripts from the repository root. PowerShell and Bash commands have equivale
 
 | Script | Purpose |
 | --- | --- |
-| `commands/build.ps1`, `commands/build.sh` | Generate four client packages in `generated/` from the shared skill catalog. |
+| `commands/build.ps1`, `commands/build.sh` | Generate four client packages in `generated/` from the shared skill catalog. `-SkipCodexSchema` / `--skip-codex-schema` skips the Codex schema check; Claude-only installs and updates pass it. |
 | `commands/check-capabilities.ps1`, `commands/check-capabilities.sh` | Check required tools and versions. |
 | `commands/install.ps1`, `commands/install.sh` | Install a selected client configuration. |
 | `commands/update.ps1`, `commands/update.sh` | Update an existing installation; Quick reuses saved choices. |

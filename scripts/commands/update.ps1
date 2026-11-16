@@ -33,7 +33,7 @@ if (-not $DryRun -and -not (Test-AllManifestsPresent (Get-InstallDestinations -H
 $options = if ($Quick) { $saved } else { Read-InstallOptions -HomePath $homePath -RepositoryRoot $root -Client $Client -DryRun:$DryRun }
 
 $buildScript = Join-Path $root 'scripts/commands/build.ps1'
-& $buildScript -Summary:$Summary
+& $buildScript -Summary:$Summary -SkipCodexSchema:($Client -eq 'Claude')
 if (-not $?) { throw 'Build failed. Update was not started.' }
 $generated = Join-Path $root 'generated'
 if (-not (Test-Path $generated)) { throw 'Generated output is missing after a successful build.' }

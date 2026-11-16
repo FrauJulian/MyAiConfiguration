@@ -39,6 +39,7 @@ read_install_options
 
 build_args=()
 [ "$summary" = false ] || build_args+=(--summary)
+[ "$client" != claude ] || build_args+=(--skip-codex-schema)
 bash "$root/scripts/commands/build.sh" "${build_args[@]}"
 generated="$root/generated"
 [ -d "$generated" ] || { printf 'Generated output is missing after a successful build.\n' >&2; exit 1; }

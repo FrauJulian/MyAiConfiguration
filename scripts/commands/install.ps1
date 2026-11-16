@@ -26,7 +26,7 @@ if (-not $DryRun -and (Test-AnyManifestPresent (Get-InstallDestinations -HomePat
 $options = Read-InstallOptions -HomePath $homePath -RepositoryRoot $root -Client $Client -DryRun:$DryRun
 
 $buildScript = Join-Path $root 'scripts/commands/build.ps1'
-& $buildScript -Summary:$Summary
+& $buildScript -Summary:$Summary -SkipCodexSchema:($Client -eq 'Claude')
 if (-not $?) { throw 'Build failed. Installation was not started.' }
 $generated = Join-Path $root 'generated'
 if (-not (Test-Path $generated)) { throw 'Generated output is missing after a successful build.' }

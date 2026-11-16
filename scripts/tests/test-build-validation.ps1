@@ -43,6 +43,15 @@ $actualFiles = @(Get-ChildItem $baselineGenerated -File -Recurse | ForEach-Objec
 if (Compare-Object $expectedFiles $actualFiles) { throw 'generated/ is incomplete after two parallel builds.' }
 if (@(Get-ChildItem $baseline -Force | Where-Object Name -like 'generated.*').Count) { throw 'Parallel builds left a build directory, retired tree, or lock behind.' }
 
+# A Codex CLI that rejects every config proves the schema check runs by default and is skipped on request.
+function codex { $global:LASTEXITCODE = 1; 'unsupported setting' }
+try {
+    & (Join-Path $baseline 'scripts/commands/build.ps1') -Summary -SkipCodexSchema 3>&1 | Out-Null
+    $schemaChecked = $false
+    try { & (Join-Path $baseline 'scripts/commands/build.ps1') -Summary 2>&1 | Out-Null } catch { $schemaChecked = $_.Exception.Message -match 'Codex schema validation failed' }
+    if (-not $schemaChecked) { throw 'The build must run the Codex schema check unless it is skipped.' }
+} finally { Remove-Item function:codex -ErrorAction SilentlyContinue }
+
 Test-BuildFails 'invalid Claude settings.json' {
     param($copy)
     Add-Content (Join-Path $copy 'adapters/claude/config/settings.json') '} this is not json {'
