@@ -99,6 +99,19 @@ class InstallOptionsTests(unittest.TestCase):
             commands = [hook['command'] for group in result['hooks']['SessionStart'] for hook in group['hooks']]
             self.assertEqual(commands, ['bash "/c/hooks/scripts/show-session-state-pointer.sh"'])
 
+    def test_semantic_retrieval_disabled_removes_qmd_sandbox_exclusion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            settings = Path(directory) / 'settings.json'
+            qmd = 'node "$HOME/.my-ai-configuration/qmd/qmd-search.mjs" *'
+            settings.write_text(json.dumps({'sandbox': {'enabled': True, 'excludedCommands': [qmd, 'docker *']}}), encoding='utf-8')
+            self.assertEqual(json.loads(OPTIONS.filter_options(settings, semantic_retrieval_enabled=False))['sandbox']['excludedCommands'], ['docker *'])
+            settings.write_text(json.dumps({'sandbox': {'enabled': True, 'excludedCommands': [qmd]}}), encoding='utf-8')
+            self.assertEqual(json.loads(OPTIONS.filter_options(settings, semantic_retrieval_enabled=False))['sandbox'], {'enabled': True})
+            self.assertEqual(json.loads(OPTIONS.filter_options(settings, semantic_retrieval_enabled=True))['sandbox']['excludedCommands'], [qmd])
+            current = {'sandbox': {'enabled': True, 'excludedCommands': [qmd, 'docker *']}}
+            self.assertEqual(OPTIONS.merge_json(current, {'sandbox': {'enabled': True}})['sandbox']['excludedCommands'], ['docker *'])
+            self.assertEqual(OPTIONS.merge_json(current, {'sandbox': {'excludedCommands': [qmd]}})['sandbox']['excludedCommands'], [qmd, 'docker *'])
+
     def test_semantic_retrieval_disabled_removes_codex_session_hook(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / 'config.toml'

@@ -93,6 +93,7 @@ They cover source, web templates and styles, .NET and WPF markup and project fil
 file mask lives in `MASK` in `shared/qmd/qmd-lib.mjs` and is reapplied to existing repository collections.
 Where the Claude sandbox is enabled (macOS, Linux, WSL2), the exact search command is listed in
 `sandbox.excludedCommands`, because the sandbox blocks the localhost daemon and the index under the home directory.
+Disabling local search removes that exclusion, including on update.
 Auto thresholds can be overridden with `QMD_BENCHMARK_MAX_QUERY_SECONDS` and
 `QMD_BENCHMARK_MIN_CHUNKS_PER_SECOND`. The benchmark uses a temporary database and a deterministic
 100-document fixture; its measurements are not an end-to-end estimate for a user's repository.

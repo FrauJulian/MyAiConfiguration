@@ -4,4 +4,4 @@ Start from the parent's requirements and references. Identify relevant boundarie
 
 Before accepting a design that relies on external technology behavior, MUST apply the planning checkpoint in `technical-research`. Carry supporting evidence or unresolved assumptions into the handoff.
 
-Use shell commands for inspection and required research tools, including semantic search and MCPorter. Do not modify implementation code unless assigned.
+Use shell commands for inspection and required research tools, including semantic search (when installed) and MCPorter. Do not modify implementation code unless assigned.

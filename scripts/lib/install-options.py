@@ -58,6 +58,12 @@ def filter_options(path, flashbang_enabled=True, statusline_enabled=True, semant
                 settings['hooks']['SessionStart'] = remaining
             else:
                 settings.get('hooks', {}).pop('SessionStart', None)
+            sandbox = settings.get('sandbox', {})
+            excluded = [command for command in sandbox.get('excludedCommands', []) if 'qmd-search.mjs' not in command]
+            if excluded:
+                sandbox['excludedCommands'] = excluded
+            else:
+                sandbox.pop('excludedCommands', None)
         if not statusline_enabled:
             settings.pop('statusLine', None)
         return json.dumps(settings, indent=2, ensure_ascii=False) + '\n'
@@ -109,6 +115,11 @@ def merge_json(current, managed):
     result = dict(current)
     if 'statusLine' not in managed:
         result.pop('statusLine', None)
+    sandbox = result.get('sandbox')
+    if isinstance(sandbox, dict) and isinstance(sandbox.get('excludedCommands'), list):
+        # The QMD exclusion is owned; managed settings re-add it only while semantic retrieval is enabled.
+        excluded = [command for command in sandbox['excludedCommands'] if 'qmd-search.mjs' not in str(command)]
+        result['sandbox'] = dict(sandbox, excludedCommands=excluded) if excluded else {k: v for k, v in sandbox.items() if k != 'excludedCommands'}
     for key, value in managed.items():
         if key == 'hooks' and isinstance(value, dict) and isinstance(result.get(key), dict):
             hooks = dict(result[key])
