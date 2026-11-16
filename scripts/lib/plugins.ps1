@@ -121,6 +121,8 @@ function Select-ConfiguredPlugins {
         [switch]$DryRun
     )
     $entries = @(Get-ConfiguredPluginEntries -RepositoryRoot $RepositoryRoot)
+    # codex_method '-' marks a Claude-only extension.
+    if ($Client -eq 'Codex') { $entries = @($entries | Where-Object { $_.codex_method -ne '-' }) }
     $toggleable = @($entries)
     $fixed = @($entries | Where-Object { $toggleable -notcontains $_ })
     if ($toggleable.Count -eq 0 -or ($DryRun -and $Mode -eq 'Install')) { return @{ Selected = $entries; Deselected = @() } }
@@ -136,6 +138,7 @@ function Select-ConfiguredPlugins {
             Test-InstalledMCPServer -HomePath $HomePath -Name $entry.mcporter_name -Url $entry.mcporter_url
         } else { $false }
         foreach ($referenceClient in $referenceClients) {
+            if ($referenceClient -eq 'Codex' -and $entry.codex_method -eq '-') { continue }
             $selector = if ($referenceClient -eq 'Claude') { $entry.claude_plugin } else { $entry.codex_plugin }
             if ($referenceClient -eq 'Codex' -and $entry.codex_method -ne 'plugin') {
                 $found = $found -or (Test-Path -LiteralPath (Join-Path $HomePath ('.agents/skills/' + $entry.codex_skill))) -or (Test-Path -LiteralPath (Join-Path $HomePath ('.codex/skills/' + $entry.codex_skill)))

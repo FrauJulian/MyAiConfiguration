@@ -35,15 +35,15 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
 
     def test_selection_round_trip_and_last_successful_write(self):
-        self.save('--selected', 'Superpowers', 'Anthropic Frontend Design', '--deselected', 'Context7')
+        self.save('--selected', 'Superpowers', 'Humanizer', '--deselected', 'Context7')
         original = self.path.read_bytes()
         state = json.loads(self.run_state('read').stdout)
         self.assertEqual(state['shell'], 'powershell')
         self.assertEqual(state['client'], 'both')
-        self.assertEqual(state['selected'], ['Superpowers', 'Anthropic Frontend Design'])
+        self.assertEqual(state['selected'], ['Superpowers', 'Humanizer'])
         self.assertEqual(state['deselected'], ['Context7'])
         self.assertEqual(self.path.read_bytes(), original)
-        self.assertIn('selected\tAnthropic Frontend Design', self.run_state('read', '--format', 'tsv').stdout)
+        self.assertIn('selected\tHumanizer', self.run_state('read', '--format', 'tsv').stdout)
         self.save('--selected', 'Context7')
         self.assertEqual(json.loads(self.run_state('read').stdout)['selected'], ['Context7'])
 

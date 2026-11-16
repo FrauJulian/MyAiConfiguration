@@ -48,6 +48,7 @@ select_configured_plugins "$root" codex Update true selected deselected
 printf '%s\n' '{"mcpServers":{"context7":{"baseUrl":"https://example.invalid/mcp"}}}' > "$test_home/.mcporter/mcporter.json"
 select_configured_plugins "$root" codex Update true selected deselected
 [[ " ${deselected[*]} " == *' Context7 '* ]] || { printf 'A different MCPorter server must not select Context7.\n' >&2; exit 1; }
+[[ " ${selected[*]} ${deselected[*]} " != *' Caveman '* ]] || { printf 'Claude-only extensions must not be offered for Codex.\n' >&2; exit 1; }
 npm_prefix=$(mktemp -d "$root/.npm-test.XXXXXX")
 cli_name="ai-config-test-cli-${npm_prefix##*.}"
 npm() { printf '%s\n' "$npm_prefix"; }

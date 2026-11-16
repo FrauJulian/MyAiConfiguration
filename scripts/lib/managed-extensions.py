@@ -424,30 +424,6 @@ class Manager:
             self.state['resources'].append(dict(client='shared', name=entry['name'], kind='cli', package=package, clients=[client]))
             self.save()
 
-    def repair_caveman_windows_hooks(self):
-        if self.dry_run or os.name != 'nt':
-            return
-        if not any(r['client'] == 'codex' and r['kind'] == 'plugin'
-                   and r['selector'] == 'caveman@thinkhome-caveman' for r in self.state['resources']):
-            return
-        # ponytail: only the known 1.0.0 command; remove when upstream ships a portable launcher.
-        path = safe_path(self.home, '.codex/plugins/cache/thinkhome-caveman/caveman/1.0.0/hooks/hooks.json')
-        if not path.is_file():
-            return
-        content = json.loads(path.read_text(encoding='utf-8'))
-        changed = False
-        for groups in content.get('hooks', {}).values():
-            for group in groups:
-                for hook in group.get('hooks', []):
-                    if hook.get('commandWindows') == 'node "%PLUGIN_ROOT%\\hooks\\caveman-hook.mjs"':
-                        hook['commandWindows'] = ('node -e "import(require(\'node:url\').pathToFileURL('
-                                                  'require(\'node:path\').join(process.env.PLUGIN_ROOT,'
-                                                  '\'hooks\',\'caveman-hook.mjs\')).href)"')
-                        changed = True
-        if changed:
-            atomic_write(path, (json.dumps(content, indent=2) + '\n').encode('utf-8'))
-            print('Repaired Caveman Windows hook commands; review the changed hooks in Codex /hooks.')
-
     def ensure_mcporter(self, entry, clients):
         server, url = entry['mcporter_name'], entry['mcporter_url']
         if not re.fullmatch(r'[a-z0-9-]+', server) or not re.fullmatch(r'https://[^\s]+', url):
@@ -540,11 +516,14 @@ class Manager:
         use_mcporter = 'MCPorter' in desired
         mcporter_entries = {name: entry for name, entry in desired.items() if use_mcporter and entry.get('mcporter_name') and entry.get('mcporter_url') not in ('', '-')}
         direct_entries = {name: entry for name, entry in desired.items() if name not in mcporter_entries}
+        # codex_method '-' marks a Claude-only extension; owned Codex installs of it are removed.
+        claude_only = {name for name, entry in direct_entries.items() if entry['codex_method'] == '-'}
         for record in sorted(self.state['resources'], key=lambda record: record['kind'] != 'mcp'):
             if record['client'] != 'shared' and record['client'] not in clients:
                 continue
             selected_entries = mcporter_entries if record['kind'] == 'mcp' else direct_entries
-            if (action == 'sync' and record['name'] not in selected_entries) or (action == 'remove' and record['name'] in selected):
+            if ((action == 'sync' and record['name'] not in selected_entries) or (action == 'remove' and record['name'] in selected)
+                    or (action != 'remove' and record['client'] == 'codex' and record['name'] in claude_only)):
                 if record['client'] == 'shared':
                     remaining = [client for client in record.get('clients', ['claude', 'codex']) if client not in clients]
                     if remaining:
@@ -555,9 +534,8 @@ class Manager:
         if action != 'remove':
             for client in clients:
                 for entry in direct_entries.values():
-                    self.ensure(client, entry)
-                    if client == 'codex' and entry.get('codex_plugin') == 'caveman@thinkhome-caveman':
-                        self.repair_caveman_windows_hooks()
+                    if client != 'codex' or entry['name'] not in claude_only:
+                        self.ensure(client, entry)
             for entry in mcporter_entries.values():
                 self.ensure_mcporter(entry, clients)
         print('EXTENSIONS: reconciliation complete' + (' (dry run)' if self.dry_run else ''))

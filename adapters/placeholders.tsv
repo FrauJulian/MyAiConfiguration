@@ -11,5 +11,6 @@ __QMD_WARM_SCRIPT__	Start-QmdWarm.ps1	start-qmd-warm.sh
 __CORRECTION_PROMPT_SCRIPT__	Show-CorrectionPrompt.ps1	show-correction-prompt.sh
 __COMPLETION_EVIDENCE_SCRIPT__	Check-CompletionEvidence.ps1	check-completion-evidence.sh
 __COMMAND_SAFETY_SCRIPT__	Validate-CommandSafety.ps1	validate-command-safety.sh
+__IMPECCABLE_HOOK_SCRIPT__	Invoke-ImpeccableHook.ps1	invoke-impeccable-hook.sh
 __SHELL_TOOL__	PowerShell	Bash
 __SCRIPT_EXTENSION__	ps1	sh

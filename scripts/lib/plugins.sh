@@ -146,6 +146,8 @@ select_configured_plugins() {
 
   local name all_names=() toggle_names=() fixed_names=()
   while IFS= read -r name; do
+    # codex_method '-' marks a Claude-only extension.
+    if [ "$client" = codex ] && [ "$(plugin_field "$root" "$name" codex_method)" = - ]; then continue; fi
     all_names+=("$name")
     if plugin_toggleable "$root" "$name" "$client"; then toggle_names+=("$name"); else fixed_names+=("$name"); fi
   done < <(get_plugin_names "$root")
@@ -178,6 +180,7 @@ select_configured_plugins() {
       else status=$?; [ "$status" -eq 1 ] || return "$status"; fi
     fi
     for reference_client in "${reference_clients[@]}"; do
+      if [ "$reference_client" = codex ] && [ "$(plugin_field "$root" "$name" codex_method)" = - ]; then continue; fi
       if [ "$reference_client" = claude ]; then selector=$(plugin_field "$root" "$name" claude_plugin); else selector=$(plugin_field "$root" "$name" codex_plugin); fi
       if [ "$reference_client" = codex ] && [ "$(plugin_field "$root" "$name" codex_method)" != plugin ]; then
         local skill_name
