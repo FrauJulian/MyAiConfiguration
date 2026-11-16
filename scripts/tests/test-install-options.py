@@ -114,7 +114,8 @@ class InstallOptionsTests(unittest.TestCase):
         managed = managed.replace('__IMPECCABLE_HOOK_SCRIPT__', 'invoke-impeccable-hook.sh')
         merged = OPTIONS.merge_toml(OPTIONS.merge_toml('', managed), managed)
         hooks = tomllib.loads(merged)['hooks']
-        impeccable = lambda groups: [group for group in groups if 'impeccable-hook' in group['hooks'][0]['command']]
+        def impeccable(groups):
+            return [group for group in groups if 'impeccable-hook' in group['hooks'][0]['command']]
         self.assertEqual(1, len(impeccable(hooks['PostToolUse'])))
         self.assertEqual('Edit|Write|apply_patch', impeccable(hooks['PostToolUse'])[0]['matcher'])
         self.assertEqual(1, len(impeccable(hooks['Stop'])))
@@ -131,8 +132,9 @@ class InstallOptionsTests(unittest.TestCase):
             with self.subTest(shell=name), tempfile.TemporaryDirectory() as directory:
                 home = Path(directory)
                 env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(home / '.codex'))
-                run = lambda: subprocess.run([executable, *arguments, str(scripts / name)], input='{"event":1}',
-                                             env=env, capture_output=True, text=True, timeout=60)
+                def run():
+                    return subprocess.run([executable, *arguments, str(scripts / name)], input='{"event":1}',
+                                          env=env, capture_output=True, text=True, timeout=60)
                 result = run()
                 self.assertEqual((0, ''), (result.returncode, result.stdout), result.stderr)
                 launcher = home / '.agents/skills/impeccable/scripts' / launcher_name

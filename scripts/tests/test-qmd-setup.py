@@ -147,7 +147,10 @@ class SetupTest(unittest.TestCase):
     def test_update_deletes_only_owned_models_no_longer_used(self):
         models = self.home / '.cache/qmd/models'
         current = qmd.model_files((ROOT / 'shared/qmd/qmd-lib.mjs').read_text(encoding='utf-8'))
-        create = lambda arguments: [(models / n).write_text('x') for n in current] if arguments[-1:] == ['pull'] else None
+        def create(arguments):
+            if arguments[-1:] == ['pull']:
+                for name in current:
+                    (models / name).write_text('x')
         runner = FakeRunner(on_call=create)
         self.setup(runner).enable(['claude'])
         for name in ('hf_Qwen_Qwen3-Embedding-0.6B-Q8_0.gguf', 'foreign.gguf'):
