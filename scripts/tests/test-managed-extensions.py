@@ -233,6 +233,19 @@ class ManagedExtensionTests(unittest.TestCase):
         self.assertEqual([['codex', 'plugin', 'remove', 'caveman@test']], [c for c in self.commands[installed:] if c[0] == 'codex'])
         self.assertEqual(['claude'], [r['client'] for r in self.manager().state['resources']])
 
+    def test_selected_adhd_enables_always_on_flag_once(self):
+        config = self.home / '.claude'
+        flag = config / '.i-have-adhd-always'
+        with patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(config)}):
+            self.manager(dry_run=True).sync([plugin('i-have-adhd')], ['claude'], {'i-have-adhd'})
+            self.assertFalse(flag.exists())
+            for _ in range(2):
+                self.manager().sync([plugin('i-have-adhd')], ['claude'], {'i-have-adhd'})
+            self.assertTrue(flag.is_file())
+            flag.unlink()
+            self.manager().sync([plugin('Example')], ['claude'], {'Example'})
+            self.assertFalse(flag.exists())
+
     def test_dry_run_summary_has_one_line(self):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             self.manager(dry_run=True, summary=True).sync([plugin(), skill()], ['codex'], {'Example', 'Humanizer'})

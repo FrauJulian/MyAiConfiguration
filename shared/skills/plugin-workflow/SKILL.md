@@ -22,11 +22,15 @@ Keep Context7 checkpoints within this workflow. Existing authorization stands; a
 
 ## Ponytail: implementation and review
 
-MUST load `ponytail` in `ultra` mode before coding, fixing, refactoring, configuring, choosing dependencies, or reviewing. Inspect affected callers and consumers. Prefer existing code, then platform features, then installed dependencies. Implement the smallest complete change; remove speculative abstractions without cutting requested behavior, security, accessibility, or error handling. Verify non-trivial logic proportionally. Apply `ponytail-review` when reviewing changes, inside the existing review phase. Report skipped checks and material risks concisely.
+MUST load `ponytail` in `ultra` mode before coding, fixing, refactoring, configuring, choosing dependencies, or reviewing. Inspect affected callers and consumers. Prefer existing code, then platform features, then installed dependencies. Implement the smallest complete change; remove speculative abstractions without cutting requested behavior, security, accessibility, or error handling. Verify non-trivial logic proportionally. Apply `ponytail-review` when reviewing changes, inside the existing review phase. For whole-repository quality audits, use `ponytail-audit`; for questions about deferred work or `shortcut:` comments, use `ponytail-debt`. Both are read-only reports. Report skipped checks and material risks concisely.
 
 ## Impeccable: UI
 
 MUST load `impeccable` before UI planning, edits, debugging, or review, including accessibility, responsive behavior, UI copy, and frontend performance. Follow installed context setup, relevant references, and launcher fallback within permissions. Preserve the brief and existing design system. Verify affected states and layouts; batch findings and bound confirmation passes. Report unavailable previews honestly. Impeccable owns UI decisions; Superpowers owns process. Backend-only tasks skip this layer.
+
+## Modern Web Guidance: web platform
+
+MUST load `modern-web-guidance` before writing or changing HTML, CSS, or client-side JavaScript/TypeScript, including framework templates and styles; load `chrome-extensions` for browser extension work. Search and retrieve matching guides before ad-hoc code or new dependencies. Impeccable decides design; this layer picks platform APIs and patterns; Context7 still covers framework and library behavior. Its documented `npx` launcher is part of the selected plugin; if the npm registry is blocked or offline, report it and continue with the research gate. Backend, build tooling, scripts, and tests skip this layer.
 
 ## REA: reverse engineering
 
@@ -40,4 +44,4 @@ Lead with the answer/result or required user action. Number user steps; state pr
 
 User-selected levels override defaults. `stop adhd mode`, `stop caveman`, and `stop ponytail` disable their respective layers; `normal mode` disables all three for the session. Preserve opt-outs across tasks, compaction, and resume until explicit reactivation.
 
-Before sending, check applicable phase/UI/Ponytail triggers, style opt-outs, and evidence. Keep this check internal; report material gaps.
+Before sending, check applicable phase/UI/web/Ponytail triggers, style opt-outs, and evidence. Keep this check internal; report material gaps.

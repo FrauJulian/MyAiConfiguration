@@ -36,13 +36,14 @@
     {
       "id": 3,
       "prompt": "What's the difference between `git rebase` and `git merge`? Also, can you fix the typo \"recieve\" in README.md?",
-      "expected_output": "Both parts are out of scope for this skill: a conceptual question and a documentation text change. Should answer the question and fix the typo directly without loading using-superpowers, brainstorming, systematic-debugging, ponytail, or impeccable, and without starting a planning or review phase.",
+      "expected_output": "Both parts are out of scope for this skill: a conceptual question and a documentation text change. Should answer the question and fix the typo directly without loading using-superpowers, brainstorming, systematic-debugging, ponytail, impeccable, or humanizer, and without starting a planning or review phase.",
       "assertions": [
         "Answers the rebase versus merge question directly",
         "Fixes the README typo directly",
         "Does not load using-superpowers or other Superpowers phase skills",
         "Does not load ponytail or impeccable",
-        "Does not start a brainstorming, planning, or code review workflow"
+        "Does not start a brainstorming, planning, or code review workflow",
+        "Does not apply humanizer for the one-word typo fix"
       ],
       "files": []
     }
