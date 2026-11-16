@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { acquireStartLock, createServer, gitFingerprint, ignoreGlobs, keepModelsLoaded } from '../../shared/qmd/qmd-daemon.mjs';
+import { INDEX_EXCLUDES, acquireStartLock, createServer, gitFingerprint, ignoreGlobs, indexIgnores, keepModelsLoaded } from '../../shared/qmd/qmd-daemon.mjs';
 import { collectionName } from '../../shared/qmd/qmd-lib.mjs';
 
 const defaultHits = () => [{ displayPath: `${collectionName('/r')}/src/a.ts`, body: 'x\nretry here', bestChunkPos: 2, bestChunk: 'retry here', score: 0.91 }];
@@ -70,6 +70,19 @@ test('search adds the repo collection once, refreshes on change, and filters oth
   assert.equal(s.store.calls.find((c) => c[0] === 'add')[2].path, resolve('/r'));
   await s.call('/search', { repo: '/r', query: 'again', limit: 3 });
   assert.equal(s.store.calls.filter((c) => c[0] === 'update').length, 1, 'unchanged fingerprint skips update');
+});
+
+test('a changed embedding size clears old vectors and embeds again', async (t) => {
+  const s = await start(t);
+  let failures = 1;
+  const embed = s.store.embed;
+  s.store.embed = async (opts) => {
+    if (failures-- > 0) throw new Error('Embedding dimension mismatch: existing vectors are 1024d but the current model produces 2560d.');
+    return embed(opts);
+  };
+  s.store.internal = { clearAllEmbeddings: () => s.store.calls.push(['clear']) };
+  assert.equal((await s.call('/search', { repo: '/r', query: 'q', limit: 1 })).status, 200);
+  assert.deepEqual(s.store.calls.filter((c) => c[0] === 'clear' || c[0] === 'embed').map((c) => c[0]), ['clear', 'embed']);
 });
 
 test('rejects a missing query', async (t) => {
@@ -180,6 +193,13 @@ test('ignoreGlobs turns git ignored paths into escaped QMD ignore globs', () => 
   const escape = (path) => path.replace(/[()[\]]/g, '\\$&');
   assert.deepEqual(ignoreGlobs('dist/\0a b.ts\0out (1)/\0x[1].md\0', escape), ['dist/**', 'a b.ts', 'out \\(1\\)/**', 'x\\[1\\].md']);
   assert.deepEqual(ignoreGlobs('', escape), []);
+});
+
+test('index ignores add lockfiles and minified bundles to the git ignored paths', () => {
+  const ignores = indexIgnores('/r', (path) => path, () => ['dist/**']);
+  assert.deepEqual(ignores, [...INDEX_EXCLUDES, 'dist/**']);
+  for (const pattern of ['**/package-lock.json', '**/pnpm-lock.yaml', '**/*.min.js']) assert.ok(ignores.includes(pattern));
+  assert.deepEqual(indexIgnores('/r', (path) => path, () => []), INDEX_EXCLUDES, 'fixed excludes apply when git lists nothing');
 });
 
 test('git ignored paths reach addCollection and are persisted only when they change', async (t) => {

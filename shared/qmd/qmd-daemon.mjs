@@ -33,6 +33,13 @@ export function ignoreGlobs(output, escape) {
   return output.split('\0').filter(Boolean).map((path) => (path.endsWith('/') ? `${escape(path.slice(0, -1))}/**` : escape(path)));
 }
 
+// Tracked lockfiles and minified bundles are large and generated: embedding them costs time and only adds noise to results.
+export const INDEX_EXCLUDES = ['**/package-lock.json', '**/npm-shrinkwrap.json', '**/pnpm-lock.yaml', '**/*.min.js'];
+
+export function indexIgnores(repo, escape, git = gitIgnored) {
+  return [...INDEX_EXCLUDES, ...git(repo, escape)];
+}
+
 export function gitIgnored(repo, escape) {
   try {
     return ignoreGlobs(execFileSync('git', ['-C', repo, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'],
@@ -126,7 +133,15 @@ export function createServer({ store, token, idleMs, now = Date.now, onIdle, ext
       }
     }
     await store.update({ collections: [name] });
-    await store.embed({ collection: name, chunkStrategy: 'auto' });
+    try {
+      await store.embed({ collection: name, chunkStrategy: 'auto' });
+    } catch (error) {
+      // QMD keeps one vector table, so a new embedding model with another size needs a full clear; other collections re-embed on their next refresh.
+      if (!/Embedding dimension mismatch/.test(error?.message ?? '')) throw error;
+      console.error('qmd-daemon: embedding model changed; clearing old vectors and re-embedding.');
+      store.internal.clearAllEmbeddings();
+      await store.embed({ collection: name, chunkStrategy: 'auto' });
+    }
     fingerprints.set(name, fingerprint);
     return { collection: name, updated: true };
   }
@@ -223,7 +238,7 @@ async function main() {
   };
   const daemon = createServer({
     store, token, idleMs: idleMinutes() * 60_000, onIdle: stop, extractSnippet,
-    ignored: (repo) => gitIgnored(repo, fastGlob.escapePath),
+    ignored: (repo) => indexIgnores(repo, fastGlob.escapePath),
     persistIgnore: async (name, ignore) => {
       const path = qmdConfigPath();
       const text = existsSync(path) ? readFileSync(path, 'utf8') : '';

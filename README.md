@@ -99,7 +99,7 @@ Install and update also rebuild internally; the explicit build above lets you ch
 - User-level extension installation for Ponytail, i-have-adhd, Superpowers, Context7, Caveman, MCPorter,
   Humanizer, Impeccable, Anthropic Frontend Design, and REA, with an interactive extension toggle during both install and update. Only extensions
   installed and recorded by this setup can be removed through deselection.
-- Optional local search for both clients through QMD with Qwen3-Embedding-0.6B, Qwen3-Reranker-0.6B, and QMD Query Expansion 1.7B (Yes/No/Auto; Auto benchmarks GPU, then CPU).
+- Optional local search for both clients through QMD with Qwen3-Embedding-4B, Qwen3-Reranker-4B, and QMD Query Expansion 1.7B (Yes/No/Auto; Auto benchmarks GPU, then CPU).
 
 ## Requirements
 

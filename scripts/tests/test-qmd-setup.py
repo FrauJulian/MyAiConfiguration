@@ -103,6 +103,29 @@ class SetupTest(unittest.TestCase):
         self.assertFalse(any('npm uninstall' in ' '.join(c) for c in runner.calls))
         self.assertFalse((self.home / '.my-ai-configuration/qmd.json').exists())
 
+    def test_model_files_follow_node_llama_cpp_cache_names(self):
+        names = qmd.model_files((ROOT / 'shared/qmd/qmd-lib.mjs').read_text(encoding='utf-8'))
+        self.assertIn('hf_Qwen_Qwen3-Embedding-4B-Q4_K_M.gguf', names)
+        self.assertIn('Qwen3-Embedding-4B-Q4_K_M.gguf.etag', names)
+        self.assertEqual(6, len(names))
+
+    def test_update_deletes_only_owned_models_no_longer_used(self):
+        models = self.home / '.cache/qmd/models'
+        current = qmd.model_files((ROOT / 'shared/qmd/qmd-lib.mjs').read_text(encoding='utf-8'))
+        create = lambda arguments: [(models / n).write_text('x') for n in current] if arguments[-1:] == ['pull'] else None
+        runner = FakeRunner(on_call=create)
+        self.setup(runner).enable(['claude'])
+        for name in ('hf_Qwen_Qwen3-Embedding-0.6B-Q8_0.gguf', 'foreign.gguf'):
+            (models / name).write_text('x')
+        state = self.state()
+        state['owned_models'].append('hf_Qwen_Qwen3-Embedding-0.6B-Q8_0.gguf')
+        (self.home / '.my-ai-configuration/qmd.json').write_text(json.dumps(state))
+        self.setup(runner).enable(['claude'])
+        self.assertFalse((models / 'hf_Qwen_Qwen3-Embedding-0.6B-Q8_0.gguf').exists())
+        self.assertTrue((models / 'foreign.gguf').exists())
+        self.assertTrue(all((models / n).exists() for n in current))
+        self.assertEqual(sorted(current), self.state()['owned_models'])
+
     def test_disable_removes_owned_models_and_collections(self):
         runner = FakeRunner()
         setup = self.setup(runner)
@@ -155,6 +178,15 @@ class SetupTest(unittest.TestCase):
         setup.disable(['claude'])
         self.assertIn(['node', str(self.home / '.my-ai-configuration/qmd/qmd-config.mjs'), 'restore-models', '{"embed": "mine"}'], runner.calls)
         self.assertFalse(any(c[-1:] == ['unset-models'] for c in runner.calls))
+
+    def test_update_rewrites_owned_models_block_and_keeps_user_original(self):
+        runner = FakeRunner(previous={'embed': 'mine'})
+        self.setup(runner).enable(['claude'])
+        # The second run sees the setup's own older block; it must refresh it without recording it as the user's.
+        runner.previous = {'rerank': 'older setup default'}
+        self.setup(runner).enable(['claude'])
+        self.assertEqual(2, sum(c[-1:] == ['set-models'] for c in runner.calls))
+        self.assertEqual(self.state()['previous_models'], {'embed': 'mine'})
 
     def test_models_block_removed_when_none_existed(self):
         runner = FakeRunner()
