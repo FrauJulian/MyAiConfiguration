@@ -114,7 +114,7 @@ class SelectionTests(unittest.TestCase):
         if not shell:
             self.skipTest('PowerShell unavailable')
         environment = dict(os.environ, TEST_SELECTION_HOME=str(self.home), TEST_REPOSITORY_ROOT=str(ROOT))
-        save = subprocess.run([shell, '-NoProfile', '-Command',
+        save = subprocess.run([shell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
                                "$ErrorActionPreference = 'Stop'; . (Join-Path $env:TEST_REPOSITORY_ROOT 'scripts/lib/selection-state.ps1'); "
                                "Save-UpdateSelection -HomePath $env:TEST_SELECTION_HOME -RepositoryRoot $env:TEST_REPOSITORY_ROOT "
                                "-Shell PowerShell -Client Both -Flashbang $false -StatusLine $false -Plugins @{ Selected = @([pscustomobject]@{name='Superpowers'}); Deselected = @() }"],
@@ -128,15 +128,15 @@ class SelectionTests(unittest.TestCase):
             stream.write(source)
             entry = Path(stream.name)
         self.addCleanup(entry.unlink)
-        result = subprocess.run([shell, '-NoProfile', '-File', str(entry), '-Quick', '-DryRun'],
-                                env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+        result = subprocess.run([shell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(entry), '-Quick', '-DryRun'],
+                                env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)  # Git Bash on Windows needs ~3 min
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn('Select plugins', result.stdout)
         self.assertIn('DRYRUN ensure codex plugin: Superpowers', result.stdout)
         self.assertNotIn('DRYRUN ensure codex plugin: Context7', result.stdout)
         self.assertEqual(self.path.read_bytes(), original)
         self.assertFalse((self.home / '.codex').exists())
-        failed = subprocess.run([shell, '-NoProfile', '-File', str(entry), '-Quick'], env=environment,
+        failed = subprocess.run([shell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(entry), '-Quick'], env=environment,
                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(self.path.read_bytes(), original)
@@ -158,7 +158,7 @@ class SelectionTests(unittest.TestCase):
         original = self.path.read_bytes()
         environment = dict(os.environ, HOME=self.home.as_posix())
         result = subprocess.run([shell, str(ROOT / 'scripts/commands/update.sh'), '--quick', '--dry-run'],
-                                env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+                                env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)  # Git Bash on Windows needs ~3 min
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn('Select plugins', result.stdout)
         self.assertIn('DRYRUN ensure codex plugin: Superpowers', result.stdout)

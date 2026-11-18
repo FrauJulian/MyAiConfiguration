@@ -10,6 +10,15 @@ Each assignment contains only: concrete task, allowed scope/ownership, success c
 
 Start at supplied references. Retrieve additional symbols, callers, tests, configuration, or applicable rules only to resolve a concrete question. Reuse reliable findings; reread when code changed or evidence is insufficient. Return unresolved business decisions to the main agent.
 
+## Plugin workflows and agents
+
+These rules bound every delegation, including delegation that plugin workflows suggest. A plugin default alone never authorizes subagents. Delegate when the user asks for it, or when the main agent judges under the rules above that independent work outweighs the duplicated context and tool cost.
+
+- Plugin delegation workflows such as Superpowers `subagent-driven-development` or `dispatching-parallel-agents` keep their structure, with these limits: one implementer per independent, non-trivial task; trivial tasks stay with the main agent or the same implementer; per-task review is proportional (one combined spec and quality review for risky tasks, self-review otherwise) plus one final review of the whole change.
+- Parallel writers need disjoint file ownership, stated in each assignment. Never let two writers edit the same files; run overlapping tasks one after another.
+- Choose the agent by purpose. Prefer the shared roles: `researcher` for evidence and external sources, `architect` for design choices, `implementer`, `reviewer`, and `verifier`. Use a client's built-in read-only search agent for broad location searches that need only a conclusion. Use plugin agents only for their own specialty, such as Impeccable's agents inside an Impeccable workflow or Caveman's crew agents for narrow one- or two-file tasks while Caveman is active. The same ownership, tool limits, and no-spawning rules apply to every agent.
+- The handoff protocol below is the envelope for every agent. Plugin-specific content, such as a required status line, findings in a plugin's own format, or compressed wording, goes inside its sections. Evidence, paths, commands, and errors stay verbatim.
+
 ## Handoff
 
 Use these headings; omit empty optional sections:

@@ -64,6 +64,14 @@ if resolve_python; then
   else
     result WARN "QMD checks failed: ${qmd_output//$'\n'/ }"
   fi
+  # Upstream skill updates can rename what plugin-workflow coordinates; reports nothing when neither skill is installed.
+  if contract_output=$(run_python "$root/scripts/lib/skill-contracts.py" --home "$home_path" 2>&1); then
+    while IFS= read -r line; do
+      case "$line" in PASS\ *|WARN\ *|FAIL\ *) result "${line%% *}" "${line#* }" ;; esac
+    done <<< "$contract_output"
+  else
+    result WARN "Skill contract checks failed: ${contract_output//$'\n'/ }"
+  fi
 fi
 
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)

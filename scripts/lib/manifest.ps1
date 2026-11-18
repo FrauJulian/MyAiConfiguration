@@ -221,6 +221,8 @@ function Invoke-ManagedSync {
 
     # Plan every change before writing anything, so the journal can describe the whole run.
     $plan = New-Object System.Collections.ArrayList
+    # Get-ChildItem returns long paths; expand an 8.3 short $Source (such as JULIAN~1) so the prefix cut below lines up.
+    $Source = (Get-Item -LiteralPath $Source).FullName
     Get-ChildItem $Source -File -Recurse | ForEach-Object {
         $relative = $_.FullName.Substring($Source.Length).TrimStart([char[]]@('\','/')).Replace('\','/')
         if ((Split-Path $Destination -Leaf) -eq '.codex' -and $relative.StartsWith('skills/')) { return }

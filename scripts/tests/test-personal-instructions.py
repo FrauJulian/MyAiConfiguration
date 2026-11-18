@@ -118,7 +118,7 @@ class PersonalInstructionTests(unittest.TestCase):
                 def sync(client, dry=False):
                     self.environment['TEST_CLIENT'] = client
                     if shell == 'powershell':
-                        return self.run_command(str(executable), '-NoProfile', '-Command',
+                        return self.run_command(str(executable), '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
                             ". ./scripts/lib/manifest.ps1; Sync-ManagedDestination -Source $env:TEST_SOURCE "
                             "-Destination (Join-Path $env:TEST_HOME ('.' + $env:TEST_CLIENT)) -Stamp test -Summary "
                             + ('-DryRun' if dry else ''))
@@ -129,7 +129,7 @@ class PersonalInstructionTests(unittest.TestCase):
 
                 def change(action):
                     if shell == 'powershell':
-                        self.run_command(str(executable), '-NoProfile', '-File', str(ROOT / f'scripts/commands/{action}-instruction.ps1'),
+                        self.run_command(str(executable), '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(ROOT / f'scripts/commands/{action}-instruction.ps1'),
                                          '-Client', 'Both', '-Instruction', 'Use English.', '-HomePath', str(self.home))
                     else:
                         self.run_command(str(executable), '-c',

@@ -13,7 +13,7 @@ MUST load `using-superpowers` for development tasks and the matching skill befor
 
 - Features/behavior changes: `brainstorming`; multi-step plans: `writing-plans`.
 - Bugs/failures: `systematic-debugging` before fixing.
-- Accepted plans: `executing-plans`; delegate only when authorized and useful.
+- Accepted plans: `executing-plans`. Delegation, including Superpowers' subagent workflows, follows the orchestration rules (`rules/orchestration.md` / `rules-orchestration`); a plugin default alone never authorizes subagents.
 - Behavior requiring regression coverage: `test-driven-development`.
 - Review requests/feedback: `requesting-code-review`/`receiving-code-review`.
 - Completion claims: `verification-before-completion`, with matching evidence.

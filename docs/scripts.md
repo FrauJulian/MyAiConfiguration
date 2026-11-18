@@ -69,6 +69,7 @@ On Windows, an unavailable profile-folder lookup falls back to PowerShell's home
 | `tests/test-client-smoke.py` | Install a package into a temporary home with foreign settings and ask the installed Claude and Codex CLIs which skills, agents, and hooks they discover, without completing a model request. Skips a client whose CLI is unavailable unless `AI_CONFIG_REQUIRE_CLIENTS=1`, which the CI `client-smoke` job sets. |
 | `tests/test-install-options.py` | Validate interactive option handling and generated manifest changes. |
 | `tests/test-managed-extensions.py` | Validate plugin, skill, and CLI ownership handling. |
+| `tests/test-skill-contracts.py` | Validate the doctor check that installed Impeccable and Apple Design skills still name what `plugin-workflow` coordinates. |
 | `tests/test-managed-install.ps1`, `tests/test-managed-install.sh` | Validate managed-file synchronization and backups. |
 | `tests/test-plugin-selection.ps1`, `tests/test-plugin-selection.sh` | Validate plugin selection. |
 | `tests/test-prompt-budget.py` | Validate prompt budget threshold evaluation. |
@@ -152,4 +153,5 @@ Benchmark fixture READMEs describe the starting task state and are retained as t
 | `lib/selection-state.py` | Read and write Quickupdate state. |
 | `lib/qmd.sh`, `lib/qmd.ps1` | Invoke local QMD search from the installation flow. |
 | `lib/qmd.py` | Install, migrate, benchmark, and remove local QMD search. |
+| `lib/skill-contracts.py` | Doctor check: warn when an upstream Impeccable or Apple Design update no longer names the commands and sections `plugin-workflow` relies on. |
 | [`shared/qmd/`](../shared/qmd/) (repository root) | Installed QMD scripts: search CLI, daemon, warm-up, benchmark, and shared library. |

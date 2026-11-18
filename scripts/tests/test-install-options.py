@@ -243,7 +243,7 @@ class InstallOptionsTests(unittest.TestCase):
                 environment = dict(os.environ, OPTION_SOURCE=str(source), OPTION_DESTINATION=str(destination))
                 for enabled in (False, True):
                     if kind == 'powershell':
-                        command = [executable, '-NoProfile', '-Command',
+                        command = [executable, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
                                    "$ErrorActionPreference='Stop'; . ./scripts/lib/manifest.ps1; "
                                    "Sync-ManagedDestination -Source $env:OPTION_SOURCE -Destination $env:OPTION_DESTINATION "
                                    "-Stamp test -AiConfigRoot root -ShellCommand bash -PowerShellCommand pwsh "
@@ -254,7 +254,7 @@ class InstallOptionsTests(unittest.TestCase):
                                    'sync_managed_destination "$OPTION_SOURCE" "$OPTION_DESTINATION" test root bash pwsh false true '
                                    + str(enabled).lower()]
                         environment.update(OPTION_SOURCE=source.as_posix(), OPTION_DESTINATION=destination.as_posix())
-                    result = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, text=True, timeout=20)
+                    result = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, text=True, errors='replace', timeout=20)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     installed = json.loads((destination / 'settings.json').read_text(encoding='utf-8-sig'))
                     self.assertEqual('Stop' in installed['hooks'], enabled)
@@ -315,11 +315,11 @@ class InstallOptionsTests(unittest.TestCase):
                 environment = dict(os.environ, HOME=home.as_posix(), TEST_INSTALL_HOME=str(home))
                 for name, quick, answers in [('install', False, 'n\nn\nn\n'), ('update', True, '')]:
                     entry = str(commands / (name + '.' + suffix))
-                    command = ([executable, '-NoProfile', '-File', entry, '-Shell', 'Bash', '-Client', 'Both', '-Summary']
+                    command = ([executable, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', entry, '-Shell', 'Bash', '-Client', 'Both', '-Summary']
                                if kind == 'powershell' else [executable, entry, '--shell', 'bash', '--client', 'both', '--summary'])
                     if quick:
                         command.append('-Quick' if kind == 'powershell' else '--quick')
-                    result = subprocess.run(command, env=environment, input=answers, capture_output=True, text=True, timeout=25)
+                    result = subprocess.run(command, env=environment, input=answers, capture_output=True, text=True, errors='replace', timeout=25)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertNotIn('CLI-MOCK', result.stdout)
                     if quick:

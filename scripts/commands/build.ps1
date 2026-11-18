@@ -69,6 +69,7 @@ New-Item $output -ItemType Directory | Out-Null
 
 function Copy-Directory($source, $destination) {
     New-Item $destination -ItemType Directory -Force | Out-Null
+    $source = (Get-Item -LiteralPath $source).FullName  # expand 8.3 short paths so the prefix cut lines up
     Get-ChildItem $source -File -Recurse | ForEach-Object {
         $relative = $_.FullName.Substring($source.Length).TrimStart([char[]]@('\','/'))
         $target = Join-Path $destination $relative
