@@ -1,6 +1,6 @@
 # C# Rules
 
-For C# or .NET work, open only the topic rules relevant to the task. Follow repository conventions and load applicable shared security rules as well.
+For C# or .NET work, including ASP.NET Core, Blazor, and .NET MAUI, open only the topic rules relevant to the task. Follow repository conventions and load applicable shared security rules as well.
 
 | Topic | Codex rule | Claude skill |
 | --- | --- | --- |
@@ -12,3 +12,5 @@ For C# or .NET work, open only the topic rules relevant to the task. Follow repo
 | Security | `references/security.md` | `rules-csharp-security` |
 | Validation, errors, and logging | `references/safety-and-errors.md` | `rules-csharp-safety-and-errors` |
 | Tests, dependencies, and analyzers | `references/testing-and-dependencies.md` | `rules-csharp-testing-and-dependencies` |
+| .NET MAUI apps | `references/maui.md` | `rules-csharp-maui` |
+| Blazor components and apps | `references/blazor.md` | `rules-csharp-blazor` |

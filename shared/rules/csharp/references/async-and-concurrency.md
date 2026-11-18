@@ -4,6 +4,7 @@ Apply these rules when adding or changing asynchronous APIs, background work, or
 
 * Use asynchronous APIs for genuinely asynchronous I/O; do not wrap synchronous work in unnecessary tasks.
 * Keep asynchronous operations async through the call chain. Avoid `.Result`, `.Wait()`, and other synchronous waits that can block threads or deadlock.
+* Return `Task` or `ValueTask` from async methods. Use `async void` only for event handlers, because callers cannot await it and its exceptions escape to the synchronization context; catch and handle failures inside such handlers.
 * Accept and propagate `CancellationToken` through work that can take meaningful time or be cancelled by its caller.
 * In library and service code, use `ConfigureAwait(false)` or follow the project's CA2007 setting. In UI code (WPF view models and event handlers) use plain `await` so the continuation resumes on the UI thread.
 * Bound concurrency for large or unbounded workloads. Avoid creating a task per item or using uncontrolled `Task.WhenAll`; use `Parallel.ForEachAsync` with `MaxDegreeOfParallelism` (.NET 6+) or `SemaphoreSlim.WaitAsync` with the release in `finally`.
