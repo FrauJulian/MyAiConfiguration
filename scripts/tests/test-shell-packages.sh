@@ -68,9 +68,13 @@ for shell in powershell bash; do
     else
       test -f "$package/skills/reviews/security-review/SKILL.md"
     fi
-    test -f "$package/skills/copywriting/SKILL.md"
-    test -f "$package/skills/marketing-psychology/SKILL.md"
-    test -f "$package/skills/image/SKILL.md"
+    test ! -e "$package/skills/copywriting/SKILL.md"
+    test ! -e "$package/skills/cro/SKILL.md"
+    test -f "$package/skills/media/SKILL.md"
+    diagnostics="$package/skills/diagnostics"
+    [ "$client" != claude ] || diagnostics="$package/skills"
+    test -f "$diagnostics/incident-investigation/SKILL.md"
+    test -f "$diagnostics/performance-measure/SKILL.md"
     test ! -e "$package/skills/marketing-plan/SKILL.md"
     test ! -e "$package/skills/social/SKILL.md"
     if [ "$shell" = powershell ]; then

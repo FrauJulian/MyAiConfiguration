@@ -1,11 +1,11 @@
 ---
 name: semantic-search
-description: MUST apply before open repository searches - run semantic retrieval first for unknown identifiers and behavior questions. Not needed for known paths, symbols, or exact strings, which use direct reads or rg.
+description: Use from the repository route of `research` to run semantic retrieval first for unknown identifiers and behavior questions. Not needed for known paths, symbols, or exact strings, which use direct reads or rg.
 ---
 
 # Semantic Search
 
-Search the current Git repository, plus the user's registered QMD collections, by meaning. QMD runs locally with Qwen3-Embedding-4B, Qwen3-Reranker-4B, and QMD Query Expansion 1.7B; a background daemon keeps them loaded.
+Search the current Git repository, plus the user's registered QMD collections, by meaning. QMD runs its embedding, reranking, and query expansion models locally; a background daemon keeps them loaded.
 
 ## When
 
@@ -32,7 +32,7 @@ Output: JSON list of `{path, line, score, snippet}`, best first. Repository path
 
 ## Coverage
 
-The index skips git-ignored files, npm and pnpm lockfiles, minified `*.min.js` bundles, and file types outside its mask (for example images, binaries, and `.txt`). An empty or irrelevant result is not proof of absence; confirm absence with `rg`.
+The index skips git-ignored files, npm and pnpm lockfiles, minified `*.min.js` bundles, and file types outside its mask (for example images, binaries, and `.txt`). An empty or irrelevant result is not proof of absence. Confirm absence with `rg -uu` (or `rg --no-ignore`): default `rg` also skips ignored files, so it misses the same files as the index.
 
 ## Failure
 

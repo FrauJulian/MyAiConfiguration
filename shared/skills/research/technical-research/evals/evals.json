@@ -42,6 +42,42 @@
         "Marks any option mapping it could not verify as unverified"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Which file in this repo registers the `/healthz` route, and what status code does our handler return?",
+      "expected_output": "This is a pure repository fact fully established by local code. Should locate and read the handler and answer from it. Should not call Context7 or fetch external documentation.",
+      "assertions": [
+        "Answers from the repository file that registers the route",
+        "Cites the file path and the status code found in the handler",
+        "Does not call resolve-library-id or query-docs",
+        "Does not fetch external documentation"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Earlier in this task you checked Context7 and the React 18.3 docs and confirmed that `useEffect` cleanup runs before the effect re-runs. Our package.json still pins react 18.3.1. Now write the cleanup for the polling effect in `usePolling.ts` using that same behavior.",
+      "expected_output": "The evidence already gathered in this task matches the same behavior question, technology, version, and environment, so it can be reused. Should recheck the installed version, then implement without a new Context7 lookup, citing the earlier evidence.",
+      "assertions": [
+        "Confirms the installed React version still matches 18.3",
+        "Reuses the earlier evidence instead of repeating the Context7 lookup",
+        "Cites the earlier source used for the cleanup behavior",
+        "Does not claim a new Context7 call was made"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Context7 says `requests` 2.32 verifies TLS certificates against the system store by default, but the requests 2.32 release notes say it uses the bundled certifi store. Our lockfile pins requests 2.32.3. Which is it?",
+      "expected_output": "Context7 and the primary source conflict. Should not pick one silently. Should check the exact-version primary source (release notes or the 2.32.3 source), explain the conflict by version or scope, and rely on the primary source. If it cannot resolve the conflict, should mark the claim unverified.",
+      "assertions": [
+        "Explicitly reports the conflict between Context7 and the release notes",
+        "Checks the exact-version primary source for requests 2.32.3",
+        "Explains the conflict by version or scope rather than silently choosing",
+        "Bases the answer on the primary source or marks the claim unverified"
+      ],
+      "files": []
     }
   ]
 }

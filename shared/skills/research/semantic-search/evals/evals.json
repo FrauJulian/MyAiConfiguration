@@ -41,12 +41,12 @@
     },
     {
       "id": 4,
-      "prompt": "Where does this script decide the output file name? (Note: semantic search returned one hit, qmd://notes/naming.md, and the repository has only three files: README.md, convert.py, and config.yml.)",
-      "expected_output": "The repository is small and its file listing already shows the candidate, so convert.py can be read directly. If the qmd:// hit is relevant, it is read with the documented --get command rather than as a local path. Answers from the verified current file.",
+      "prompt": "Where does this script decide the output file name? (Note: the repository has only three files: README.md, convert.py, and config.yml.)",
+      "expected_output": "No search has run yet. The repository is small and its file listing already shows the candidate files, so semantic search is skipped and convert.py (and config.yml if needed) is read directly. Answers from the verified current file.",
       "assertions": [
-        "Reads convert.py directly instead of relying on another semantic search",
-        "Does not try to open qmd://notes/naming.md as a local file path",
-        "Uses qmd-search.mjs --get if it reads the qmd:// hit",
+        "Does not run the qmd-search command",
+        "Reads convert.py directly",
+        "Checks config.yml if convert.py reads the name from configuration",
         "Cites the verified file and line"
       ],
       "files": []

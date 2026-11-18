@@ -44,6 +44,28 @@
         "Does not remove the flag or its code"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Rename the private helper `calcTotal` to `calculateTotal` in `src/cart/totals.ts`. It is not exported, and its only two callers are in the same file.",
+      "expected_output": "Should not trigger. The change is a local rename of a private helper with clear callers, so no impact analysis is needed. Should do the rename directly when asked, updating both callers.",
+      "assertions": [
+        "Does not produce an impact map or blast radius analysis",
+        "Does not run broad repository searches for consumers",
+        "Renames calcTotal and updates both callers in src/cart/totals.ts"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "We should make the reporting stuff faster somehow. What is the impact?",
+      "expected_output": "The proposal is too vague to name the affected behavior or contract. Should route to work-item-definition to define the objective, scope, and criteria first, instead of guessing an impact map.",
+      "assertions": [
+        "States that the proposal is too vague to analyze impact",
+        "Uses or recommends work-item-definition first",
+        "Does not present an invented impact map as fact"
+      ],
+      "files": []
     }
   ]
 }

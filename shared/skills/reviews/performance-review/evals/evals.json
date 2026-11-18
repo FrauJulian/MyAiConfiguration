@@ -42,6 +42,17 @@
         "Does not present theoretical concerns as confirmed regressions"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Performance review of this change.\n\n```diff\n # README.md\n-Run the app with npm start.\n+Run the app with npm start. See docs/setup.md for environment variables.\n```",
+      "expected_output": "The diff only changes documentation. No execution path changed. Should state there is no performance scope and report no performance findings rather than speculating.",
+      "assertions": [
+        "States that no execution path changed",
+        "Reports no performance findings",
+        "Does not present speculative performance concerns"
+      ],
+      "files": []
     }
   ]
 }

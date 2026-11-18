@@ -40,6 +40,17 @@
         "Notes whether the no-visible-change claim was verified"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Do a business review of this change.\n\n```diff\n-    private static readonly int BufferSize = 4096;\n+    private const int BufferSize = 4096;\n```",
+      "expected_output": "No requirements, acceptance criteria, or user workflows are stated, and the diff is a behavior-neutral refactor. Should state that business-review does not apply without stated requirements, report no business findings, and not invent business policy. May ask for the requirement if a business check was intended.",
+      "assertions": [
+        "States that no requirements, acceptance criteria, or user workflows were given",
+        "Reports no business findings",
+        "Does not invent business rules or acceptance criteria"
+      ],
+      "files": []
     }
   ]
 }

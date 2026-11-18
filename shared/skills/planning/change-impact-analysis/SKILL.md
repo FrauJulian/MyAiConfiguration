@@ -5,15 +5,49 @@ description: Use before implementation when a proposed code, configuration, data
 
 # Change Impact Analysis
 
-Use before a change when its consumers, compatibility effects, or blast radius are uncertain.
+Map what a proposed change touches before anyone builds it. Do not implement the proposal unless asked.
 
-## Workflow
+## When to use
 
-1. Define the proposed change and the behavior or contract it affects.
-2. Locate direct callers, related implementations, shared helpers, configuration, generated output, and relevant tests. Start with exact-path and symbol searches; broaden only when the flow is unclear.
-3. Trace likely impact through runtime paths, persisted data, client integrations, deployment, and documentation as applicable.
-4. Identify compatibility concerns, failure modes, security or data-loss risks, and dependencies on version or environment. Before confirming external compatibility or recommending an approach, MUST apply the planning checkpoint in `technical-research` and attach matching evidence or mark the assumption unresolved.
-5. Separate confirmed impacts from assumptions and unknowns. Do not treat a possible downstream effect as a fact without evidence.
-6. Recommend proportionate verification tied to the risks found.
+- Use it when consumers, compatibility effects, or the blast radius of a change are uncertain.
+- If the proposal is too vague to name the affected behavior or contract, run `work-item-definition` first.
+- Skip it when callers and effects are already clear, such as a local rename with known callers.
 
-Return a concise impact map: affected areas, evidence, risks, unknowns, and checks. Do not implement the proposal unless asked.
+## 1. Define the change
+
+State the proposed change and the behavior, contract, or data it affects, in one or two sentences.
+
+## 2. Find what it touches
+
+Follow the repository route of `research`: exact paths and symbols first, semantic search for unknown flows, and broaden only when the flow is unclear. Check each of these that applies:
+
+- Code: direct callers, related implementations, shared helpers, and tests.
+- Contracts: public APIs, events, file formats, configuration keys, and generated output.
+- Data: schemas, persisted data, migrations, caches, and readers outside the application such as reports, exports, ETL, or scheduled jobs.
+- Consumers outside this repository: other services or repositories, external API clients, and integrations.
+- Operations: deployment, environments, feature flags, monitoring, and documentation.
+
+## 3. Assess the risk
+
+- Name compatibility concerns, failure modes, and security or data-loss risks, and rate each affected area high, medium, or low.
+- Before confirming external compatibility or recommending an approach, apply the planning checkpoint in `technical-research`; attach matching evidence or mark the assumption unresolved.
+- Separate confirmed impacts from assumptions and unknowns. A possible downstream effect is not a fact without evidence.
+
+## 4. Plan verification and rollout
+
+- Recommend proportionate checks tied to the risks found.
+- For risky changes to schemas, APIs, data, or shared behavior, recommend a rollout order (for example expand, migrate, then contract), a feature flag or staged release where it fits, and a rollback path.
+
+## 5. Report
+
+```text
+Change: <one or two sentences>
+
+| Area | Impact | Risk | Evidence |
+| --- | --- | --- | --- |
+| <code, contract, data, consumer, or operations item> | <what changes> | high / medium / low | <file:line, search, or source> |
+
+Unknowns: <assumption and how to resolve it>
+Checks: <verification tied to each high or medium risk>
+Rollout: <order, flag, and rollback, only for risky changes>
+```

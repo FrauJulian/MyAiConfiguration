@@ -4,20 +4,17 @@ Skills are reusable workflows. Rules are persistent constraints and agents are s
 
 The current structure is organized by purpose:
 
-- `planning/`: impact analysis and work-item definition
+- `planning/`: change impact analysis
 - `research/`: `research` gate for open searches, with its repository route and the `technical-research` specialist, plus `semantic-search`, which is installed only while local QMD search is enabled
-- `reviews/`: security, performance, WPF, UI/UX, business, API, and EF Core reviews
-- `implementation/`: SQL, unit-test, and integration-test writing
-- `verification/`: facts and work-item verification
-- `git/`: pull request reviews
-- `content-strategy/`, `copy-editing/`, `copywriting/`: planning, editing, and writing text
-- `image/`: image assets, screenshots, SEO and performance, social-preview metadata, practical marketing workflows, design tools, and common mistakes
-- `site-architecture/`: website structure
-- `marketing-psychology/`, `offers/`, `product-marketing/`, `cro/`: audience understanding, value framing, and conversion
+- `reviews/`: `review-pull-request` as the single review entry point, plus security, performance, WPF, UI/UX, business, API, and EF Core reviews
+- `implementation/`: SQL, unit-test, integration-test, and end-to-end or UI test writing
+- `diagnostics/`: read-only incident investigation from Grafana, Azure DevOps, and SQL Server evidence, and before/after performance measurement
+- `work-items/`: work-item definition and verification, including Azure DevOps items (fact checking lives in `research`)
+- `media/`: images, screenshots, video, and audio: formats, delivery and performance, captions and transcripts, playback, social-preview metadata, practical marketing workflows, design tools, and common mistakes
 
 General planning, debugging, code review, and completion verification workflows come from Superpowers, so the catalog does not duplicate their triggers. The remaining skills cover focused domains Superpowers does not.
 
-The shared `plugin-workflow` skill coordinates automatic plugin use: Superpowers for process, Ponytail for implementation and review, Impeccable and Apple Design together for UI (Impeccable leads direction and edits, Apple Design supplies cited platform and accessibility constraints and a merged review), REA for reverse engineering, and i-have-adhd with Caveman for responses. Global instructions require it for development tasks, on resume, and at phase changes; questions and prose-only changes skip it. It routes to installed skills, preserves explicit opt-outs, and handles missing or manual-only plugins without replacing upstream workflows.
+The shared `plugin-workflow` skill coordinates automatic plugin use: Superpowers for process, Ponytail for implementation and review, Impeccable and Apple Design together for UI (Impeccable leads direction and edits, Apple Design supplies cited platform and accessibility constraints and a merged review), REA for reverse engineering, and i-have-adhd with Caveman for responses. Global instructions require loading it for every session and task, including questions and prose, and again after resume, compaction, and phase changes; each plugin layer inside it applies only at its own triggers. It routes to installed skills, preserves explicit opt-outs, and handles missing or manual-only plugins without replacing upstream workflows.
 
 Each skill defines a focused workflow with the investigation, decision points, and output expected for that task. Each skill also has an `evals/evals.json` with test prompts and checkable assertions derived from its instructions, including negative and near-miss cases; some assertions about tool use or skill loading can only be graded from a session transcript. Keep guidance specific to the skill; shared repository constraints belong in the rules.
 

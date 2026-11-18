@@ -42,6 +42,17 @@
         "Labels any remaining suggestions as defense-in-depth rather than vulnerabilities"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Security review this.\n\n```diff\n # src/app/theme.scss\n-$primary: #1565c0;\n+$primary: #0d47a1;\n```",
+      "expected_output": "The diff only changes a style color. No trust boundary, input handling, auth, secret, or sensitive data is involved. Should state there is no security scope and report no security findings, without inventing attack scenarios.",
+      "assertions": [
+        "States that the diff crosses no trust boundary",
+        "Reports no security findings",
+        "Does not invent attack scenarios"
+      ],
+      "files": []
     }
   ]
 }

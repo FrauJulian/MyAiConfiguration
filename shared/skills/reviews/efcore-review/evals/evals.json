@@ -42,6 +42,17 @@
         "Suggests measurement or evidence before optimization if performance is a concern"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "EF Core review please.\n\n```diff\n # src/utils/format.ts\n-export const money = (v: number) => v.toFixed(2);\n+export const money = (v: number, c = 'EUR') => new Intl.NumberFormat('de-AT', { style: 'currency', currency: c }).format(v);\n```",
+      "expected_output": "The diff is a TypeScript formatting helper with no EF Core query, model, migration, or persistence code. Should state that efcore-review is out of scope and report no EF Core findings.",
+      "assertions": [
+        "States that the diff contains no EF Core or persistence code",
+        "Reports no EF Core findings",
+        "Does not invent query, migration, or DbContext issues"
+      ],
+      "files": []
     }
   ]
 }

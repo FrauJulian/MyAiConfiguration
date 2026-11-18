@@ -41,6 +41,17 @@
         "Explains that unrelated redesign is out of scope for this review"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "UI/UX review please.\n\n```diff\n # Services/InvoiceService.cs\n-    var total = items.Sum(i => i.Price);\n+    var total = items.Sum(i => i.Price * i.Quantity);\n```",
+      "expected_output": "The diff is backend calculation logic with no user-facing screen or interaction change. Should state that ui-ux-review is out of scope and report no UI findings. May note that the calculation change belongs to the regular code review.",
+      "assertions": [
+        "States that no screen or user interaction changed",
+        "Reports no UI or UX findings",
+        "Does not invent usability or accessibility issues"
+      ],
+      "files": []
     }
   ]
 }

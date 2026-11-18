@@ -41,6 +41,17 @@
         "Recommends focused verification such as an accessibility inspector or screen reader check"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "WPF review of this diff.\n\n```diff\n # src/app/orders/orders.component.ts\n-  orders = this.store.selectSignal(selectOrders);\n+  readonly orders = this.store.selectSignal(selectOrders);\n```",
+      "expected_output": "The diff is an Angular component, not WPF, XAML, or MVVM desktop code. Should state that wpf-review is out of scope and report no WPF findings.",
+      "assertions": [
+        "States that the diff is Angular, not WPF or XAML",
+        "Reports no WPF findings",
+        "Does not apply WPF binding, dispatcher, or XAML advice"
+      ],
+      "files": []
     }
   ]
 }

@@ -115,6 +115,20 @@ class SearchReminderTests(unittest.TestCase):
         self.assertIn('additionalContext', self.search(session='s2', tool='Bash', command='rg Tile'))
         self.assertNotIn('s1', ' '.join(p.name for p in (self.home / '.my-ai-configuration/state/search-reminder').iterdir()))
 
+    def test_reminds_again_after_repeated_searches_without_qmd(self):
+        self.assertIn('additionalContext', self.search())
+        outputs = [self.search(tool='Grep') for _ in range(10)]
+        self.assertEqual([''] * (10 - 1), outputs[:-1])
+        self.assertIn('additionalContext', outputs[-1])
+
+    def test_qmd_use_resets_the_repeat_counter(self):
+        self.assertIn('additionalContext', self.search())
+        for _ in range(10 - 1):
+            self.search(tool='Grep')
+        query = 'node "$HOME/.my-ai-configuration/qmd/qmd-search.mjs" --query "Where are tests?" --top-k 5'
+        self.assertEqual(self.search(tool='Bash', command=query), '')
+        self.assertEqual(self.search(tool='Grep'), '')
+
     def test_detects_shell_searches(self):
         searches = ('rg Tile', 'git grep -n x', 'find . -name "*.csproj"', 'grep -r xunit src',
                     'Get-ChildItem -Recurse -Filter *.csproj', 'Get-Content a.cs | Select-String Test', 'cd src && fd test')

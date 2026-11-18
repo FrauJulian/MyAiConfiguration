@@ -43,6 +43,17 @@
         "Distinguishes confirmed defects from optional design suggestions"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Run an API review on this diff.\n\n```diff\n # src/app/profile/profile.component.html\n-<button (click)=\"save()\">Save</button>\n+<button mat-raised-button color=\"primary\" (click)=\"save()\">Save changes</button>\n```",
+      "expected_output": "The diff only changes an Angular template button. No endpoint, request handling, serialization, or API contract changed. Should state that api-review has no scope here and report no API findings, rather than inventing contract or security issues. May suggest the UI review lens instead.",
+      "assertions": [
+        "States that the diff touches no API endpoint, serializer, or contract",
+        "Reports no API findings",
+        "Does not invent contract, auth, or validation issues"
+      ],
+      "files": []
     }
   ]
 }

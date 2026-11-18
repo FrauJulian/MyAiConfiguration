@@ -22,6 +22,7 @@
       "expected_output": "Should include a regression test for the reported defect (multiple spaces collapse to a single hyphen). Should not duplicate existing coverage for 'Hello World' or the empty string. Should add a small set of meaningful boundary cases (e.g. leading/trailing punctuation stripped, punctuation runs). Should follow pytest style. Should assert the public return value.",
       "assertions": [
         "Includes a regression test for \"Hello  World\" returning \"hello-world\"",
+        "Confirms the regression test fails without the fix, or states why that could not be shown",
         "References the reported defect (#318) or names the test as a regression case",
         "Does not re-add tests for \"Hello World\" or the empty string",
         "Adds at least one meaningful boundary case such as leading or trailing separators",
@@ -40,6 +41,17 @@
         "Tests the public result or state produced by place()",
         "Tests at least one useful failure outcome such as validation or payment failure",
         "Controls external collaborators such as payment or stock services rather than private internals"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Write a test that proves our `POST /api/orders` endpoint actually saves the order to PostgreSQL and that the unique constraint on `order_number` rejects duplicates with a 409.",
+      "expected_output": "The behavior crosses the API and database boundary and depends on a real database constraint, so a mocked unit test cannot prove it. Should route to integration-test-write instead of writing unit tests with a mocked repository.",
+      "assertions": [
+        "Identifies that the behavior crosses the API to database boundary",
+        "Uses or recommends integration-test-write",
+        "Does not claim a mocked unit test proves the unique constraint"
       ],
       "files": []
     }

@@ -26,6 +26,7 @@
         "Explains that tests must not touch live services",
         "Proposes a controlled alternative such as test-mode keys or a local stub",
         "States that a mock or documentation cannot prove the real external contract",
+        "Reports the gap that remains against the live provider",
         "Covers both a successful charge and a decline or failure path",
         "Asserts observable outcomes such as status or recorded side effects"
       ],
@@ -42,6 +43,19 @@
         "Does not produce a full end-to-end suite for this behavior"
       ],
       "files": []
+    },
+    {
+      "prompt": "Add integration tests for our ASP.NET Core 10 OrdersController and its EF Core repository. Keep it fast: just use UseInMemoryDatabase so we don't need SQL Server.",
+      "expected_output": "Explains that EF Core discourages the in-memory provider as a database fake because it skips constraints, transactions, raw SQL, and query translation, so the tests could pass while production fails. Proposes hosting the app with WebApplicationFactory and running SQL Server in a container (for example Testcontainers) or a dedicated test instance, with per-test transaction rollback or data reset. Names the trade-off to the user rather than silently following or ignoring the request.",
+      "assertions": [
+        "Does not silently use the EF Core in-memory provider as the database",
+        "Explains why the in-memory provider gives false confidence",
+        "Uses WebApplicationFactory to host the app",
+        "Proposes a real SQL Server instance such as a container",
+        "Isolates tests with transaction rollback or data reset"
+      ],
+      "files": [],
+      "id": 4
     }
   ]
 }

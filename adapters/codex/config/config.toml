@@ -49,7 +49,7 @@ command = '__HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_S
 command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_SCRIPT__"'
 timeout = 6
 
-# Reminds once per session to run semantic-search before open shell searches; a no-op without QMD.
+# Reminds to run semantic-search before open shell searches and again after every 10 searches without it; a no-op without QMD.
 [[hooks.PreToolUse]]
 matcher = "Bash"
 [[hooks.PreToolUse.hooks]]
