@@ -2,7 +2,7 @@
 
 Apply these rules when changing package dependencies, module structure, imports, or public exports.
 
-* Follow the project's existing module system and `tsconfig` consistently. For new configuration, use `module`/`moduleResolution` `nodenext` for code that Node runs directly (with explicit file extensions in relative imports) and `bundler` for bundled applications; `node`/`node10` resolution is deprecated since TypeScript 6.0.
+* Follow the project's existing module system and `tsconfig` consistently. For new configuration, use `module`/`moduleResolution` `nodenext` for code that Node runs directly (with explicit file extensions in relative imports) and `bundler` for bundled applications; `node`/`node10` resolution is deprecated since TypeScript 6.0. TypeScript 7.0 ships the native compiler as `tsc` and stops supporting options deprecated in 6.0, such as `target` `ES5`, `module` `AMD` or `System`, and `moduleResolution` `classic`; check that frameworks support TypeScript 7 before upgrading, because Angular 22, for example, requires TypeScript 6.0.
 * Enable `verbatimModuleSyntax` in new configuration and use `import type` for type-only imports.
 * When code runs through Node's built-in type stripping (on by default since Node 22.18 and 23.6, stable since 24.12), enable `erasableSyntaxOnly` (TypeScript 5.8+): enums, namespaces with runtime code, parameter properties, and `import =` aliases fail there.
 * Avoid mixing ESM and CommonJS without a compatibility need. `require()` of ES modules works by default from Node 20.19 and 22.12; on older runtimes, CommonJS cannot `require` an ES module.

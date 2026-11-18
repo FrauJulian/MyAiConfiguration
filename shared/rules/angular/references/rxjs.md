@@ -10,8 +10,7 @@ Apply these rules when writing or changing RxJS streams, subscriptions, or signa
 * Avoid nested `subscribe`.
 * Avoid manual subscriptions where `async`, signals or framework helpers are sufficient.
 * Bind every manual subscription's lifetime with `takeUntilDestroyed` or equivalent Angular lifecycle integration to avoid leaks.
-* Use the correct flattening operator for the required semantics.
-* Do not use `switchMap`, `mergeMap`, `concatMap` or `exhaustMap` interchangeably.
+* Choose the flattening operator for its semantics; `switchMap`, `mergeMap`, `concatMap`, and `exhaustMap` are not interchangeable.
 * Avoid unnecessary `Subject` usage.
 * Prefer exposing observables instead of exposing mutable subjects.
 * Prefer `BehaviorSubject` only when a current value is actually required.

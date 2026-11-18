@@ -6,19 +6,12 @@ Apply these rules when creating or changing Angular components, directives, sign
 
 * Prefer standalone components, directives, and pipes for new work. Avoid introducing `NgModule` unless the existing architecture requires it.
 * Keep components small; move substantial business logic to a focused service or domain layer.
-* Keep dependencies explicit and follow the feature architecture. Avoid god components, god services, unnecessary wrappers, and abstractions without a concrete need.
 * Use `ChangeDetectionStrategy.OnPush` unless there is a concrete reason not to, in both zone.js and zoneless applications.
-* Keep component state minimal and prefer immutable state updates.
-* Avoid direct mutation of shared state.
-* Keep inputs and outputs strongly typed.
+* Keep component state minimal, update it immutably, and never mutate shared state directly.
 * In new code on Angular 19+, use `input()` and `input.required()`, `output()` (an `OutputEmitterRef`, not a signal), `model()` for intended two-way bindings, and signal queries (`viewChild`, `viewChildren`, `contentChild`, `contentChildren`). Keep `@Input`, `@Output`, and decorator queries only where the surrounding code uses them.
 * Use the `host` object in component metadata instead of `@HostBinding` and `@HostListener` in new code.
-* Avoid unnecessary two-way binding.
-* Avoid unnecessary component-to-component coupling.
-* Prefer explicit data flow from parent to child and explicit events upward.
-* Do not expose internal component state unnecessarily.
-* Use lifecycle hooks only when required.
-* Avoid complex initialization logic inside constructors.
+* Prefer explicit data flow: inputs down, events up. Avoid unnecessary two-way binding, component coupling, and exposed internal state.
+* Use lifecycle hooks only when required, and keep constructors free of complex initialization.
 
 ## Change Detection
 
@@ -40,9 +33,6 @@ Apply these rules when creating or changing Angular components, directives, sign
 
 ## DOM and Browser APIs
 
-* Prefer Angular APIs and declarative templates over direct DOM manipulation.
-* Use `Renderer2` only when direct rendering abstraction is actually needed.
-* Avoid accessing globals directly when it harms testability or SSR compatibility.
+* Prefer Angular APIs and declarative templates over direct DOM manipulation; use `Renderer2` only when a rendering abstraction is actually needed.
 * When the application uses SSR, guard `window`, `document`, `localStorage`, and similar browser-only APIs with `isPlatformBrowser`, or run DOM access in `afterNextRender` or `afterRenderEffect`, which run only in the browser.
-* Clean up event listeners, observers and timers.
-* Avoid layout thrashing in performance-sensitive code.
+* Clean up event listeners, observers, and timers, and avoid layout thrashing in performance-sensitive code.
