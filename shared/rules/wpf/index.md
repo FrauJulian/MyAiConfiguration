@@ -10,3 +10,4 @@ For WPF, XAML, or MVVM work, open only the focused topic rules relevant to the c
 | Resources and lifecycle | `references/resources-and-lifecycle.md` | `rules-wpf-resources-and-lifecycle` |
 | Security, errors, logging, and validation | `references/security-and-errors.md` | `rules-wpf-security-and-errors` |
 | Architecture, dependency injection, testing, and performance | `references/architecture-and-quality.md` | `rules-wpf-architecture-and-quality` |
+| Accessibility, DPI scaling, and theming | `references/accessibility-and-theming.md` | `rules-wpf-accessibility-and-theming` |

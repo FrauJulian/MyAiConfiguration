@@ -4,42 +4,22 @@ Apply these rules when binding collections, writing XAML, building layouts, or r
 
 ## Collections
 
-* Use `ObservableCollection<T>` only when collection change notifications are required.
-* Do not use `ObservableCollection<T>` as a general-purpose collection.
-* Use `List<T>` or other suitable collections for non-observable internal data.
+* Use `ObservableCollection<T>` only when bindings need change notifications; use `List<T>` or other suitable collections for internal data.
 * Use incremental `Add` and `Remove` for small changes. For bulk changes, assign a new collection instance or raise a single `Reset`; never raise multi-item `Add`, `Remove`, or `Replace` notifications to WPF bindings, because `ListCollectionView` throws `NotSupportedException` for range actions.
 * Wrap sort and filter changes in `ICollectionView.DeferRefresh()`.
 * Mutate bound collections on the UI thread. Use `BindingOperations.EnableCollectionSynchronization` only when off-thread mutation is unavoidable.
-* Avoid exposing mutable internal collections unnecessarily.
-* Prefer read-only views where consumers should not modify data.
+* Expose read-only views where consumers should not modify data.
 
 ## XAML
 
-* Keep XAML readable and focused.
-* Avoid excessively large view files.
-* Split complex views into focused controls when it improves maintainability.
-* Use resources for repeated values and styles.
-* Avoid magic numbers in XAML.
-* Keep styles and templates consistent.
-* Avoid excessive inline styling.
-* Prefer reusable resources over duplicated markup.
-* Avoid deeply nested panels.
-* Keep visual trees as shallow as practical.
-* Use semantic control choices.
-* Avoid unnecessary containers.
-* Do not overuse triggers when simpler state representation is possible.
-* Keep templates understandable.
-* Avoid XAML tricks that make behavior hard to discover.
+* Split large views into focused controls, and use resources and styles for repeated values instead of inline styling or magic numbers.
+* Choose controls by meaning (a `Button` for actions, not a styled `Border` with a click handler), and keep panels and visual trees shallow.
+* Prefer simple state in the view model over complex triggers and XAML tricks that hide behavior.
 
 ## Layout
 
-* Prefer `Grid` for structured layouts.
-* Use `StackPanel` only where its layout behavior is actually appropriate.
-* Avoid unnecessary nested panels.
-* Avoid fixed sizes unless the design requires them.
-* Prefer responsive sizing with `Auto` and `*`.
-* Avoid layout configurations that cause excessive measure/arrange passes.
-* Be careful with large visual trees inside scrolling containers; see the virtualization section.
+* Prefer `Grid` with `Auto` and `*` sizing for structured layouts; use `StackPanel` only where its unbounded stacking is intended, and avoid fixed sizes unless the design requires them.
+* Avoid layouts that cause repeated measure and arrange passes, and large visual trees inside scrolling containers (see the virtualization section).
 
 ## Virtualization
 
