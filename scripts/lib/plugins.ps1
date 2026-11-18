@@ -143,6 +143,8 @@ function Select-ConfiguredPlugins {
             $selector = if ($referenceClient -eq 'Claude') { $entry.claude_plugin } else { $entry.codex_plugin }
             if ($referenceClient -eq 'Codex' -and $entry.codex_method -ne 'plugin') {
                 $found = $found -or (Test-Path -LiteralPath (Join-Path $HomePath ('.agents/skills/' + $entry.codex_skill))) -or (Test-Path -LiteralPath (Join-Path $HomePath ('.codex/skills/' + $entry.codex_skill)))
+            } elseif ($referenceClient -eq 'Claude' -and $entry.claude_plugin -eq '-' -and $entry.codex_method -eq 'skill') {
+                $found = $found -or (Test-Path -LiteralPath (Join-Path $HomePath ('.claude/skills/' + $entry.codex_skill)))
             } else {
                 $idField = if ($referenceClient -eq 'Claude') { 'id' } else { 'pluginId' }
                 $found = $found -or [bool](@($installed[$referenceClient] | Where-Object { $_.$idField -eq $selector }).Count)

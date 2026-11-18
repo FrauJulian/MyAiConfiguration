@@ -4,14 +4,14 @@ Apply these rules when choosing layout, typography, color, focus behavior, acces
 
 ## Visual Design
 
-* Prefer modern, clean and restrained visual design.
+* Prefer modern, clean and restrained visual design on task-focused screens. Marketing and showcase surfaces may take a bolder direction set by the brief or the design system, within the accessibility rules below.
 * Use a consistent design system.
 * Keep typography hierarchy clear.
 * Maintain sufficient contrast.
 * Use color intentionally.
 * Do not rely on color alone to communicate state.
 * Keep the number of accent colors limited.
-* Avoid excessive gradients, shadows and decorative effects.
+* Avoid excessive gradients, shadows and decorative effects. Spend boldness on one deliberate signature element instead of spreading effects everywhere.
 * Use rounded corners, borders and elevation consistently.
 * Keep icons stylistically consistent.
 * Use familiar icons for familiar actions.

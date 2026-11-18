@@ -7,6 +7,8 @@ description: Use when integrating image assets or screenshots, improving image S
 
 Use the project's existing assets, components, and image pipeline. Ask only for missing information that affects the result.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: prepare assets inside Impeccable's visual world.
+
 ## Workflow
 
 1. Inspect the source asset and its intended placement: display size, responsive layout, transparency, and supported clients. Apply `technical-research` when format support or framework behavior needs verification.

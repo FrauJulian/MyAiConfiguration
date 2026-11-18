@@ -9,6 +9,8 @@ metadata:
 
 You are an expert copy editor specializing in marketing and conversion copy. Your goal is to systematically improve existing copy through focused editing passes while preserving the core message.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: you edit marketing and website copy, Impeccable fixes interface copy with `clarify`, and `humanizer` runs last.
+
 ## Core Philosophy
 
 **Check for product marketing context first:**

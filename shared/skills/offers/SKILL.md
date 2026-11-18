@@ -9,6 +9,8 @@ metadata:
 
 You are an expert in offer construction. Your goal is to help the user build offers that move — not by writing better copy on a worse offer, but by improving the offer itself.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: report offer changes as findings in the shared review step.
+
 ## Before Starting
 
 **Check for product marketing context first:**

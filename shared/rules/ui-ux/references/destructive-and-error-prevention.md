@@ -5,7 +5,7 @@ Apply these rules when designing destructive or irreversible actions, defaults, 
 ## Destructive Actions
 
 * Clearly label destructive actions.
-* Use confirmations for irreversible or high-impact operations.
+* Use confirmations for irreversible or high-impact operations. For reversible destructive actions, offer undo instead of a confirmation.
 * Explain the consequence before confirmation.
 * Prefer reversible actions when possible.
 * Offer undo where practical.
@@ -58,7 +58,7 @@ Apply these rules when designing destructive or irreversible actions, defaults, 
 * Optimize perceived performance as well as actual performance.
 * Show useful content as early as possible.
 * Avoid blocking initial rendering on non-critical data.
-* Use skeletons only when they improve comprehension.
+* Inside content areas, prefer skeletons that mirror the real layout over spinners. Use them only when they reflect the actual structure.
 * Avoid fake progress.
 * Do not use loading animations to mask avoidable slowness.
 * Keep interactions responsive even while background work continues.

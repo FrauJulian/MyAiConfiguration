@@ -23,9 +23,9 @@ Apply these rules when designing navigation structure, buttons, menus, and prima
 * Avoid vague labels such as `OK`, `Submit`, `Proceed` or `Execute` when a more specific label is possible.
 * Make destructive actions clearly distinguishable.
 * Keep dangerous actions away from common actions.
-* Require confirmation for destructive or difficult-to-reverse actions.
-* Do not require unnecessary confirmation for safe, reversible actions.
-* Disable unavailable actions when the reason is obvious.
+* Require confirmation for irreversible or high-impact destructive actions.
+* Prefer undo over confirmation for destructive actions that can be reversed. Do not require unnecessary confirmation for safe, reversible actions.
+* Disable unavailable actions when the reason is obvious. Keep navigation destinations such as tabs visible and enabled.
 * Explain why an action is unavailable when it is not obvious.
 * Avoid actions that appear clickable but are not.
 * Provide immediate visual feedback after user actions.

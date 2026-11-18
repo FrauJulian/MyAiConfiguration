@@ -9,6 +9,8 @@ metadata:
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: you write marketing and website copy within Impeccable's visual direction, Impeccable writes interface copy, and `humanizer` runs last.
+
 ## Before Writing
 
 **Check for product marketing context first:**

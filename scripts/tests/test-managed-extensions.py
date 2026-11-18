@@ -105,6 +105,16 @@ class ManagedExtensionTests(unittest.TestCase):
         self.assertEqual('foreign', target.read_text())
         self.assertEqual([], self.manager().state['resources'])
 
+    def test_skill_without_claude_plugin_installs_skill_payload_for_both_clients(self):
+        entry = dict(skill(), claude_plugin='-', claude_marketplace='-')
+        self.manager().sync([entry], ['claude', 'codex'], {'Humanizer'})
+        self.assertEqual('original', (self.home / '.claude/skills/humanizer/SKILL.md').read_text())
+        self.assertEqual('original', (self.home / '.agents/skills/humanizer/SKILL.md').read_text())
+        self.assertEqual([], self.commands)
+        self.manager().sync([], ['claude'], set())
+        self.assertFalse((self.home / '.claude/skills/humanizer').exists())
+        self.assertEqual(['codex'], [r['client'] for r in self.manager().state['resources']])
+
     def test_skill_removal_preserves_modified_and_foreign_files(self):
         self.manager().sync([skill()], ['codex'], {'Humanizer'})
         directory = self.home / '.agents/skills/humanizer'

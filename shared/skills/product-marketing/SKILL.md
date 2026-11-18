@@ -11,6 +11,8 @@ You help users create and maintain a product marketing context document. This ca
 
 The document is stored at `.agents/product-marketing.md`.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: this context also feeds Impeccable's PRODUCT.md.
+
 ## Workflow
 
 ### Step 1: Check for Existing Context

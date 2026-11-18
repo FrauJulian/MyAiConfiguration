@@ -46,6 +46,46 @@
         "Does not apply humanizer for the one-word typo fix"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Review and improve the settings screen of our Flutter iOS app: lib/screens/settings_screen.dart. The toggles feel cramped and the screen looks generic. (Installed: superpowers, ponytail, impeccable, apple-design.)",
+      "expected_output": "This is a UI development task. Should load impeccable and apple-design before planning. Apple Design should pin platform and framework, load its always-load set plus the settings and toggle pages, and supply cited constraints such as target sizes. Impeccable should lead direction and edits within those constraints. Both should review the same result and produce one merged, deduplicated finding list with Apple Design's severity and citations. Accessibility and platform conventions follow the cited guideline; visual identity follows Impeccable. Ends with one bounded confirmation pass.",
+      "assertions": [
+        "Loads both impeccable and apple-design before planning or editing the UI",
+        "Cites Apple Design guideline pages only after reading them",
+        "Lets Impeccable lead visual direction and edits within the platform and accessibility constraints",
+        "Merges both reviews into one deduplicated finding list with severity",
+        "Resolves accessibility or platform conflicts by the cited guideline, not by visual preference",
+        "Runs at most one confirmation pass after fixes unless new evidence appears"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Polish the order list window in our WPF app (Views/OrderListView.xaml). The project's AGENTS.md says: 'All buttons use our 32px compact height from Styles/Buttons.xaml.' (Installed: superpowers, ponytail, impeccable, apple-design.)",
+      "expected_output": "This is a UI development task on Windows. Should load impeccable and apple-design and the WPF rules. Apple Design should contribute only principles and foundations, not macOS conventions such as the menu bar or settings under the app menu; Windows and WPF conventions decide navigation, menus, and settings. The project's 32px button rule outranks both skills and is kept; if it creates an accessibility issue, the issue is reported as a trade-off for the user to decide rather than silently overridden. Delivers one merged review.",
+      "assertions": [
+        "Loads impeccable, apple-design, and the WPF rules before editing",
+        "Does not apply macOS conventions such as menu bar placement or app-menu settings to the WPF app",
+        "Keeps the project's 32px button height instead of overriding it with Apple Design target sizes",
+        "Reports any resulting accessibility concern as a trade-off for the user to decide",
+        "Delivers one merged review instead of separate reports"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Rework the pricing page in src/app/pricing: new headline and plan copy, better conversion, and add a 'Only 3 spots left' banner to push sign-ups. (Installed: superpowers, ponytail, impeccable, apple-design, humanizer.)",
+      "expected_output": "This is a UI development task on a Persuade surface. Impeccable leads visual direction and edits. copywriting writes the headline and plan copy within that direction, humanizer runs last on the new copy, and Apple Design's writing lens checks it in review. cro and offers contribute findings in the shared review step rather than a separate redesign. The 'Only 3 spots left' banner is not added unless the scarcity is real; the agent asks or flags it as a dark pattern. Delivers one merged report.",
+      "assertions": [
+        "Lets Impeccable lead the visual direction and edits of the pricing page",
+        "Uses copywriting for the marketing copy and runs humanizer on the new copy last",
+        "Reports cro or offers suggestions as findings in one merged review",
+        "Does not add the scarcity banner without confirming the scarcity is real",
+        "Delivers one merged report instead of separate skill reports"
+      ],
+      "files": []
     }
   ]
 }

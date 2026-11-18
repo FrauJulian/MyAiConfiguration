@@ -5,7 +5,7 @@ description: Use when reviewing a user-facing screen or interaction for task cla
 
 # UI UX Review
 
-Use when reviewing a user-facing screen or interaction for usability, clarity, accessibility, or consistency.
+Use when reviewing a user-facing screen or interaction for usability, clarity, accessibility, or consistency. When Impeccable or Apple Design is installed, run these checks inside their shared review step and deliver one merged report, as `plugin-workflow` describes.
 
 ## Review
 

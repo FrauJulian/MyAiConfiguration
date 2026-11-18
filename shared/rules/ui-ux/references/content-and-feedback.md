@@ -42,7 +42,7 @@ Apply these rules when writing interface text or designing loading, progress, su
 * Use optimistic UI only when failures can be handled safely.
 * Avoid layout jumps during loading.
 * Reserve space for content where practical.
-* Keep animations short and functional.
+* Keep animations short and functional. A marketing or showcase surface may have one orchestrated moment when it serves the brief, never blocks the task, and respects reduced motion.
 * Do not use animations that delay task completion.
 * Respect reduced-motion preferences.
 * Avoid unnecessary transitions and visual effects.

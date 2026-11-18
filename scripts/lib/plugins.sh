@@ -186,6 +186,8 @@ select_configured_plugins() {
         local skill_name
         skill_name=$(plugin_field "$root" "$name" codex_skill)
         { [ -d "$HOME/.agents/skills/$skill_name" ] || [ -d "$HOME/.codex/skills/$skill_name" ]; } && found=true
+      elif [ "$reference_client" = claude ] && [ "$selector" = - ] && [ "$(plugin_field "$root" "$name" codex_method)" = skill ]; then
+        [ -d "$HOME/.claude/skills/$(plugin_field "$root" "$name" codex_skill)" ] && found=true
       elif plugin_installed "$reference_client" "$selector"; then found=true
       else
         status=$?

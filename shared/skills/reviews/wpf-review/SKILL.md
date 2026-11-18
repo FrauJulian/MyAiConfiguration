@@ -7,6 +7,8 @@ description: Use when reviewing WPF, XAML, or MVVM desktop changes, including bi
 
 Use when reviewing WPF, XAML, or MVVM desktop changes.
 
+When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: add findings to the merged UI report instead of a separate one.
+
 ## Review
 
 - Trace `DataContext`, binding paths, update modes, validation, and `INotifyPropertyChanged` behavior. Check collection updates and selection state.
