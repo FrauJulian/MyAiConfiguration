@@ -17,12 +17,14 @@ Load only the topic rules that match the affected boundary.
 | Topic | Codex rule | Claude skill |
 | --- | --- | --- |
 | Authentication, authorization, sessions, tokens, permissions, and tenants | `references/auth.md` | `rules-security-auth` |
-| Inbound HTTP endpoints, request handling, and API (de)serialization | `references/api.md` | `rules-security-api` |
+| Inbound HTTP endpoints, webhooks, request handling, and API (de)serialization | `references/api.md` | `rules-security-api` |
 | Browsers, cookies, redirects, XSS, and CSRF | `references/web.md` | `rules-security-web` |
 | Databases, queries, persistence, and sensitive data | `references/data.md` | `rules-security-data` |
 | Files, uploads, archives, paths, processes, IPC, XML parsing, and deserialization | `references/files.md` | `rules-security-files` |
-| Outbound HTTP calls, webhooks, URL fetching, proxies, TLS, and SSRF | `references/network.md` | `rules-security-network` |
+| Outbound HTTP calls, URL fetching, proxies, TLS, and SSRF | `references/network.md` | `rules-security-network` |
 | Cryptography, secrets, keys, and credentials | `references/crypto.md` | `rules-security-crypto` |
-| Dependencies, packages, plugins, builds, deployment, and CI | `references/supply-chain.md` | `rules-security-supply-chain` |
+| Dependencies, packages, plugins, builds, containers, infrastructure as code, deployment, and CI | `references/supply-chain.md` | `rules-security-supply-chain` |
 | LLM calls, prompts, agents, tools, and retrieval (RAG) | `references/ai.md` | `rules-security-ai` |
+| Security logging, audit trails, and monitoring | `references/logging.md` | `rules-security-logging` |
+| Desktop and mobile client apps | `references/clients.md` | `rules-security-clients` |
 | Active security testing and exploit validation | `references/testing.md` | `rules-security-testing` |
