@@ -29,7 +29,7 @@
 
 ## Code Quality
 
-* Prefer modern, readable C# syntax.
+* Prefer modern, readable syntax of the language in use; language-specific rules decide which constructs.
 * Reduce unnecessary complexity.
 * Remove duplication where doing so improves clarity.
 * Prefer clear control flow over clever code.
@@ -59,7 +59,7 @@
 * Do not trade significant readability for theoretical micro-optimizations.
 * Avoid introducing unnecessary allocations in hot paths.
 * Avoid unnecessary collection copies.
-* Avoid unnecessary LINQ in performance-critical code.
+* Avoid unnecessary allocation-heavy query pipelines (such as LINQ or streams) in performance-critical code.
 * Preserve or improve algorithmic complexity.
 * Measure performance-sensitive refactorings when relevant.
 * Do not assume a refactoring is faster without evidence.
@@ -78,13 +78,13 @@
 ## Dependencies
 
 * Do not add new dependencies unless they provide a clear and necessary benefit.
-* Prefer existing project dependencies and the .NET BCL.
+* Prefer existing project dependencies and the language's standard library.
 * Do not replace stable dependencies without a concrete reason.
 * Avoid refactorings that increase long-term maintenance cost.
 
 ## Tests
 
-* Decide whether tests are needed using `general.md`'s Verification rules; this section governs tests that are selected, not a mandatory test run.
+* Decide whether tests are needed using the proportional verification rule in the general rules; this section governs tests that are selected, not a mandatory test run.
 * Existing relevant tests must continue to pass.
 * Update tests when internal structure changes make it necessary.
 * Do not delete valid tests merely because they fail after a refactoring.
@@ -95,7 +95,7 @@
 
 After a refactoring:
 
-* Choose verification using `general.md`'s Verification rules, based on the affected behavior and callers.
+* Choose verification using the proportional verification rule in the general rules, based on the affected behavior and callers.
 * Build or run tests when they add needed confidence; a full solution build or test suite is not automatic.
 * Investigate new warnings from the selected checks.
 * Verify affected code paths.
