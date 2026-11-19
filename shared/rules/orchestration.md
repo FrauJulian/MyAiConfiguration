@@ -1,5 +1,7 @@
 # Agent coordination
 
+Apply these rules when delegating to subagents, coordinating parallel work, or running long tasks.
+
 ## Ownership and context
 
 The main agent owns the goal, decisions, shared knowledge, and progress. Subagents report to their parent; the parent routes only relevant conclusions, file/symbol references, unresolved risks, and constraints. Direct peer communication needs a concrete dependency and parent coordination; never create a communication mesh or let subagents spawn agents.

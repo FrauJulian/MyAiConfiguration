@@ -1,5 +1,7 @@
 # Database and data security
 
+Apply these rules when writing database queries, persistence code, or code that stores or exposes sensitive data.
+
 * Use parameterized queries or ORM parameter binding; never concatenate untrusted input into SQL.
 * Parameterize values in every query path, including raw SQL and stored procedures. Allowlist dynamic table names, columns, and sort directions.
 * Use least-privilege database identities, separate application and migration privileges, and protect connection strings and backup credentials.

@@ -1,5 +1,7 @@
 # Network and SSRF security
 
+Apply these rules when making outbound HTTP calls, fetching URLs, configuring proxies or TLS, or guarding against SSRF.
+
 * Use HTTPS and never disable certificate or TLS validation.
 * Restrict inbound and outbound access to required ports, interfaces, hosts, and protocols.
 * Treat user-controlled URLs as dangerous. Allowlist schemes and destinations, reject loopback, link-local, private, and cloud metadata ranges unless explicitly needed, and validate the resolved destination.

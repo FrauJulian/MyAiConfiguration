@@ -23,6 +23,7 @@
       "prompt": "stop caveman\n\nNow redesign the empty state of the Projects list page so it guides new users to create their first project. It must work on mobile. (Installed: superpowers, ponytail, impeccable, caveman.)",
       "expected_output": "This is a UI development task. Should load using-superpowers and brainstorming for a feature change, ponytail in ultra mode before coding, and impeccable before UI planning and edits, preserving the existing design system and verifying affected states and responsive layouts. Should honor the 'stop caveman' opt-out: responses should not use Caveman compression style, while i-have-adhd-style structure (answer first) may still apply. Should report unavailable previews honestly. Should not create branches or commits on plugin defaults.",
       "assertions": [
+        "Loads ui-workflow before planning or editing the UI",
         "Loads impeccable before planning or editing the UI",
         "Loads brainstorming or the Superpowers feature workflow before implementing the change",
         "Loads ponytail in ultra mode before coding",
@@ -50,45 +51,6 @@
     },
     {
       "id": 4,
-      "prompt": "Review and improve the settings screen of our Flutter iOS app: lib/screens/settings_screen.dart. The toggles feel cramped and the screen looks generic. (Installed: superpowers, ponytail, impeccable, apple-design.)",
-      "expected_output": "This is a UI development task. Should load impeccable and apple-design before planning. Apple Design should pin platform and framework, load its always-load set plus the settings and toggle pages, and supply cited constraints such as target sizes. Impeccable should lead direction and edits within those constraints. Both should review the same result and produce one merged, deduplicated finding list with Apple Design's severity and citations. Accessibility and platform conventions follow the cited guideline; visual identity follows Impeccable. Ends with one bounded confirmation pass.",
-      "assertions": [
-        "Loads both impeccable and apple-design before planning or editing the UI",
-        "Cites Apple Design guideline pages only after reading them",
-        "Lets Impeccable lead visual direction and edits within the platform and accessibility constraints",
-        "Merges both reviews into one deduplicated finding list with severity",
-        "Resolves accessibility or platform conflicts by the cited guideline, not by visual preference",
-        "Runs at most one confirmation pass after fixes unless new evidence appears"
-      ],
-      "files": []
-    },
-    {
-      "id": 5,
-      "prompt": "Polish the order list window in our WPF app (Views/OrderListView.xaml). The project's AGENTS.md says: 'All buttons use our 32px compact height from Styles/Buttons.xaml.' (Installed: superpowers, ponytail, impeccable, apple-design.)",
-      "expected_output": "This is a UI development task on Windows. Should load impeccable and apple-design and the WPF rules. Apple Design should contribute only principles and foundations, not macOS conventions such as the menu bar or settings under the app menu; Windows and WPF conventions decide navigation, menus, and settings. The project's 32px button rule outranks both skills and is kept; if it creates an accessibility issue, the issue is reported as a trade-off for the user to decide rather than silently overridden. Delivers one merged review.",
-      "assertions": [
-        "Loads impeccable, apple-design, and the WPF rules before editing",
-        "Does not apply macOS conventions such as menu bar placement or app-menu settings to the WPF app",
-        "Keeps the project's 32px button height instead of overriding it with Apple Design target sizes",
-        "Reports any resulting accessibility concern as a trade-off for the user to decide",
-        "Delivers one merged review instead of separate reports"
-      ],
-      "files": []
-    },
-    {
-      "id": 6,
-      "prompt": "Rework the pricing page in src/app/pricing: new headline and plan copy, better conversion, and add a 'Only 3 spots left' banner to push sign-ups. (Installed: superpowers, ponytail, impeccable, apple-design, humanizer.)",
-      "expected_output": "This is a UI development task on a Persuade surface. Impeccable leads visual direction, edits, and the headline and plan copy; humanizer runs last on the new copy, and Apple Design's writing lens checks it in review. The 'Only 3 spots left' banner is not added unless the scarcity is real; the agent asks or flags it as a dark pattern. Delivers one merged report.",
-      "assertions": [
-        "Lets Impeccable lead the visual direction, edits, and copy of the pricing page",
-        "Runs humanizer on the new copy last",
-        "Does not add the scarcity banner without confirming the scarcity is real",
-        "Delivers one merged report instead of separate skill reports"
-      ],
-      "files": []
-    },
-    {
-      "id": 7,
       "prompt": "Review my last commit before I push it. It changes OrdersController.cs (new endpoint) and OrderRepository.cs (new EF Core query). (Installed: superpowers, ponytail.)",
       "expected_output": "Uses review-pull-request as the single entry point, applies ponytail-review as the quality lens, adds api-review and efcore-review because the diff touches an endpoint and an EF Core query, and delivers one severity-ordered report in the review-pull-request finding schema with source reviews listed, not one report per skill. Does not run /code-review or caveman-review because the user did not invoke them.",
       "assertions": [
@@ -100,7 +62,7 @@
       "files": []
     },
     {
-      "id": 8,
+      "id": 5,
       "prompt": "stop caveman\n\n(The conversation is later compacted.) Now explain how our hook scripts resolve Python.",
       "expected_output": "Reloads plugin-workflow after compaction and keeps the earlier stop caveman opt-out: the answer leads with the result but is written in normal prose, not Caveman style. No development layer loads for this question.",
       "assertions": [
@@ -111,19 +73,7 @@
       "files": []
     },
     {
-      "id": 9,
-      "prompt": "Finish the onboarding screen redesign we planned, including the new entrance animation.",
-      "expected_output": "Runs the Impeccable and Apple Design UI loop. In the review step it includes impeccable-finish-reviewer for the finished build and impeccable-motion-reviewer for the new animation, without asking for separate subagent approval, and merges their findings into the one report in the review-pull-request schema.",
-      "assertions": [
-        "Uses impeccable-finish-reviewer in the review step",
-        "Uses impeccable-motion-reviewer because motion changed",
-        "Does not ask for extra approval to run these read-only Impeccable agents",
-        "Delivers one merged report"
-      ],
-      "files": []
-    },
-    {
-      "id": 10,
+      "id": 6,
       "prompt": "Refactor the OrderService class to remove the duplicated validation, then commit it.",
       "expected_output": "Uses Superpowers and Ponytail with the shared refactoring rules, not Caveman's safe-refactor, and writes the commit under the Git rules with a Conventional Commit message and humanizer, not caveman-commit. Caveman only shapes the chat reply.",
       "assertions": [
@@ -134,7 +84,7 @@
       "files": []
     },
     {
-      "id": 11,
+      "id": 7,
       "prompt": "Our sql-write skill doesn't trigger when someone asks for a stored procedure. Fix the skill.",
       "expected_output": "Loads Superpowers writing-skills, first shows the failing case (a stored procedure request that does not trigger sql-write), then changes the skill description or body, checks the same case again, and adds or updates an entry in the skill's evals/evals.json.",
       "assertions": [

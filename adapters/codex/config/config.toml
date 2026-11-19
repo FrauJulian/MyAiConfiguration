@@ -65,6 +65,7 @@ command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts
 timeout = 4
 
 # Codex reports every shell command as Bash; on Windows it is PowerShell text, so check both dialects there.
+# The same hook process also reminds to run semantic-search before open shell searches; a no-op without QMD.
 [[hooks.PreToolUse]]
 matcher = "Bash"
 [[hooks.PreToolUse.hooks]]
@@ -72,15 +73,6 @@ type = "command"
 command = '__HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_SCRIPT__"'
 command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__COMMAND_SAFETY_SCRIPT__" -Shell unknown'
 timeout = 6
-
-# Reminds to run semantic-search before open shell searches and again after every 10 searches without it; a no-op without QMD.
-[[hooks.PreToolUse]]
-matcher = "Bash"
-[[hooks.PreToolUse.hooks]]
-type = "command"
-command = '__HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__SEARCH_REMINDER_SCRIPT__"'
-command_windows = '__POWERSHELL_HOOK_COMMAND__ "__AI_CONFIG_ROOT__/hooks/scripts/__SEARCH_REMINDER_SCRIPT__"'
-timeout = 4
 
 # Impeccable's design detector; the wrapper is a no-op unless the Impeccable Codex skill is installed.
 [[hooks.PostToolUse]]

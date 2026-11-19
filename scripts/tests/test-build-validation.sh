@@ -71,6 +71,11 @@ mutate_invalid_tool_name() {
 }
 test_build_fails 'unknown Claude tool name in capability manifest' mutate_invalid_tool_name
 
+mutate_missing_preloaded_skill() {
+  sed -i 's/^\(architect\t.*\)$/\1,no-such-skill/' "$1/adapters/claude/capabilities.tsv"
+}
+test_build_fails 'missing preloaded skill in capability manifest' mutate_missing_preloaded_skill
+
 mutate_duplicate_plugin() {
   local manifest="$1/adapters/plugins.tsv"
   sed -n '2p' "$manifest" >> "$manifest"

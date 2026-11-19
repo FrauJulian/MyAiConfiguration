@@ -526,19 +526,6 @@ class Manager:
         config['defaultMode'] = PONYTAIL_MODE
         atomic_write(path, (json.dumps(config, indent=2) + '\n').encode('utf-8'))
 
-    def ensure_adhd_always_on(self):
-        # i-have-adhd's SessionStart hook injects its full ruleset only while this opt-in flag exists.
-        path = Path(os.environ.get('CLAUDE_CONFIG_DIR') or self.home / '.claude') / '.i-have-adhd-always'
-        if path.is_file() and not linked(path):
-            return
-        if self.dry_run:
-            if not self.summary:
-                print('DRYRUN enable i-have-adhd always-on mode')
-            return
-        if linked(path) or path.exists():
-            raise ValueError('i-have-adhd always-on flag path is a link or not a file.')
-        atomic_write(path, b'')
-
     def ensure_mcporter(self, entry, clients):
         server, url = entry['mcporter_name'], entry['mcporter_url']
         if not re.fullmatch(r'[a-z0-9-]+', server) or not re.fullmatch(r'https://[^\s]+', url):
@@ -677,8 +664,6 @@ class Manager:
                         self.ensure(client, entry)
             if 'Ponytail' in direct_entries:
                 self.ensure_ponytail_mode()
-            if 'i-have-adhd' in direct_entries:
-                self.ensure_adhd_always_on()
             for entry in mcporter_entries.values():
                 self.ensure_mcporter(entry, clients)
         print('EXTENSIONS: reconciliation complete' + (' (dry run)' if self.dry_run else ''))

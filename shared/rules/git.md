@@ -1,5 +1,7 @@
 # Git Guidelines
 
+Apply these rules to Git operations: staging, commits, branches, history changes, merges, and pushes.
+
 ## Authorization
 
 The agent may edit files and run read-only Git commands (status, diff, log, show, fetch for inspection) whenever useful. Every Git write needs an explicit user request for that action, each time:

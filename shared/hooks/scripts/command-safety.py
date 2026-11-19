@@ -8,6 +8,7 @@ command text and cannot see what scripts, aliases, or variables expand to at run
 """
 
 import argparse
+import importlib.util
 import json
 import ntpath
 import os
@@ -250,7 +251,20 @@ def run_hook(data, shell_override=None):
     if reason:
         print(f'Blocked by command-safety hook: {reason}. Ask the user to run this command themselves if it is intended.', file=sys.stderr)
         return 2
+    remind_search(event)
     return 0
+
+
+def remind_search(event):
+    # Runs the search reminder in this process so shell calls start one hook process, not two.
+    # Best effort like agent-guards.py itself: a reminder failure never blocks or fails the command.
+    try:
+        spec = importlib.util.spec_from_file_location('agent_guards', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'agent-guards.py'))
+        guards = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guards)
+        guards.remind_search(event)
+    except Exception:
+        pass
 
 
 def run_check(command, workspace):

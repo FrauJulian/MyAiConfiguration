@@ -1,6 +1,6 @@
-role	tools
-architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__
-researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__
-reviewer	Read,Grep,Glob,__SHELL_TOOL__
-verifier	Read,Grep,Glob,__SHELL_TOOL__
-implementer	Read,Grep,Glob,Edit,Write,__SHELL_TOOL__
+role	tools	skills
+architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration
+researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration,research
+reviewer	Read,Grep,Glob,__SHELL_TOOL__,Skill	rules-orchestration,review-pull-request
+verifier	Read,Grep,Glob,__SHELL_TOOL__,Skill	rules-orchestration
+implementer	Read,Grep,Glob,Edit,Write,__SHELL_TOOL__,Skill	rules-orchestration

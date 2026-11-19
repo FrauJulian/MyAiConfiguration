@@ -18,7 +18,7 @@ CLAUDE_SANDBOX_EXCLUDED = ['node "$HOME/.my-ai-configuration/qmd/qmd-search.mjs"
 CLAUDE_STATUS_LINE_KEYS = {"type", "command"}
 CLAUDE_HOOK_KEYS = {"type", "command", "timeout"}
 CLAUDE_PERMISSION_MODES = {"acceptEdits", "auto", "bypassPermissions", "default", "dontAsk", "plan"}
-CLAUDE_VALID_TOOLS = {"Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell", "WebFetch", "WebSearch"}
+CLAUDE_VALID_TOOLS = {"Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell", "WebFetch", "WebSearch", "Skill"}
 
 
 def fail(message: str) -> None:
@@ -91,6 +91,14 @@ def validate_agent_tools(package: Path) -> None:
         unknown = [tool for tool in tools if tool not in CLAUDE_VALID_TOOLS]
         if unknown:
             fail(f"{path}: unknown Claude tool name(s): {', '.join(unknown)}")
+        # Claude skips a missing preloaded skill silently, so check the names against the package.
+        if "skills:" in lines:
+            for line in lines[lines.index("skills:") + 1:]:
+                if not line.startswith("  - "):
+                    break
+                skill = line.removeprefix("  - ").strip()
+                if not (package / "skills" / skill / "SKILL.md").is_file():
+                    fail(f"{path}: preloads missing skill {skill}")
 
 
 RULE_PATH = re.compile(r"`(rules/[A-Za-z0-9_./-]+\.md)`")

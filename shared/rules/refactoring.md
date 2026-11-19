@@ -1,5 +1,7 @@
 # Refactoring Guidelines
 
+Apply these rules to behavior-preserving refactors: restructuring, renaming, extracting, or removing duplication without changing behavior.
+
 ## Core Rule
 
 * Refactor only when it improves readability, maintainability, correctness, performance, safety, or architecture.

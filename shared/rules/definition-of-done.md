@@ -1,6 +1,6 @@
 # Definition of Done
 
-A task is only considered done when all applicable requirements below are fulfilled.
+Apply these rules before claiming completion or review readiness. A task is only considered done when all applicable requirements below are fulfilled.
 
 ## Requirements
 

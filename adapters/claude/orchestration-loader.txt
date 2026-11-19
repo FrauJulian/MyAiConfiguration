@@ -1,1 +1,1 @@
-Read skills/rules-orchestration/SKILL.md from your installed configuration before acting as a subagent.
+Follow the preloaded `rules-orchestration` skill as a subagent; if it is not in your context, read skills/rules-orchestration/SKILL.md from your installed configuration first.

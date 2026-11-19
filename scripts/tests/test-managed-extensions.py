@@ -365,17 +365,12 @@ class ManagedExtensionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Another install or update is running'):
             extensions.acquire_lock(lock)
 
-    def test_selected_adhd_enables_always_on_flag_once(self):
+    def test_selected_adhd_does_not_enable_always_on_flag(self):
+        # plugin-workflow carries the response structure; the full always-on ruleset would duplicate it.
         config = self.home / '.claude'
         flag = config / '.i-have-adhd-always'
         with patch.dict(os.environ, {'CLAUDE_CONFIG_DIR': str(config)}):
-            self.manager(dry_run=True).sync([plugin('i-have-adhd')], ['claude'], {'i-have-adhd'})
-            self.assertFalse(flag.exists())
-            for _ in range(2):
-                self.manager().sync([plugin('i-have-adhd')], ['claude'], {'i-have-adhd'})
-            self.assertTrue(flag.is_file())
-            flag.unlink()
-            self.manager().sync([plugin('Example')], ['claude'], {'Example'})
+            self.manager().sync([plugin('i-have-adhd')], ['claude'], {'i-have-adhd'})
             self.assertFalse(flag.exists())
 
     def test_dry_run_summary_has_one_line(self):

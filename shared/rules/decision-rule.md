@@ -1,5 +1,7 @@
 # Decision Rule
 
+Apply these rules when requirements are unclear or a significant technical, product, or workflow choice must be made.
+
 ## Decide or ask
 
 * Gather evidence from the repository, available tooling, and current technical sources before deciding, in proportion to the decision's impact.

@@ -1,5 +1,7 @@
 # Supply-chain security
 
+Apply these rules when changing dependencies, packages, plugins, builds, containers, infrastructure as code, deployment, or CI.
+
 * Keep dependencies minimal, maintained, and from verified sources; respect lockfiles and review identity and compatibility before adding or upgrading packages.
 * Verify package identity, source, maintainer, release history, transitive dependencies, and install-time behavior. Treat typosquats and unexpected ownership changes as risks.
 * Pin or constrain versions according to project policy, commit lockfiles, and remove unused dependencies. Review lockfile changes instead of hand-editing generated entries.

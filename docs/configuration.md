@@ -89,7 +89,7 @@ They stop a running QMD daemon first, so the next search uses the new scripts an
 the setup installed is reinstalled at the tested version; a foreign installation of another version is kept
 and reported. `doctor` checks the runtime scripts, the QMD version, the model files, and the daemon.
 Repository indexes skip git-ignored files, npm and pnpm lockfiles, and minified `*.min.js` bundles.
-They cover source, web templates and styles, .NET and WPF markup and project files, and JVM build files; the
+They cover source, web templates and styles, .NET and WPF markup and project files; the
 file mask lives in `MASK` in `shared/qmd/qmd-lib.mjs` and is reapplied to existing repository collections.
 Where the Claude sandbox is enabled (macOS, Linux, WSL2), the exact search command is listed in
 `sandbox.excludedCommands`, because the sandbox blocks the localhost daemon and the index under the home directory.

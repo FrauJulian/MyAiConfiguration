@@ -70,6 +70,13 @@ Test-BuildFails 'unknown Claude tool name in capability manifest' {
     Set-Content $manifest $lines
 }
 
+Test-BuildFails 'missing preloaded skill in capability manifest' {
+    param($copy)
+    $manifest = Join-Path $copy 'adapters/claude/capabilities.tsv'
+    $lines = Get-Content $manifest | ForEach-Object { if ($_ -match '^architect\t') { $_ + ',no-such-skill' } else { $_ } }
+    Set-Content $manifest $lines
+}
+
 Test-BuildFails 'duplicate plugin name' {
     param($copy)
     $manifest = Join-Path $copy 'adapters/plugins.tsv'

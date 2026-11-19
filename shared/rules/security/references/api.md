@@ -1,5 +1,7 @@
 # API security
 
+Apply these rules when adding or changing inbound HTTP endpoints, webhooks, request handling, or API (de)serialization.
+
 * Authenticate protected endpoints and validate every request payload and identifier. Enforce object-level authorization on every read and write, using the authenticated principal and resource ownership at the operation that accesses the data.
 * Bind only explicitly permitted request fields. Do not allow mass assignment of ownership, role, state, or other privileged properties.
 * Bound request and response sizes, pagination, query results, and expensive operations.
