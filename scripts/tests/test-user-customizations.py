@@ -63,6 +63,9 @@ class UserCustomizationTests(unittest.TestCase):
             home = Path(directory)
             key = f'MY_TEST_TOKEN_{uuid.uuid4().hex}'
             stored = False
+            stale = home / '.my-ai-configuration/bin/with-credential.ps1'
+            stale.parent.mkdir(parents=True)
+            stale.write_text('# outdated helper\n', encoding='utf-8')
             try:
                 result = subprocess.run([
                     powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
@@ -73,15 +76,18 @@ class UserCustomizationTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 stored = True
                 helper = home / '.my-ai-configuration/bin/with-credential.ps1'
-                self.assertTrue(helper.is_file())
+                self.assertEqual((ROOT / 'scripts/lib/with-credential.ps1').read_bytes(), helper.read_bytes(),
+                                 'add-credentials must replace an outdated helper')
                 self.assertTrue((home / '.my-ai-configuration/bin/with-credential.sh').is_file())
-                child = f"if ([Environment]::GetEnvironmentVariable('{key}', 'Process')) {{ exit 0 }}; exit 1"
+                child = (f"if ([Environment]::GetEnvironmentVariable('{key}', 'Process')) "
+                         "{ Write-Output 'child-output'; exit 3 }; exit 1")
                 injected = subprocess.run([
                     powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(helper),
                     '-Client', 'Codex', '-Key', key, '-FilePath', powershell,
                     '-NoProfile', '-Command', child,
                 ], capture_output=True, text=True, timeout=20)
-                self.assertEqual(0, injected.returncode, injected.stderr)
+                self.assertEqual(3, injected.returncode, injected.stderr)
+                self.assertIn('child-output', injected.stdout)
             finally:
                 cleanup = subprocess.run([
                     powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',

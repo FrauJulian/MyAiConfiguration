@@ -41,6 +41,31 @@ class HookTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertBlocked(command)
 
+    def test_blocks_commands_hidden_in_control_flow_and_wrapper_options(self):
+        for command in ('if [ -d build ]; then rm -rf build; fi', 'for d in a b; do rm -rf "$d"; done',
+                        'while true; do git reset --hard; done', '(rm -rf x)', '{ git reset --hard; }', '! rm -rf x',
+                        'find . -print0 | xargs -0 rm -rf', 'sudo -E rm -rf /x', 'env -i git reset --hard',
+                        'timeout 30 rm -rf x', 'nice -n 5 rm -rf x', 'rm -rf ${dir}', 'echo ${#arr[@]}; rm -rf x',
+                        "sudo -u bob bash -c 'rm -rf x'"):
+            with self.subTest(command=command):
+                self.assertBlocked(command)
+        for command in ('Get-ChildItem bin -Recurse | ForEach-Object { Remove-Item $_ -Recurse -Force }',
+                        'gci bin | % { ri $_ -Recurse }', 'foreach ($d in $dirs) { Remove-Item $d -Recurse }'):
+            with self.subTest(command=command):
+                self.assertBlocked(command, 'PowerShell')
+
+    def test_blocks_commands_after_comments_escapes_and_line_continuations(self):
+        for command in ("echo hi # don't touch\nrm -rf build", 'echo "\\""; git reset --hard', "echo 'a\\'; rm -rf x",
+                        'rm \\\n  -rf build', 'git reset \\\n --hard'):
+            with self.subTest(command=command):
+                self.assertBlocked(command)
+        self.assertBlocked('Remove-Item build `\n -Recurse -Force', 'PowerShell')
+
+    def test_allows_comments_and_hashes_that_are_not_commands(self):
+        for command in ('ls # rm -rf x', 'git commit -m "fix #12; rm -rf is bad"', 'echo a#b', 'echo "\\"rm -rf x\\""'):
+            with self.subTest(command=command):
+                self.assertAllowed(command)
+
     def test_blocks_destructive_powershell_variants(self):
         for command in ('Remove-Item build -Recurse -Force', 'Remove-Item -Path build -Rec', 'rm -r build', 'ri build -recurse',
                         'Get-ChildItem x | Remove-Item -Recurse', 'git reset --hard', 'cmd /c "rd /s /q build"',

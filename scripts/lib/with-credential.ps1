@@ -111,8 +111,8 @@ function Invoke-WithManagedCredential {
     $value = Get-ManagedCredential $Client $Key
     try {
         [Environment]::SetEnvironmentVariable($Key, $value, 'Process')
+        # Output goes straight to the caller; returning a value here would capture the child's stdout.
         & $FilePath @ArgumentList
-        return $LASTEXITCODE
     } finally {
         [Environment]::SetEnvironmentVariable($Key, $prior, 'Process')
         $value = $null
@@ -121,5 +121,6 @@ function Invoke-WithManagedCredential {
 
 if ($FilePath) {
     if (-not $Client -or -not $Key) { throw 'Client and key are required.' }
-    exit (Invoke-WithManagedCredential $Client $Key $FilePath $ArgumentList)
+    Invoke-WithManagedCredential $Client $Key $FilePath $ArgumentList
+    exit $LASTEXITCODE
 }
