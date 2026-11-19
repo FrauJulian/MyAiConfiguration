@@ -41,7 +41,18 @@ export async function callDaemon(path, body, { file = daemonFile(), fetchImpl = 
   return response.json();
 }
 
-export async function startDaemon({ spawnChild = spawn, file = daemonFile() } = {}) {
+async function healthy(info, fetchImpl) {
+  try {
+    const response = await fetchImpl(`http://127.0.0.1:${info.port}/health`, { headers: { 'x-qmd-token': info.token }, signal: AbortSignal.timeout(2000) });
+    return response.ok && (await response.json()).service === 'ai-config-qmd';
+  } catch {
+    return false;
+  }
+}
+
+export async function startDaemon({ spawnChild = spawn, file = daemonFile(), fetchImpl = fetch } = {}) {
+  // After a crash daemon.json keeps the dead daemon's port and token, so a lost race must not trust that token unchecked.
+  const staleToken = readJson(file, null)?.token;
   const device = readJson(setupStatePath(), {}).device || 'cpu';
   const child = spawnChild(process.execPath, [join(here, 'qmd-daemon.mjs')], { detached: true, stdio: 'ignore', windowsHide: true, env: deviceEnv(device) });
   let failure = null;
@@ -57,7 +68,9 @@ export async function startDaemon({ spawnChild = spawn, file = daemonFile() } = 
     await new Promise((done) => setTimeout(done, 500));
     if (failure) throw failure;
     const info = readJson(file, null);
-    if (info?.port && info?.token && (lostRace || info.pid === child.pid)) return;
+    if (!info?.port || !info?.token) continue;
+    if (info.pid === child.pid) return;
+    if (lostRace && (info.token !== staleToken || await healthy(info, fetchImpl))) return;
   }
   throw new Error('daemon did not start within 120 s');
 }

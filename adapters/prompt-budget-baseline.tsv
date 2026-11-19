@@ -1,10 +1,10 @@
 metric	client	baseline_tokens
-permanent_context_tokens	claude	5720
-permanent_context_tokens	codex	3979
+permanent_context_tokens	claude	5856
+permanent_context_tokens	codex	4115
 instruction_tokens	claude	1883
 instruction_tokens	codex	1883
-skill_metadata_tokens	claude	2845
-skill_metadata_tokens	codex	1185
+skill_metadata_tokens	claude	3021
+skill_metadata_tokens	codex	1360
 auto_loaded_rule_tokens	claude	789
 auto_loaded_rule_tokens	codex	788
 rule_catalog_tokens	claude	35779

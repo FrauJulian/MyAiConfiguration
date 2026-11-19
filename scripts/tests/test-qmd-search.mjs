@@ -95,13 +95,32 @@ function tempDaemonFile(t, value) {
   return file;
 }
 
+const losingChild = () => {
+  const child = new EventEmitter(); child.unref = () => {}; child.pid = 1;
+  setImmediate(() => child.emit('exit', 0));
+  return child;
+};
+
 test('startDaemon resolves when its child loses the start race to a running daemon', async (t) => {
   const file = tempDaemonFile(t, { port: 4000, token: 'other', pid: 999 });
-  await startDaemon({ file, spawnChild: () => {
-    const child = new EventEmitter(); child.unref = () => {}; child.pid = 1;
-    setImmediate(() => child.emit('exit', 0));
-    return child;
-  } });
+  const fetchImpl = async (url, options) => {
+    assert.equal(url, 'http://127.0.0.1:4000/health');
+    assert.equal(options.headers['x-qmd-token'], 'other');
+    return { ok: true, json: async () => ({ service: 'ai-config-qmd' }) };
+  };
+  await startDaemon({ file, fetchImpl, spawnChild: losingChild });
+});
+
+test('after a lost race a stale daemon.json from a crashed daemon is not used until a new token appears', async (t) => {
+  const file = tempDaemonFile(t, { port: 4000, token: 'crashed', pid: 999 });
+  let checks = 0;
+  const fetchImpl = async () => { checks += 1; throw new TypeError('fetch failed'); };
+  let rewritten = false;
+  const timer = setTimeout(() => { rewritten = true; writeFileSync(file, JSON.stringify({ port: 4001, token: 'fresh', pid: 998 })); }, 1200);
+  t.after(() => clearTimeout(timer));
+  await startDaemon({ file, fetchImpl, spawnChild: losingChild });
+  assert.ok(rewritten, 'resolved on the stale daemon.json');
+  assert.ok(checks >= 1, 'the stale token was health-checked');
 });
 
 test('a 403 means a stale token: daemon.json is deleted and one new daemon is started', async (t) => {

@@ -3,10 +3,11 @@ Ponytail	DietrichGebert/ponytail	ponytail@ponytail	DietrichGebert/ponytail	ponyt
 i-have-adhd	ayghri/i-have-adhd	i-have-adhd@i-have-adhd	ayghri/i-have-adhd	i-have-adhd@i-have-adhd	plugin	-	-
 Superpowers	anthropics/claude-plugins-official	superpowers@claude-plugins-official	openai-curated-remote	superpowers@openai-curated-remote	plugin	-	-
 Context7	upstash/context7	context7@context7-marketplace	upstash/context7	context7@context7-marketplace	plugin	-	-	context7	https://mcp.context7.com/mcp
-Caveman	JuliusBrussee/caveman	caveman@caveman	-	-	-	-	-
+Caveman	JuliusBrussee/caveman	caveman@caveman	-	-	skill	JuliusBrussee/caveman	caveman
 MCPorter	-	mcporter	-	mcporter	cli	mcporter	-
 Humanizer	blader/humanizer	humanizer@humanizer	-	-	skill	blader/humanizer	humanizer
 Impeccable	pbakaus/impeccable	impeccable@impeccable	pbakaus/impeccable	impeccable	skill	pbakaus/impeccable	impeccable
 REA	morluto/rea	rea@rea	morluto/rea	rea@rea	plugin	-	-
 Modern Web Guidance	GoogleChrome/modern-web-guidance	modern-web-guidance@googlechrome	GoogleChrome/modern-web-guidance	modern-web-guidance@googlechrome	plugin	-	-
 Apple Design	-	-	-	-	skill	dickwu/apple-design-skill	apple-design
+Roast Room	-	-	-	-	clone	nateherkai/roast-room	roast-room

@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import uuid
@@ -88,6 +89,15 @@ class UserCustomizationTests(unittest.TestCase):
                 ], capture_output=True, text=True, timeout=20)
                 self.assertEqual(3, injected.returncode, injected.stderr)
                 self.assertIn('child-output', injected.stdout)
+                helper_call = [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(helper), '-Client', 'Codex', '-Key', key]
+                # Child flags that abbreviate helper or common parameters (-k, -d, -v, -c) must reach the child unchanged.
+                echoed = subprocess.run(helper_call + ['-FilePath', sys.executable, '-c', 'import sys; print(chr(124).join(sys.argv[1:]))',
+                                                       '-k', '-d', '-v', '-Key', 'x'], capture_output=True, text=True, timeout=20)
+                self.assertEqual(0, echoed.returncode, echoed.stderr)
+                self.assertEqual('-k|-d|-v|-Key|x', echoed.stdout.strip())
+                # A command name found on PATH works without a full path.
+                on_path = subprocess.run(helper_call + ['-FilePath', 'cmd.exe', '/c', 'exit', '4'], capture_output=True, text=True, timeout=20)
+                self.assertEqual(4, on_path.returncode, on_path.stderr)
             finally:
                 cleanup = subprocess.run([
                     powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',

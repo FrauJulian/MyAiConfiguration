@@ -183,7 +183,7 @@ while IFS= read -r rule_path; do
   if [ -n "$references_dir" ] && [ -d "$references_dir" ]; then
     copy_directory "$references_dir" "$skill_dir/references"
   fi
-done < <(find "$shared/rules" -mindepth 1 -type f -name '*.md' -printf '%P\n' | sort)
+done < <(cd "$shared/rules" && find . -mindepth 1 -type f -name '*.md' | sed 's|^\./||' | sort)
 
 instructions_content=$(expand_shell_placeholders "$(<"$shared/global-instructions.md")" "$shell")
 general_content=$(<"$shared/rules/general.md")
@@ -191,6 +191,8 @@ printf '%s\n\n---\n\n%s\n' "${instructions_content%$'\n'}" "$general_content" > 
 printf '%s\n\n---\n\n%s\n' "${instructions_content%$'\n'}" "$general_content" > "$output/claude-$shell/CLAUDE.md"
 
 cp "$root/adapters/codex/config/config.toml" "$output/codex-$shell/config.toml"
+# Codex loads every *.rules file under ~/.codex/rules as execpolicy rules; the Markdown rules there are ignored.
+cp "$root/adapters/codex/rules/my-ai-configuration.rules" "$output/codex-$shell/rules/my-ai-configuration.rules"
 cp "$root/adapters/claude/config/settings.json" "$output/claude-$shell/settings.json"
 
 for client in codex claude; do

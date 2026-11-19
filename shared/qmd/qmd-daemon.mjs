@@ -82,6 +82,25 @@ export function keepModelsLoaded(store) {
 
 const REPO_COLLECTION = /^repo-[0-9a-f]{12}$/;
 
+// Deleted worktrees and temp clones leave recorded repo collections behind; drop those whose path is gone.
+export async function pruneCollections({ store, collectionsFile, remove, exists = existsSync, log = console.error }) {
+  const recorded = readJson(collectionsFile, []);
+  if (!Array.isArray(recorded) || recorded.length === 0) return;
+  const paths = new Map((await store.listCollections()).map((c) => [c.name, c.pwd]));
+  const kept = recorded.filter((name) => {
+    const path = paths.get(name);
+    if (!REPO_COLLECTION.test(name) || !path || exists(path)) return true;
+    try {
+      remove(name);
+      return false;
+    } catch (error) {
+      log(`qmd-daemon: could not remove stale collection ${name}: ${error.message}`);
+      return true;
+    }
+  });
+  if (kept.length !== recorded.length) writePrivateJson(collectionsFile, kept);
+}
+
 function tokenMatches(given, expected) {
   const a = Buffer.from(String(given ?? ''));
   const b = Buffer.from(expected);
@@ -224,6 +243,8 @@ async function main() {
   const { loadConfig } = await importQmd(join('dist', 'collections.js'));
   const { syncConfigToDb } = await importQmd(join('dist', 'store.js'));
   const collectionsFile = join(dir, 'collections.json');
+  await pruneCollections({ store, collectionsFile, remove: (name) => runQmdCli(['collection', 'remove', name], { windowsHide: true, stdio: 'ignore' }) })
+    .catch((error) => console.error(`qmd-daemon: could not prune stale collections: ${error.message}`));
   const token = randomBytes(32).toString('hex');
   let stopping = false;
   const stop = async () => {

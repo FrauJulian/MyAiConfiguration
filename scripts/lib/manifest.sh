@@ -119,6 +119,16 @@ acquire_managed_lock() {
   return 1
 }
 
+# run_install_options <arguments...>: print install-options.py output byte-exact.
+# Python writes a file, because a captured stdout gets CRLF on Windows and differs from PowerShell's bytes.
+run_install_options() {
+  local output status=0
+  output=$(mktemp) || return 1
+  { run_python "$(dirname -- "${BASH_SOURCE[0]}")/install-options.py" "$@" --output "$output" && cat -- "$output"; } || status=$?
+  rm -f -- "$output"
+  return "$status"
+}
+
 # sync_managed_destination: same arguments as run_managed_sync; holds the destination lock unless dry-running.
 sync_managed_destination() {
   [ "$7" != true ] || { run_managed_sync "$@"; return; }
@@ -214,12 +224,12 @@ sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
     content=${content%$'\034'}
     needs_sub=false
     if { [ "$flashbang_enabled" = false ] || [ "$statusline_enabled" = false ] || [ "$semantic_retrieval_enabled" = false ]; } && [[ "$relative" = settings.json || "$relative" = config.toml ]]; then
-      content=$(run_python "$(dirname -- "${BASH_SOURCE[0]}")/install-options.py" filter --path "$source_file" --flashbang "$flashbang_enabled" --statusline "$statusline_enabled" --semantic-retrieval "$semantic_retrieval_enabled" && printf '\034') || return
+      content=$(run_install_options filter --path "$source_file" --flashbang "$flashbang_enabled" --statusline "$statusline_enabled" --semantic-retrieval "$semantic_retrieval_enabled" && printf '\034') || return
       content=${content%$'\034'}
       needs_sub=true
     fi
     if [[ "$relative" = CLAUDE.md || "$relative" = AGENTS.md ]] || { [ "$semantic_retrieval_enabled" = false ] && [ "$relative" = rules/general.md ]; }; then
-      content=$(run_python "$(dirname -- "${BASH_SOURCE[0]}")/install-options.py" filter-instructions --path "$source_file" --destination "$destination" --semantic-retrieval "$semantic_retrieval_enabled" && printf '\034') || return
+      content=$(run_install_options filter-instructions --path "$source_file" --destination "$destination" --semantic-retrieval "$semantic_retrieval_enabled" && printf '\034') || return
       content=${content%$'\034'}
       needs_sub=true
     fi
@@ -236,13 +246,14 @@ sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
     else
       new_hash=$(sha256_of_file "$source_file")
     fi
-    if [ "$relative" = config.toml ] && [ -f "$target" ]; then
-      content=$(printf '%s' "$content" | run_python "$(dirname -- "${BASH_SOURCE[0]}")/install-options.py" merge-toml --current "$target" --statusline "$statusline_enabled") || return
-      needs_sub=true
-      new_hash=$(sha256_of_string "$content")
-    fi
-    if [ "$relative" = settings.json ] && [ -f "$target" ]; then
-      content=$(printf '%s' "$content" | run_python "$(dirname -- "${BASH_SOURCE[0]}")/install-options.py" merge-json --current "$target") || return
+    if [[ "$relative" = config.toml || "$relative" = settings.json ]] && [ -f "$target" ]; then
+      local managed_file merge_action=merge-json
+      [ "$relative" = settings.json ] || merge_action=merge-toml
+      managed_file=$(mktemp) || return 1
+      printf '%s' "$content" > "$managed_file" || { rm -f -- "$managed_file"; return 1; }
+      content=$(run_install_options "$merge_action" --current "$target" --managed "$managed_file" --statusline "$statusline_enabled" && printf '\034') || { rm -f -- "$managed_file"; return 1; }
+      rm -f -- "$managed_file"
+      content=${content%$'\034'}
       needs_sub=true
       new_hash=$(sha256_of_string "$content")
     fi
@@ -265,10 +276,20 @@ sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
     target=$(managed_target "$destination" "$relative") || return 1
     [ -f "$target" ] || continue
     # A stale file changed locally is backed up but kept; only an unmodified one is removed.
+    local stripped='' stripped_hash=''
     action=KEEP
-    [ "$(sha256_of_file "$target")" != "${old_manifest[$relative]}" ] || action=REMOVE
-    plan_relative+=("$relative"); plan_target+=("$target"); plan_action+=("$action"); plan_hash+=('')
-    plan_source+=(''); plan_sub+=(false); plan_content+=('')
+    if [ "$(sha256_of_file "$target")" = "${old_manifest[$relative]}" ]; then
+      action=REMOVE
+    elif [[ "$relative" = settings.json || "$relative" = config.toml ]]; then
+      # Client plugin commands edit these after install; drop only the entries this setup owns.
+      stripped=$(run_install_options strip --current "$target" && printf '\034') || return 1
+      stripped=${stripped%$'\034'}
+      action=STRIP
+      [ -n "$stripped" ] || action=REMOVE
+      stripped_hash=$(sha256_of_string "$stripped")
+    fi
+    plan_relative+=("$relative"); plan_target+=("$target"); plan_action+=("$action"); plan_hash+=("$stripped_hash")
+    plan_source+=(''); plan_sub+=(true); plan_content+=("$stripped")
   done
 
   local index entry journal_content first_entry=true
@@ -279,7 +300,7 @@ sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
       for index in "${!plan_action[@]}"; do
         case "${plan_action[$index]}" in
           CREATE) entry=$(printf '{"path": %s, "action": "create", "sha256": "%s"}' "$(json_string "${plan_relative[$index]}")" "${plan_hash[$index]}") ;;
-          UPDATE) entry=$(printf '{"path": %s, "action": "update", "backup": %s, "sha256": "%s"}' "$(json_string "${plan_relative[$index]}")" "$(json_string "$stamp/${plan_relative[$index]}")" "${plan_hash[$index]}") ;;
+          UPDATE|STRIP) entry=$(printf '{"path": %s, "action": "update", "backup": %s, "sha256": "%s"}' "$(json_string "${plan_relative[$index]}")" "$(json_string "$stamp/${plan_relative[$index]}")" "${plan_hash[$index]}") ;;
           REMOVE) entry=$(printf '{"path": %s, "action": "remove", "backup": %s}' "$(json_string "${plan_relative[$index]}")" "$(json_string "$stamp/${plan_relative[$index]}")") ;;
           *) continue ;;
         esac

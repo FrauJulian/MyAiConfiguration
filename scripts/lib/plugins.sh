@@ -171,6 +171,10 @@ select_configured_plugins() {
       if cli_installed "$(plugin_field "$root" "$name" codex_source)"; then checked+=(true); else checked+=(false); fi
       continue
     fi
+    if [ "$(plugin_field "$root" "$name" codex_method)" = clone ]; then
+      if [ -d "${home_path:-$HOME}/.my-ai-configuration/$(plugin_field "$root" "$name" codex_skill)" ]; then checked+=(true); else checked+=(false); fi
+      continue
+    fi
     found=false
     local mcporter_name mcporter_url status
     mcporter_name=$(plugin_field "$root" "$name" mcporter_name)

@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { INDEX_EXCLUDES, acquireStartLock, createServer, gitFingerprint, ignoreGlobs, indexIgnores, keepModelsLoaded } from '../../shared/qmd/qmd-daemon.mjs';
+import { INDEX_EXCLUDES, acquireStartLock, createServer, gitFingerprint, ignoreGlobs, indexIgnores, keepModelsLoaded, pruneCollections } from '../../shared/qmd/qmd-daemon.mjs';
 import { collectionName } from '../../shared/qmd/qmd-lib.mjs';
 
 const defaultHits = () => [{ displayPath: `${collectionName('/r')}/src/a.ts`, body: 'x\nretry here', bestChunkPos: 2, bestChunk: 'retry here', score: 0.91 }];
@@ -220,6 +220,27 @@ test('git ignored paths reach addCollection and are persisted only when they cha
   await s.call('/search', { repo: '/r', query: 'q' });
   assert.deepEqual(persisted[1], [collectionName('/r'), ['dist/**', 'tmp/**']]);
   assert.equal(s.store.calls.filter((c) => c[0] === 'update').length, 3);
+});
+
+test('daemon start prunes recorded repo collections whose path is gone and keeps the rest', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'qmd-prune-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const collectionsFile = join(dir, 'collections.json');
+  const gone = join(dir, 'deleted-worktree');
+  const recorded = ['repo-aaaaaaaaaaaa', 'repo-bbbbbbbbbbbb', 'repo-cccccccccccc', 'repo-dddddddddddd'];
+  writeFileSync(collectionsFile, JSON.stringify(recorded));
+  const store = { listCollections: async () => [
+    { name: 'notes', pwd: gone }, { name: 'repo-aaaaaaaaaaaa', pwd: gone }, { name: 'repo-bbbbbbbbbbbb', pwd: dir }, { name: 'repo-cccccccccccc', pwd: gone },
+  ] };
+  const removed = [];
+  const logged = [];
+  await pruneCollections({ store, collectionsFile, log: (line) => logged.push(line), remove: (name) => {
+    if (name === 'repo-cccccccccccc') throw new Error('locked');
+    removed.push(name);
+  } });
+  assert.deepEqual(removed, ['repo-aaaaaaaaaaaa'], 'only a missing path is removed; foreign collections are never touched');
+  assert.deepEqual(JSON.parse(readFileSync(collectionsFile, 'utf8')), ['repo-bbbbbbbbbbbb', 'repo-cccccccccccc', 'repo-dddddddddddd']);
+  assert.equal(logged.length, 1, 'a failed removal is logged and kept for the next start');
 });
 
 test('the start lock admits one launcher and is taken over after 2 minutes', (t) => {

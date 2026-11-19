@@ -134,6 +134,7 @@ function Select-ConfiguredPlugins {
     $checked = @($toggleable | ForEach-Object {
         if ($Mode -eq 'Install') { $true; return }
         if ($_.codex_method -eq 'cli') { return Test-CliCommand -Name $_.codex_source }
+        if ($_.codex_method -eq 'clone') { return Test-Path -LiteralPath (Join-Path $HomePath ('.my-ai-configuration/' + $_.codex_skill)) }
         $entry = $_
         $found = if ($entry.mcporter_name -and $entry.mcporter_url) {
             Test-InstalledMCPServer -HomePath $HomePath -Name $entry.mcporter_name -Url $entry.mcporter_url

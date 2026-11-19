@@ -186,6 +186,8 @@ foreach ($shell in @('powershell','bash')) {
     Set-Content (Join-Path $output "claude-$shell/CLAUDE.md") $instructionsContent -Encoding UTF8
 
     Copy-Item (Join-Path $root 'adapters/codex/config/config.toml') (Join-Path $output "codex-$shell/config.toml") -Force
+    # Codex loads every *.rules file under ~/.codex/rules as execpolicy rules; the Markdown rules there are ignored.
+    Copy-Item (Join-Path $root 'adapters/codex/rules/my-ai-configuration.rules') (Join-Path $output "codex-$shell/rules/my-ai-configuration.rules") -Force
     Copy-Item (Join-Path $root 'adapters/claude/config/settings.json') (Join-Path $output "claude-$shell/settings.json") -Force
 
     foreach ($client in @('codex','claude')) {

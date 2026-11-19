@@ -13,5 +13,6 @@ __COMPLETION_EVIDENCE_SCRIPT__	Check-CompletionEvidence.ps1	check-completion-evi
 __COMMAND_SAFETY_SCRIPT__	Validate-CommandSafety.ps1	validate-command-safety.sh
 __IMPECCABLE_HOOK_SCRIPT__	Invoke-ImpeccableHook.ps1	invoke-impeccable-hook.sh
 __SEARCH_REMINDER_SCRIPT__	Show-SearchReminder.ps1	show-search-reminder.sh
+__CAVEMAN_SCRIPT__	Show-CavemanMode.ps1	show-caveman-mode.sh
 __SHELL_TOOL__	PowerShell	Bash
 __SCRIPT_EXTENSION__	ps1	sh

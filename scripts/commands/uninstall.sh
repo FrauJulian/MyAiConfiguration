@@ -79,9 +79,10 @@ sync_qmd "$root" "$client" "$home_path" false "$dry_run" false "$summary"
 
 if [ "$dry_run" = false ]; then
   remaining=0
-  for target_pair in "${targets[@]}"; do
+  # Keep the shared selection while the other client is still installed.
+  while IFS= read -r target_pair; do
     [ -f "$(manifest_path "${target_pair#*|}")" ] && remaining=$((remaining + 1))
-  done
+  done < <(get_install_targets "$generated" "$home_path" bash both)
   if [ "$remaining" -eq 0 ]; then
     config_root="$home_path/.my-ai-configuration"
     rm -f -- "$config_root/selection.json"

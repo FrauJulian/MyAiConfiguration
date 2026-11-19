@@ -6,7 +6,9 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -37,7 +39,14 @@ def mcp():
                 mcporter_url='https://mcp.context7.com/mcp')
 
 
+def clone():
+    return dict(name='Roast Room', codex_method='clone', codex_source='nateherkai/roast-room', codex_skill='roast-room',
+                codex_plugin='-', codex_marketplace='-', claude_plugin='-', claude_marketplace='-')
+
+
 class ManagedExtensionTests(unittest.TestCase):
+    git_status = ''
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -56,6 +65,8 @@ class ManagedExtensionTests(unittest.TestCase):
         if args[:2] == ['npm', 'list']:
             return '{"dependencies":{}}'
         self.commands.append(args)
+        if args[0] == 'git' and 'status' in args:
+            return self.git_status
         if len(args) > 3 and args[2] in ('add', 'install') and args[1] == 'plugin':
             self.installed[args[0]][args[3]] = {'scope': 'user'}
         if args[2] in ('remove', 'uninstall'):
@@ -242,6 +253,117 @@ class ManagedExtensionTests(unittest.TestCase):
             self.manager().sync([claude_only], ['claude', 'codex'], {'Caveman'}, action)
         self.assertEqual([['codex', 'plugin', 'remove', 'caveman@test']], [c for c in self.commands[installed:] if c[0] == 'codex'])
         self.assertEqual(['claude'], [r['client'] for r in self.manager().state['resources']])
+
+    def test_codex_skill_agents_are_registered_and_removed_with_the_skill(self):
+        payload = {'SKILL.md': (b'skill', False), 'agents/impeccable_finish_reviewer.toml': (b'name = "x"\n', False),
+                   'agents/openai.yaml': (b'policy: {}\n', False)}
+        agent = self.home / '.codex/agents/impeccable_finish_reviewer.toml'
+        entry = dict(skill(), name='Impeccable', codex_skill='impeccable', claude_plugin='-', claude_marketplace='-')
+        with patch.object(extensions, 'fetch_skill', return_value=('impeccable', payload)):
+            self.manager().sync([entry], ['claude', 'codex'], {'Impeccable'})
+        self.assertEqual(b'name = "x"\n', agent.read_bytes())
+        self.assertFalse((self.home / '.codex/agents/openai.yaml').exists())
+        self.assertFalse((self.home / '.claude/agents').exists(), 'Claude gets its agents from the plugin')
+        self.manager().sync([], ['codex'], set())
+        self.assertFalse(agent.exists())
+
+    def test_foreign_codex_agent_file_is_preserved(self):
+        payload = {'SKILL.md': (b'skill', False), 'agents/impeccable_finish_reviewer.toml': (b'upstream', False)}
+        agent = self.home / '.codex/agents/impeccable_finish_reviewer.toml'
+        agent.parent.mkdir(parents=True)
+        agent.write_bytes(b'mine')
+        with patch.object(extensions, 'fetch_skill', return_value=('impeccable', payload)):
+            self.manager().sync([dict(skill(), name='Impeccable', codex_skill='impeccable')], ['codex'], {'Impeccable'})
+        self.manager().sync([], ['codex'], set())
+        self.assertEqual(b'mine', agent.read_bytes())
+
+    def test_clone_is_shared_by_both_clients_and_cloned_once(self):
+        target = self.home / '.my-ai-configuration/roast-room'
+        original = self.command
+
+        def clone_creates_folder(args, summary, home=None):
+            if args[:2] == ['git', 'clone']:
+                target.mkdir(parents=True)
+            return original(args, summary, home)
+        with patch.object(extensions, 'run_command', side_effect=clone_creates_folder):
+            self.manager().sync([clone()], ['claude', 'codex'], {'Roast Room'})
+        self.assertEqual([['git', 'clone', '--depth', '1', 'https://github.com/nateherkai/roast-room.git', str(target)]], self.commands)
+        records = self.manager().state['resources']
+        self.assertEqual([('shared', 'clone', ['claude', 'codex'])], [(r['client'], r['kind'], r['clients']) for r in records])
+        self.manager(update=True).sync([clone()], ['claude', 'codex'], {'Roast Room'})
+        self.assertEqual(1, sum(1 for command in self.commands if 'pull' in command))
+        self.manager().sync([], ['claude'], set())
+        self.assertTrue(target.is_dir(), 'the clone stays while Codex still uses it')
+        self.assertEqual(['codex'], self.manager().state['resources'][0]['clients'])
+
+    def test_pre_existing_clone_folder_is_not_claimed(self):
+        (self.home / '.my-ai-configuration/roast-room').mkdir(parents=True)
+        self.manager(update=True).sync([clone()], ['claude'], {'Roast Room'})
+        self.assertEqual([], self.commands)
+        self.assertEqual([], self.manager().state['resources'])
+
+    def test_clone_update_pulls_only_when_tracked_files_are_unchanged(self):
+        self.manager().sync([clone()], ['claude'], {'Roast Room'})
+        (self.home / '.my-ai-configuration/roast-room').mkdir(parents=True)
+        self.git_status = ' M .claude/skills/roast-room/SKILL.md\n'
+        self.manager(update=True).sync([clone()], ['claude'], {'Roast Room'})
+        self.assertNotIn('pull', [part for command in self.commands for part in command])
+        self.git_status = ''
+        self.manager(update=True).sync([clone()], ['claude'], {'Roast Room'})
+        self.assertEqual('pull', self.commands[-1][3])
+
+    def test_clone_removal_keeps_local_sessions_and_removes_clean_clone(self):
+        target = self.home / '.my-ai-configuration/roast-room'
+        self.manager().sync([clone()], ['claude'], {'Roast Room'})
+        target.mkdir(parents=True)
+        self.git_status = '?? sessions/2026-11-19-pricing/brief.md\n!! node_modules/x/index.js\n'
+        self.manager().sync([], ['claude'], set())
+        self.assertTrue(target.is_dir())
+        self.assertEqual(1, len(self.manager().state['resources']))
+        self.git_status = '!! node_modules/x/index.js\n'
+        self.manager().sync([], ['claude'], set())
+        self.assertFalse(target.exists())
+        self.assertEqual([], self.manager().state['resources'])
+
+    def test_clean_clone_with_read_only_git_objects_is_removed(self):
+        target = self.home / '.my-ai-configuration/roast-room'
+        self.manager().sync([clone()], ['claude'], {'Roast Room'})
+        pack = target / '.git/objects/pack/pack-1.idx'
+        pack.parent.mkdir(parents=True)
+        pack.write_text('x')
+        os.chmod(pack, stat.S_IREAD)
+        self.manager().sync([], ['claude'], set())
+        self.assertFalse(target.exists())
+        self.assertEqual([], self.manager().state['resources'])
+
+    def test_clone_git_failure_warns_and_does_not_stop_other_extensions(self):
+        target = self.home / '.my-ai-configuration/roast-room'
+        self.manager().sync([clone()], ['claude'], {'Roast Room'})
+        target.mkdir(parents=True)
+        original = self.command
+
+        def git_fails(args, summary, home=None):
+            if args[0] == 'git':
+                raise ValueError('fatal: not a git repository')
+            return original(args, summary, home)
+        with patch.object(extensions, 'run_command', side_effect=git_fails):
+            self.manager(update=True).sync([clone(), plugin()], ['claude'], {'Roast Room', 'Example'})
+            self.assertIn(['claude', 'plugin', 'install', 'example@test', '--scope', 'user'], self.commands)
+            self.manager().sync([], ['claude'], set())
+        self.assertTrue(target.is_dir(), 'an unreadable clone is never deleted')
+        self.assertEqual(['Roast Room'], [r['name'] for r in self.manager().state['resources']])
+
+    def test_stale_lock_from_a_dead_process_is_replaced(self):
+        lock = self.home / '.my-ai-configuration/extensions.lock'
+        lock.parent.mkdir(parents=True)
+        dead = subprocess.Popen([sys.executable, '-c', 'pass'])
+        dead.wait()
+        lock.write_text(str(dead.pid))
+        extensions.acquire_lock(lock)
+        self.assertEqual(str(os.getpid()), lock.read_text())
+        lock.write_text(str(os.getpid()))
+        with self.assertRaisesRegex(ValueError, 'Another install or update is running'):
+            extensions.acquire_lock(lock)
 
     def test_selected_adhd_enables_always_on_flag_once(self):
         config = self.home / '.claude'

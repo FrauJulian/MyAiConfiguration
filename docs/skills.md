@@ -10,6 +10,7 @@ The current structure is organized by purpose:
 - `implementation/`: SQL, unit-test, integration-test, and end-to-end or UI test writing
 - `diagnostics/`: read-only incident investigation from Grafana, Azure DevOps, and SQL Server evidence, and before/after performance measurement
 - `work-items/`: work-item definition and verification, including Azure DevOps items (fact checking lives in `research`)
+- `extensions/`: launchers for managed extensions (currently `roast-room`, run only by name: `/roast-room` in Claude Code, `$roast-room` in Codex)
 - `media/`: images, screenshots, video, and audio: formats, delivery and performance, captions and transcripts, playback, social-preview metadata, practical marketing workflows, design tools, and common mistakes
 
 General planning, debugging, code review, and completion verification workflows come from Superpowers, so the catalog does not duplicate their triggers. The remaining skills cover focused domains Superpowers does not.

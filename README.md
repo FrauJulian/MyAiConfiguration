@@ -96,7 +96,7 @@ Install and update also rebuild internally; the explicit build above lets you ch
 - Separate install, update, and uninstall scripts: install refuses to run against an already-installed destination,
   update refuses to run against one that is not installed yet, and uninstall refuses to run against one that was
   never installed.
-- User-level extension installation for Ponytail, i-have-adhd, Superpowers, Context7, Caveman (Claude only), MCPorter,
+- User-level extension installation for Ponytail, i-have-adhd, Superpowers, Context7, Caveman, MCPorter,
   Humanizer, Impeccable, Apple Design, REA, and Modern Web Guidance, with an interactive extension toggle during both install and update. Only extensions
   installed and recorded by this setup can be removed through deselection.
 - Optional local search for both clients through QMD with Qwen3-Embedding-4B, Qwen3-Reranker-4B, and QMD Query Expansion 1.7B (Yes/No/Auto; Auto benchmarks GPU, then CPU).

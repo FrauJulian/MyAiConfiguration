@@ -99,6 +99,16 @@ class InstallOptionsTests(unittest.TestCase):
             commands = [hook['command'] for group in result['hooks']['SessionStart'] for hook in group['hooks']]
             self.assertEqual(commands, ['bash "/c/hooks/scripts/show-session-state-pointer.sh"'])
 
+    def test_managed_powershell_session_hooks_are_replaced_not_duplicated(self):
+        pointer = {'hooks': [{'type': 'command', 'command': 'pwsh -File "C:/c/hooks/scripts/Show-SessionStatePointer.ps1"'}]}
+        caveman = {'hooks': [{'type': 'command', 'command': 'pwsh -File "C:/c/hooks/scripts/Show-CavemanMode.ps1"'}]}
+        managed = {'hooks': {'SessionStart': [pointer, caveman]}}
+        merged = OPTIONS.merge_json(OPTIONS.merge_json({}, managed), managed)
+        self.assertEqual([pointer, caveman], merged['hooks']['SessionStart'])
+        toml = ('[[hooks.SessionStart]]\n[[hooks.SessionStart.hooks]]\ntype = "command"\n'
+                "command = 'bash \"/c/hooks/scripts/show-caveman-mode.sh\"'\n")
+        self.assertEqual(1, OPTIONS.merge_toml(toml, toml).count('show-caveman-mode.sh'))
+
     def test_semantic_retrieval_disabled_removes_qmd_sandbox_exclusion(self):
         with tempfile.TemporaryDirectory() as directory:
             settings = Path(directory) / 'settings.json'

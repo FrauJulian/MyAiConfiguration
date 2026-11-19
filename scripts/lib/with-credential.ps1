@@ -1,10 +1,19 @@
-[CmdletBinding()]
-param(
-    [ValidateSet('Codex', 'Claude')][string]$Client,
-    [string]$Key,
-    [Parameter(Position = 2)][string]$FilePath,
-    [Parameter(Position = 3, ValueFromRemainingArguments = $true)][string[]]$ArgumentList
-)
+# Usage: with-credential.ps1 -Client <Codex|Claude> -Key <NAME> -FilePath <command> [child arguments...]
+# No param() block: PowerShell would bind abbreviated child flags such as -k or -d to -Key or -Debug.
+# Only the exact names below are read; everything after the command goes to the child unchanged.
+# Own variable names: scripts that dot-source this file keep their own $Client and $Key.
+$credentialClient = $null
+$credentialKey = $null
+$childPath = $null
+$childArguments = @()
+for ($index = 0; $index -lt $args.Count; $index++) {
+    $token = [string]$args[$index]
+    if ($null -ne $childPath) { $childArguments = @($args[$index..($args.Count - 1)] | ForEach-Object { [string]$_ }); break }
+    if ($token -eq '-Client' -and $index + 1 -lt $args.Count) { $credentialClient = [string]$args[++$index] }
+    elseif ($token -eq '-Key' -and $index + 1 -lt $args.Count) { $credentialKey = [string]$args[++$index] }
+    elseif ($token -eq '-FilePath' -and $index + 1 -lt $args.Count) { $childPath = [string]$args[++$index] }
+    else { $childPath = $token }
+}
 
 $ErrorActionPreference = 'Stop'
 
@@ -106,7 +115,10 @@ function Remove-ManagedCredential {
 function Invoke-WithManagedCredential {
     param([ValidateSet('Codex', 'Claude')][string]$Client, [string]$Key, [string]$FilePath, [string[]]$ArgumentList)
     Assert-CredentialKey $Key
-    if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) { throw 'Child command was not found.' }
+    # Accept a full path or a command name on PATH (gh, curl.exe).
+    $command = Get-Command -Name $FilePath -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $command) { throw 'Child command was not found.' }
+    $FilePath = $command.Source
     $prior = [Environment]::GetEnvironmentVariable($Key, 'Process')
     $value = Get-ManagedCredential $Client $Key
     try {
@@ -119,8 +131,8 @@ function Invoke-WithManagedCredential {
     }
 }
 
-if ($FilePath) {
-    if (-not $Client -or -not $Key) { throw 'Client and key are required.' }
-    Invoke-WithManagedCredential $Client $Key $FilePath $ArgumentList
+if ($childPath) {
+    if (-not $credentialClient -or -not $credentialKey) { throw 'Client and key are required.' }
+    Invoke-WithManagedCredential $credentialClient $credentialKey $childPath $childArguments
     exit $LASTEXITCODE
 }

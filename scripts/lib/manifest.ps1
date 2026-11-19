@@ -268,14 +268,23 @@ function Invoke-ManagedSync {
         if (-not (Test-Path -LiteralPath $target)) { continue }
         # A stale file changed locally is backed up but kept; only an unmodified one is removed.
         $action = if ((Get-Sha256Hash $target) -eq $oldManifest[$relative]) { 'REMOVE' } else { 'KEEP' }
-        $null = $plan.Add([pscustomobject]@{ Relative = $relative; Target = $target; Action = $action; Bytes = $null; Hash = $null })
+        $bytes = $null
+        $hash = $null
+        if ($action -eq 'KEEP' -and $relative -in @('settings.json', 'config.toml')) {
+            # Client plugin commands edit these after install; drop only the entries this setup owns.
+            $stripped = Invoke-InstallOptions -Arguments @('strip', '--current', $target) -ErrorMessage "Could not remove managed entries from $relative."
+            $action = if ($stripped) { 'STRIP' } else { 'REMOVE' }
+            $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($stripped)
+            $hash = Get-Sha256HashOfBytes $bytes
+        }
+        $null = $plan.Add([pscustomobject]@{ Relative = $relative; Target = $target; Action = $action; Bytes = $bytes; Hash = $hash })
     }
 
     if (-not $DryRun) {
         $journalEntries = @(foreach ($item in $plan) {
             switch ($item.Action) {
                 'CREATE' { [ordered]@{ path = $item.Relative; action = 'create'; sha256 = $item.Hash } }
-                'UPDATE' { [ordered]@{ path = $item.Relative; action = 'update'; backup = "$Stamp/$($item.Relative)"; sha256 = $item.Hash } }
+                { $_ -in @('UPDATE', 'STRIP') } { [ordered]@{ path = $item.Relative; action = 'update'; backup = "$Stamp/$($item.Relative)"; sha256 = $item.Hash } }
                 'REMOVE' { [ordered]@{ path = $item.Relative; action = 'remove'; backup = "$Stamp/$($item.Relative)" } }
             }
         })

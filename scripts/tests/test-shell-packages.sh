@@ -21,7 +21,7 @@ case "$(uname -s 2>/dev/null || true)" in
 esac
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d | wc -l)
 source_skill_count=$(find "$root/shared/skills" -name SKILL.md | wc -l)
-mapfile -t rule_paths < <(find "$root/shared/rules" -mindepth 1 -type f -name '*.md' ! -name general.md -printf '%P\n' | sort)
+mapfile -t rule_paths < <(cd "$root/shared/rules" && find . -mindepth 1 -type f -name '*.md' ! -name general.md | sed 's|^\./||' | sort)
 rule_skill_count=${#rule_paths[@]}
 global_instructions=$(<"$root/shared/global-instructions.md")
 rule_skill_name() {
@@ -75,6 +75,11 @@ for shell in powershell bash; do
     [ "$client" != claude ] || diagnostics="$package/skills"
     test -f "$diagnostics/incident-investigation/SKILL.md"
     test -f "$diagnostics/performance-measure/SKILL.md"
+    launcher="$package/skills/extensions/roast-room"
+    [ "$client" != claude ] || launcher="$package/skills/roast-room"
+    test -f "$launcher/SKILL.md"
+    test -f "$launcher/agents/openai.yaml"
+    [ "$client" = claude ] || test -f "$package/rules/my-ai-configuration.rules"
     test ! -e "$package/skills/marketing-plan/SKILL.md"
     test ! -e "$package/skills/social/SKILL.md"
     if [ "$shell" = powershell ]; then
@@ -84,7 +89,7 @@ for shell in powershell bash; do
       grep -q 'bash .*flashbang.sh' "$package/$file"
     fi
     if [ "$client" = codex ]; then
-      [ "$(sed -n 's/^\[\[hooks\.\([^].]*\)\]\][[:space:]]*$/\1/p' "$package/$file" | sort)" = $'PostToolUse\nPreToolUse\nPreToolUse\nSessionStart\nStop\nStop\nStop\nUserPromptSubmit' ]
+      [ "$(sed -n 's/^\[\[hooks\.\([^].]*\)\]\][[:space:]]*$/\1/p' "$package/$file" | sort)" = $'PostToolUse\nPreCompact\nPreToolUse\nPreToolUse\nSessionStart\nSessionStart\nSessionStart\nStop\nStop\nStop\nUserPromptSubmit' ]
       ! grep -q 'flashbang-if-input' "$package/$file"
       ! grep -Eq '^async[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$package/$file"
       grep -q 'approvals_reviewer[[:space:]]*=[[:space:]]*"auto_review"' "$package/$file"

@@ -60,7 +60,8 @@ Sync-ConfiguredPlugins -RepositoryRoot $root -HomePath $homePath -Client $Client
 Sync-Qmd -RepositoryRoot $root -HomePath $homePath -Client $Client -Enabled $false -DryRun:$DryRun -Summary:$Summary
 
 if (-not $DryRun) {
-    $remaining = @($targets | Where-Object { Test-Path -LiteralPath (Get-ManagedManifestPath $_.Destination) })
+    # Keep the shared selection while the other client is still installed.
+    $remaining = @(Get-InstallTargets -Generated $generated -HomePath $homePath -Shell 'bash' -Client 'Both' | Where-Object { Test-Path -LiteralPath (Get-ManagedManifestPath $_.Destination) })
     if ($remaining.Count -eq 0) {
         $configRoot = Join-Path $homePath '.my-ai-configuration'
         $selectionPath = Join-Path $configRoot 'selection.json'

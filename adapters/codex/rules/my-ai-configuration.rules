@@ -1,0 +1,45 @@
+# Managed by MyAiConfiguration. Codex execpolicy backstop that mirrors Claude's permissions.deny.
+# The command-safety hook also catches forms these prefix rules cannot express
+# (rm -r -f, Remove-Item -Recurse, commands inside if/for blocks or nested shells).
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Discards work tree changes. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Deletes untracked files. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", "--"],
+    decision = "forbidden",
+    justification = "Discards file changes. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "--force"],
+    decision = "forbidden",
+    justification = "Overwrites remote history. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "-f"],
+    decision = "forbidden",
+    justification = "Overwrites remote history. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "Recursive forced deletion. Ask the user to run it if intended.",
+)
+
+prefix_rule(
+    pattern = ["rm", "-fr"],
+    decision = "forbidden",
+    justification = "Recursive forced deletion. Ask the user to run it if intended.",
+)
