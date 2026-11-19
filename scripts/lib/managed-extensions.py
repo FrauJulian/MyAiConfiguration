@@ -355,7 +355,10 @@ class Manager:
                     print(f'WARN Preserving {record["directory"]}: it holds local files ({len(local)}); delete it yourself if they are not needed.')
                     return
                 # Git marks pack files read-only, which Windows refuses to delete.
-                retry = lambda _, path, __: (os.chmod(path, stat.S_IWRITE), os.unlink(path))
+                def retry(_, path, __):
+                    os.chmod(path, stat.S_IWRITE)
+                    os.unlink(path)
+
                 shutil.rmtree(directory, **({'onexc': retry} if sys.version_info >= (3, 12) else {'onerror': retry}))
         elif record['kind'] == 'mcp':
             self.command(['mcporter', '--config', str(self.home / '.mcporter/mcporter.json'), 'config', 'remove', record['server']])

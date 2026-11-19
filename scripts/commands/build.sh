@@ -82,7 +82,8 @@ copy_directory() {
 
 read_field() {
   local path=$1 name=$2 value
-  value=$(sed -n "s/^${name}:[[:space:]]*//p" "$path" | head -n 1)
+  # Quit inside sed: piping into head can SIGPIPE the writer, which pipefail turns into exit 141.
+  value=$(sed -n "/^${name}:/{s/^${name}:[[:space:]]*//p;q;}" "$path")
   [ -n "$value" ] || { printf 'Missing %s in %s\n' "$name" "$path" >&2; exit 1; }
   printf '%s' "$value"
 }
@@ -143,7 +144,7 @@ declare -A claude_skill_names=()
 while IFS= read -r skill_file; do
   skill_source=$(dirname -- "$skill_file")
   skill_name=$(basename -- "$skill_source")
-  head -n 6 "$skill_file" | grep -qx "name: $skill_name" || { printf 'Skill name must match its directory: %s\n' "$skill_file" >&2; exit 1; }
+  sed -n 1,6p "$skill_file" | grep -x "name: $skill_name" >/dev/null || { printf 'Skill name must match its directory: %s\n' "$skill_file" >&2; exit 1; }
   [ -z "${claude_skill_names[$skill_name]+x}" ] || { printf 'Duplicate Claude skill name: %s\n' "$skill_name" >&2; exit 1; }
   claude_skill_names[$skill_name]=1
   copy_directory "$skill_source" "$claude_skills/$skill_name"
@@ -178,10 +179,10 @@ while IFS= read -r rule_path; do
   rule_skill_names[$skill_name]=1
   skill_dir="$claude_skills/$skill_name"
   mkdir -p "$skill_dir"
-  rule_title=$(sed -n 's/^#\{1,6\} *//p' "$rule_body" | head -n 1)
+  rule_title=$(sed -n '/^#\{1,6\} */{s///p;q;}' "$rule_body")
   if [ -z "$rule_title" ]; then printf 'Missing rule title in %s\n' "$rule_body" >&2; exit 1; fi
   # The rule's opening "Apply ..."/"For ..." sentence states when it applies; it is a better trigger than the title.
-  rule_lead=$(grep -v -e '^#' -e '^[[:space:]]*$' "$rule_body" | head -n 1 | tr -d '\r')
+  rule_lead=$(awk '!/^#/ && !/^[[:space:]]*$/ { print; exit }' "$rule_body" | tr -d '\r')
   case "$rule_lead" in
     'Apply '*|'For '*)
       rule_description=${rule_lead%%. *}
