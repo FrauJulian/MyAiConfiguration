@@ -5,7 +5,8 @@ and [`adapters/claude/config/settings.json`](../adapters/claude/config/settings.
 Installation targets `~/.codex` and `~/.claude`; Codex skills go to `~/.agents/skills`.
 Choose the PowerShell or Bash package independently of the client.
 
-Codex receives a generated global `AGENTS.md`, agent TOML files, skills, rule files, and a `config.toml` adapter.
+Codex receives a generated global `AGENTS.md`, agent TOML files, skills, rule files, a `config.toml` adapter, and
+execpolicy rules in `~/.codex/rules/my-ai-configuration.rules`.
 It sets full access for commands, automatic approval review, `agents.enabled = true`,
 `agents.max_concurrent_threads_per_session = 5`, and `agents.max_depth = 1`.
 
@@ -30,7 +31,8 @@ Codex sets `sandbox_mode = "danger-full-access"`, `approval_policy = "on-request
 restrictions, under the account that launches Codex. Launch Codex as the repository owner to use that identity;
 this configuration does not impersonate another user or change filesystem ownership. OS permissions, firewalls,
 and managed organization policies still apply. Eligible approval requests retain automatic review, which does
-not restore a filesystem boundary. See the [official OpenAI security documentation](https://learn.chatgpt.com/docs/agent-approvals-security).
+not restore a filesystem boundary. The execpolicy rules forbid a few destructive Git and `rm` prefixes, mirroring
+Claude's deny rules; see [Hooks](hooks.md) for the list and its limits. See the [official OpenAI security documentation](https://learn.chatgpt.com/docs/agent-approvals-security).
 
 The adapter no longer selects the Windows sandbox or workspace writable roots. This avoids using the dedicated
 `CodexSandboxOnline` account, whose identity differs from the repository owner and can trigger Git's ownership

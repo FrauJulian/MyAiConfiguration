@@ -92,13 +92,18 @@ Install and update also rebuild internally; the explicit build above lets you ch
 - A managed-file manifest tracks unchanged and stale files. Replaced files are backed up; locally modified stale
   files are retained with a warning.
 - Dry-run support (no destination writes, backups, or plugin changes) and timestamped backup directories.
-- Finish notifications, Claude session-state hooks, optional safety utilities, and compact status displays.
+- Finish notifications, session-state and compaction hooks, a command-safety hook that blocks clearly destructive
+  shell commands, and compact status displays for both clients.
 - Separate install, update, and uninstall scripts: install refuses to run against an already-installed destination,
   update refuses to run against one that is not installed yet, and uninstall refuses to run against one that was
   never installed.
 - User-level extension installation for Ponytail, i-have-adhd, Superpowers, Context7, Caveman, MCPorter,
-  Humanizer, Impeccable, Apple Design, REA, and Modern Web Guidance, with an interactive extension toggle during both install and update. Only extensions
-  installed and recorded by this setup can be removed through deselection.
+  Humanizer, Impeccable, Apple Design, REA, Modern Web Guidance, and Roast Room, with an interactive extension toggle
+  during both install and update. Only extensions installed and recorded by this setup can be removed through deselection.
+- Roast Room, an advisory board of AI seats that roasts a business decision, with a live room in the browser. The setup
+  keeps one Git clone in `~/.my-ai-configuration/roast-room` for both clients, and a launcher skill runs it from any
+  folder (`/roast-room` in Claude Code, `$roast-room` in Codex). It runs only when invoked by name. See
+  [Plugins](docs/plugins.md) for details.
 - Optional local search for both clients through QMD with Qwen3-Embedding-4B, Qwen3-Reranker-4B, and QMD Query Expansion 1.7B (Yes/No/Auto; Auto benchmarks GPU, then CPU).
 
 ## Requirements
@@ -107,8 +112,9 @@ Install and update also rebuild internally; the explicit build above lets you ch
 - Bash 4.3 or newer, with standard utilities such as `awk`, `sed`, and `sha256sum`.
 - Python 3.11 or newer for configuration validation and the Python-based hooks and helpers. Scripts and hooks try `python`, `python3`, and the `py -3` launcher (Bash: `python3` first) and use the first one that actually runs Python 3.11+, so the Windows Store app execution alias is ignored. Without Python, build and capability checks stop with an actionable message, doctor reports a failure, and the registered Python-based hooks are skipped.
 - `jq` for Claude's Bash status line; without it, that status line produces no output.
-- Node.js 22 or newer and `npm` when local QMD search or MCPorter is selected. npm's global bin directory (`npm prefix --global`; on Windows usually `%APPDATA%
-pm`) must be on `PATH` so agents can call `mcporter`; `doctor` warns when it is missing.
+- Node.js 22 or newer and `npm` when local QMD search or MCPorter is selected. npm's global bin directory (`npm prefix --global`; on Windows usually `%APPDATA%\npm`) must be on `PATH` so agents can call `mcporter`; `doctor` warns when it is missing.
+- Git and Node.js 20 or newer for Roast Room: Git keeps the clone current, and Node.js serves the live room. Without
+  Node.js the board still runs, just without the live room.
 
 Core Bash setup scripts do not require PowerShell. The credential commands use Windows Credential Manager and require
 PowerShell, including when invoked through their Bash wrappers. The PowerShell scripts remain compatible with
@@ -234,8 +240,7 @@ Dry runs still rebuild `generated/`, but do not modify installation destinations
 Selecting Codex also installs shared skills to `.agents/skills`. An interactive extension list includes plugins and
 Codex skills; unchecked extensions are skipped on installation. Normal install and update ask whether to enable
 Flashbang, apply the custom status line, and enable local QMD search. Choices are saved for Quickupdate.
-The shared skill catalog includes development skills and focused writing, image, site structure, psychology, and
-conversion skills. All retained skills are included in both generated clients; installation includes `semantic-search` only when local QMD search is enabled.
+The shared skill catalog includes development skills, a media skill, and the Roast Room launcher. All retained skills are included in both generated clients; installation includes `semantic-search` only when local QMD search is enabled.
 The status line defaults to enabled to preserve existing behavior. Disabling it removes the custom client setting and,
 for Claude, the setup-owned status line script. Disabling local QMD search removes its setup-owned package, models, and repository collections once no client still uses it. See [Local QMD search](docs/configuration.md#local-qmd-search) for storage and removal details.
 Dry runs preview changes without updating extensions or retrieval. See [Plugins](docs/plugins.md) for client-specific behavior.
@@ -304,9 +309,9 @@ Codex and Claude Code receive the same shared rules, skills, agents, hooks, and 
 
 Codex defaults to full access under the account that launches it, with unrestricted command network access.
 Launch Codex as the repository owner; Codex does not switch to that owner automatically. Full access removes
-Codex's filesystem sandbox boundaries. Eligible approval requests still use automatic review. Claude uses
-automatic permissions and enables its sandbox where the platform supports it; explicit deny rules still apply where it
-does not. Both clients include the same logical agent roles and compact status displays. See
+Codex's filesystem sandbox boundaries. Eligible approval requests still use automatic review, and execpolicy rules
+forbid a few destructive Git and `rm` commands. Claude uses automatic permissions and enables its sandbox where the
+platform supports it; explicit deny rules still apply where it does not. Both clients include the same logical agent roles and compact status displays. See
 [Configuration](docs/configuration.md) for settings, permissions, and limitations.
 
 ## Support

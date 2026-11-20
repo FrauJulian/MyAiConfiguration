@@ -88,6 +88,7 @@ On Windows, an unavailable profile-folder lookup falls back to PowerShell's home
 | `tests/test-install-selections.ps1`, `tests/test-install-selections.sh` | Validate dry-run shell and client selections. |
 | `tests/test-command-summaries.ps1`, `tests/test-command-summaries.sh` | Validate doctor, install, and update summary output. |
 | `tests/test-telemetry.py` | Validate telemetry output. |
+| `tests/test-uninstall.py` | Validate in both shells that uninstall strips only setup-owned hooks and entries from `settings.json` and `config.toml`, keeps the saved selection while another client remains installed, and that Bash and PowerShell merges write identical files; update rejects an invalid Claude concurrency value. |
 | `tests/test-personal-instructions.py` | Validate startup instruction pointers and preservation of personal instruction files. |
 | `tests/test-user-customizations.py` | Validate user instruction overlays and credential helpers. |
 
