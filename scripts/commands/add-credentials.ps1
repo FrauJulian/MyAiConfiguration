@@ -8,11 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $root 'scripts/lib/install-targets.ps1')
-$selectedClient = $Client
-$selectedKey = $Key
 . (Join-Path $root 'scripts/lib/with-credential.ps1')
-$Client = $selectedClient
-$Key = $selectedKey
 
 if (-not $Client) { $Client = Read-InstallClient -Client $Client }
 if (-not $Key) { $Key = Read-Host 'Credential key' }
