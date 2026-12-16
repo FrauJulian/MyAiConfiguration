@@ -11,6 +11,7 @@ Apply these rules when implementing or reviewing security-sensitive Rust code. T
 * Start processes with `std::process::Command` and separate `arg` calls on Rust 1.77.2 or later, which rejects batch-file arguments it cannot escape (CVE-2024-24576); never pass untrusted input through `CommandExt::raw_arg` or a shell.
 * Resolve untrusted paths inside a capability root with `cap-std` `Dir`; a check with `fs::canonicalize` alone is a snapshot open to symlink races.
 * Deserialize untrusted data with `serde` into explicit types, keep `serde_json`'s default recursion limit (do not enable `unbounded_depth`), bound the input size before parsing, and never use `bincode` (unmaintained since 2026); use `postcard` or `rkyv` with validation for binary formats.
+* Parse untrusted XML with `quick-xml` using only its default `PredefinedEntityResolver`, or with `Reader` without expanding `Event::GeneralRef` yourself; never resolve DTD-declared or external entities, and bound the input size and nesting depth.
 * Compile only trusted regular expressions; for user-supplied patterns, limit the pattern length and set `RegexBuilder::size_limit`. Use the `regex` crate (linear time), never `fancy-regex` on untrusted input, because it backtracks.
 
 ## Network and web (`rules/security/references/network.md`, `rules/security/references/web.md`, `rules/security/references/api.md`)

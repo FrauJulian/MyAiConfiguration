@@ -158,7 +158,7 @@ Apply these rules when choosing a type for a value, field, parameter, return val
 | `Intl.NumberFormat` | ECMA-402 1st edition | Numbers, currencies, and units shown to users, from one cached instance. |
 | `Intl.DateTimeFormat` | ECMA-402 1st edition | Dates shown to users with an explicit `timeZone`, from one cached instance. |
 | `Intl.Collator` | ECMA-402 1st edition | User-visible sorting with `compare` from one cached instance, not `localeCompare` in loops. |
-| `Intl.PluralRules` | ECMA-402 4th edition | Choosing plural message forms. |
+| `Intl.PluralRules` | ECMA-402 5th edition | Choosing plural message forms. |
 | `Intl.RelativeTimeFormat` | ECMA-402 7th edition | Relative times such as "3 days ago". |
 | `Intl.Segmenter` | Baseline 2024 | Counting or truncating user-perceived characters and words. |
 | `Intl.DurationFormat` | Baseline 2025 | Displaying durations. |
