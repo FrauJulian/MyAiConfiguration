@@ -1,6 +1,6 @@
 role	tools	skills
-architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration
-researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration,research
-reviewer	Read,Grep,Glob,__SHELL_TOOL__,Skill	rules-orchestration,review-pull-request
-verifier	Read,Grep,Glob,__SHELL_TOOL__,Skill	rules-orchestration
-implementer	Read,Grep,Glob,Edit,Write,__SHELL_TOOL__,Skill	rules-orchestration
+architect	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration,technical-research,change-impact-analysis
+researcher	Read,Grep,Glob,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration,research,technical-research
+reviewer	Read,Grep,Glob,__SHELL_TOOL__,Skill	rules-orchestration,code-ui-review
+verifier	Read,Grep,Glob,WebFetch,__SHELL_TOOL__,Skill	rules-orchestration,technical-research,rules-definition-of-done
+implementer	Read,Grep,Glob,Edit,Write,WebFetch,WebSearch,__SHELL_TOOL__,Skill	rules-orchestration,technical-research,rules-definition-of-done
