@@ -1,13 +1,8 @@
----
-name: api-review
-description: Use when reviewing HTTP or RPC endpoint, request handling, serialization, schema, or API contract changes for correctness, security, and client compatibility.
----
-
 # API Review
 
 Use when reviewing an HTTP or RPC API contract, endpoint, serializer, or request-handling change.
 
-Load and follow `rules-security-api` and `rules-security-auth` for validation, limits, authentication, authorization, and resource ownership. This skill adds only contract and compatibility checks.
+Load and follow `rules/security/references/api.md` and `rules/security/references/auth.md` for validation, limits, authentication, authorization, and resource ownership. This reference adds only contract and compatibility checks.
 
 ## Review
 
@@ -17,4 +12,4 @@ Load and follow `rules-security-api` and `rules-security-auth` for validation, l
 - Check serialization defaults, content types, and generated client or schema updates.
 - Confirm documentation and examples match actual behavior.
 
-Report findings in the `review-pull-request` finding schema and severity scale. Put the triggering request in the condition field and the consumer impact in the impact field.
+Report findings in the `code-ui-review` finding schema and severity scale. Put the triggering request in the condition field and the consumer impact in the impact field.

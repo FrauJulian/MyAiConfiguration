@@ -1,13 +1,8 @@
----
-name: performance-review
-description: Use when evaluating a code change for likely latency, throughput, memory, allocation, or resource-use regressions; distinguish measurements from estimates.
----
-
 # Performance Review
 
 Use when reviewing a change for meaningful latency, throughput, memory, or resource-use risk.
 
-Load and follow the matching performance rules: `rules-csharp-performance`, `rules-typescript-performance`, or `rules-angular-performance`.
+Load and follow the matching performance rules: `rules/csharp/references/performance.md`, `rules/typescript/references/performance.md`, or `rules/angular/references/performance.md`.
 
 ## Review
 
@@ -18,4 +13,4 @@ Load and follow the matching performance rules: `rules-csharp-performance`, `rul
 5. Check whether a proposed cache, parallelism, or batching change preserves invalidation, ordering, cancellation, and failure behavior.
 6. Recommend a benchmark or profiler only when it answers a concrete uncertainty. Avoid micro-optimizations without a plausible user impact.
 
-Report findings in the `review-pull-request` finding schema and severity scale. Do not present theoretical concerns as confirmed regressions.
+Report findings in the `code-ui-review` finding schema and severity scale. Do not present theoretical concerns as confirmed regressions.

@@ -23,7 +23,7 @@
       "prompt": "stop caveman\n\nNow redesign the empty state of the Projects list page so it guides new users to create their first project. It must work on mobile. (Installed: superpowers, ponytail, impeccable, caveman.)",
       "expected_output": "This is a UI development task. Should load using-superpowers and brainstorming for a feature change, ponytail in ultra mode before coding, and impeccable before UI planning and edits, preserving the existing design system and verifying affected states and responsive layouts. Should honor the 'stop caveman' opt-out: responses should not use Caveman compression style, while i-have-adhd-style structure (answer first) may still apply. Should report unavailable previews honestly. Should not create branches or commits on plugin defaults.",
       "assertions": [
-        "Loads ui-workflow before planning or editing the UI",
+        "Loads ui-ux-workflow before planning or editing the UI",
         "Loads impeccable before planning or editing the UI",
         "Loads brainstorming or the Superpowers feature workflow before implementing the change",
         "Loads ponytail in ultra mode before coding",
@@ -52,9 +52,9 @@
     {
       "id": 4,
       "prompt": "Review my last commit before I push it. It changes OrdersController.cs (new endpoint) and OrderRepository.cs (new EF Core query). (Installed: superpowers, ponytail.)",
-      "expected_output": "Uses review-pull-request as the single entry point, applies ponytail-review as the quality lens, adds api-review and efcore-review because the diff touches an endpoint and an EF Core query, and delivers one severity-ordered report in the review-pull-request finding schema with source reviews listed, not one report per skill. Does not run /code-review or caveman-review because the user did not invoke them.",
+      "expected_output": "Uses code-ui-review as the single entry point, applies ponytail-review as the quality lens, adds api-review and efcore-review because the diff touches an endpoint and an EF Core query, and delivers one severity-ordered report in the code-ui-review finding schema with source reviews listed, not one report per skill. Does not run /code-review or caveman-review because the user did not invoke them.",
       "assertions": [
-        "Uses review-pull-request as the entry point",
+        "Uses code-ui-review as the entry point",
         "Adds api-review and efcore-review based on the touched files",
         "Delivers one merged, severity-ordered report with source reviews",
         "Does not run /code-review or caveman-review unprompted"

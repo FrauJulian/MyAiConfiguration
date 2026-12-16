@@ -1,13 +1,8 @@
----
-name: wpf-review
-description: Use when reviewing WPF, XAML, or MVVM desktop changes, including bindings, commands, resources, accessibility, lifecycle, and UI-thread behavior.
----
-
 # WPF Review
 
-Use when reviewing WPF, XAML, or MVVM desktop changes. Route all findings into the `review-pull-request` report, not a separate one.
+Use when reviewing WPF, XAML, or MVVM desktop changes. Route all findings into the `code-ui-review` report, not a separate one.
 
-Load `rules-wpf` and follow its index to the matching `rules-wpf-*` topic skills, including `rules-wpf-accessibility-and-theming` and `rules-wpf-security-and-errors`.
+Load `rules-wpf` and follow its index to the matching topic rules under its `references/`, including `rules/wpf/references/accessibility-and-theming.md` and `rules/wpf/references/security-and-errors.md`.
 
 ## Review
 
@@ -19,4 +14,4 @@ Load `rules-wpf` and follow its index to the matching `rules-wpf-*` topic skills
 - Check view and window lifetime, event subscriptions, disposal, timers, and owned resources for leaks or stale references.
 - Review converters, dependency properties, and virtualization for correctness and practical performance.
 
-Report findings in the `review-pull-request` finding schema and severity scale. Use the view, binding, or lifecycle path as the location. Avoid framework-wide advice unrelated to the diff.
+Report findings in the `code-ui-review` finding schema and severity scale. Use the view, binding, or lifecycle path as the location. Avoid framework-wide advice unrelated to the diff.
