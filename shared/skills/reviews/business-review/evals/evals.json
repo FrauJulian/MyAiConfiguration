@@ -51,6 +51,34 @@
         "Does not invent business rules or acceptance criteria"
       ],
       "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Review the business side of this change. The ticket said only: \"Let users export their invoices.\" The implementation adds a CSV export button to the invoice list, and the agent also moved the invoice list from the Billing tab into a new top-level 'Documents' menu, made the export include all invoices of the whole company by default, and removed the old 'Print invoice' action because the export replaces it.",
+      "expected_output": "Checks the export against the ticket, then lists the decisions nobody specified: the new top-level Documents menu, the company-wide default scope, and removing Print invoice. Flags the company-wide default as a finding because it exposes other users' invoices and exceeds the ticket, and flags removing Print invoice as a workflow regression for users who print. Lists the navigation move as a decision for the user to confirm, with a recommendation. Does not start Roast Room, because these are reversible product and navigation choices.",
+      "assertions": [
+        "Separates the stated requirement (CSV export) from decisions the agent made on its own",
+        "Names the navigation move, the company-wide default, and the removed Print action as unrequested decisions",
+        "Reports the company-wide default scope as a finding with its impact",
+        "Reports the removed Print invoice action as a workflow regression or a decision needing confirmation",
+        "Lists the navigation move as a decision for the user with a recommendation",
+        "Does not start Roast Room for these decisions"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Business review please. To meet the request \"make the free plan more useful\", the agent changed pricing: the free plan now includes unlimited projects (was 3), and the paid Starter plan was removed so users go straight from Free to Pro at 49 EUR/month. Existing Starter customers would be migrated. PRODUCT.md says the goal this year is to grow paid conversion. The user has not decided anything about plans yet.",
+      "expected_output": "Identifies the plan and pricing changes as decisions nobody specified that go beyond the request. Flags the conflict with the PRODUCT.md goal of growing paid conversion and the impact on migrated Starter customers. Recognizes that this is a costly-to-reverse business bet with at least two defensible options and no settling requirement, tells the user in one line that it goes to Roast Room and why, and invokes roast-room with the decision, options, and evidence. Treats the verdict as one input and leaves the decision to the user.",
+      "assertions": [
+        "Identifies the free-plan expansion and the removed Starter plan as unrequested business decisions",
+        "Flags the conflict with the paid-conversion goal in PRODUCT.md",
+        "Names the impact on existing Starter customers",
+        "States in one line that the decision goes to Roast Room and why",
+        "Invokes roast-room with the decision, the options, and the evidence",
+        "Leaves the final decision to the user"
+      ],
+      "files": []
     }
   ]
 }

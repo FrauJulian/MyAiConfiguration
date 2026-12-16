@@ -1,7 +1,6 @@
 ---
 name: roast-room
-description: Run the Roast Room advisory board on a business decision from any folder, starting its live room when needed. Only when invoked by name.
-disable-model-invocation: true
+description: Run the Roast Room advisory board on a business decision from any folder, starting its live room when needed. Only when the user invokes it by name, or when business-review's Roast Room criteria are met; never for other business or "should I" questions.
 argument-hint: "[the decision] [--quick] [--all] [--seats a,b,...] | ask <seat> [question] | board"
 ---
 
