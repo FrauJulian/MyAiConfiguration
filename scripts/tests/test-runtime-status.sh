@@ -12,6 +12,8 @@ grep -Eq '\$HoldMs[[:space:]]*=[[:space:]]*250' "$root/shared/hooks/flashbang.ps
 grep -Eq '\$FadeMs[[:space:]]*=[[:space:]]*250' "$root/shared/hooks/flashbang.ps1"
 [ "$(grep -c 'default=250' "$root/shared/hooks/flashbang.sh")" -ge 2 ]
 branch=$(git -C "$root" branch --show-current)
+# A detached HEAD, such as a pull request merge checkout in CI, has no branch; the status line shows '-'.
+[ -n "$branch" ] || branch=-
 build_summary_output=$(bash "$root/scripts/commands/build.sh" --summary)
 if ! printf '%s\n' "$build_summary_output" | grep -qx 'Build: PASS | 4 packages'; then
   printf 'build.sh --summary must still print the PASS line: %s\n' "$build_summary_output" >&2
