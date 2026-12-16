@@ -154,21 +154,16 @@ copy_directory "$shared/hooks" "$output/codex-$shell/hooks"
 copy_directory "$shared/hooks" "$output/claude-$shell/hooks"
 copy_directory "$shared/statusline" "$output/claude-$shell/statusline"
 
+while IFS= read -r rule_directory; do
+  if [ ! -f "$shared/rules/$rule_directory/index.md" ]; then printf 'Rule directory has no index.md: %s\n' "$rule_directory" >&2; exit 1; fi
+done < <(cd "$shared/rules" && find . -mindepth 1 -maxdepth 1 -type d | sed 's|^\./||')
+# A rule directory becomes one skill: its index is the body, its topic rules ship as references/ files read on demand.
 declare -A rule_skill_names=()
 while IFS= read -r rule_path; do
   case "$rule_path" in
     general.md) continue ;;
     */index.md) skill_name="rules-${rule_path%/index.md}"; rule_body="$shared/rules/$rule_path"; references_dir="${rule_body%/index.md}/references" ;;
-    */*.md)
-      rule_directory=${rule_path%%/*}
-      rule_relative=${rule_path#*/}
-      rule_relative=${rule_relative%.md}
-      rule_relative=${rule_relative#references/}
-      rule_relative=${rule_relative//\//-}
-      skill_name="rules-$rule_directory-$rule_relative"
-      rule_body="$shared/rules/$rule_path"
-      references_dir=''
-      ;;
+    */*) continue ;;
     *.md) skill_name="rules-${rule_path%.md}"; rule_body="$shared/rules/$rule_path"; references_dir='' ;;
     *) continue ;;
   esac
