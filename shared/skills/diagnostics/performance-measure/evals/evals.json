@@ -39,6 +39,19 @@
         "Does not conclude from a single unthrottled run"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Quick question while I'm refactoring: does switching this Rust parser from String to Cow<str> actually reduce allocations?",
+      "expected_output": "Chooses the quick check: one or two metrics (allocations, time) with a criterion or divan benchmark in --release, black_box on results, same machine and profile before and after, and labels the result as a quick check rather than a full verdict. Escalates to the full protocol only if the result is close to the threshold or will be claimed in a pull request.",
+      "assertions": [
+        "Selects the quick-check depth for a local refactoring question",
+        "Uses criterion or divan in release mode for Rust",
+        "Uses black_box or equivalent so the optimizer cannot remove the work",
+        "Labels the result as a quick check",
+        "States when the full protocol would be required"
+      ],
+      "files": []
     }
   ]
 }
