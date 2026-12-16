@@ -1,35 +1,30 @@
 # WPF Security, Errors, and Validation
 
-Apply these rules when a WPF application handles secrets, files, processes, untrusted data, exceptions, logging, or input validation. Load the C# security rule and the shared security rules as well.
+Apply these rules when a WPF application handles secrets, files, processes, untrusted data, exceptions, logging, or input validation. The shared security rules decide what to protect: load `rules/security/index.md`, the topic rule for each affected boundary, and `rules/csharp/references/security.md` for the .NET APIs. This file only adds what is specific to WPF; where the two differ, the shared rule wins.
 
-## Security
+## Client app security (`rules/security/references/clients.md`)
 
-* Follow the client app security rule (`rules-security-clients`): no service secrets in the app, server-side authorization, and per-user secrets only in DPAPI (`ProtectedData` with `DataProtectionScope.CurrentUser`) or Windows Credential Manager, never in settings, `app.config`, or files. Use per-user authentication such as MSAL with the Windows broker.
-* Follow the C# deserialization rule. Never pass untrusted XAML to `XamlReader.Load` or `XamlReader.Parse`, which can instantiate arbitrary types, and treat clipboard and drag-and-drop payloads from other processes as untrusted input.
-* Run with standard user rights; request elevation only for the specific operation that needs it, never for the whole application.
+* Store per-user secrets with DPAPI (`ProtectedData` with `DataProtectionScope.CurrentUser`) or Windows Credential Manager, and authenticate users with MSAL and the Windows broker (WAM).
+* Declare `requestedExecutionLevel="asInvoker"` in the manifest; start a separate elevated process only for the operation that needs administrator rights.
+* Replace the `WebBrowser` control (Internet Explorer engine) with WebView2, restricted as the client rule requires.
 
-## File and Process Access
+## Untrusted data (`rules/security/references/files.md`)
 
-* Resolve and validate file paths as the C# security rule defines before use.
+* Never pass untrusted XAML to `XamlReader.Load` or `XamlReader.Parse`, which can instantiate arbitrary types; load XAML only from the app's own resources.
+* Treat clipboard and drag-and-drop payloads from other processes as untrusted input. On .NET 10+, exchange custom data with `Clipboard.SetDataAsJson<T>` and `Clipboard.TryGetData<T>`; since .NET 9, custom types otherwise fall back to the removed `BinaryFormatter` and fail. Never enable `Windows.ClipboardDragDrop.EnableUnsafeBinaryFormatterSerialization` or the BinaryFormatter compatibility package.
+* File paths, processes, and temporary files follow the file rule and the C# security rule; create temporary files in `Directory.CreateTempSubdirectory()` (.NET 7+) or with `Path.GetRandomFileName()` and `FileMode.CreateNew`, not `Path.GetTempFileName`.
 * Do not assume files or directories exist; handle missing files, permissions, and locked files with clear user feedback.
-* Start processes as the C# security rule defines: `UseShellExecute = false` set explicitly (it defaults to `true` on .NET Framework), an absolute executable path, `ArgumentList` on .NET Core 2.1+, and no untrusted arguments to `.bat` or `.cmd` targets.
-* Create temporary files with `Path.GetTempFileName` or a private directory and delete them when done.
 
-## Error Handling
-
-Follow the C# safety and error-handling rule, plus:
+## Error handling (`rules/csharp/references/safety-and-errors.md`)
 
 * Show users clear, actionable messages instead of raw exception text.
-* Wire `Application.DispatcherUnhandledException`, `TaskScheduler.UnobservedTaskException`, and `AppDomain.CurrentDomain.UnhandledException` once at startup to log the failure and decide whether the app can continue.
+* Wire the global handlers once at startup. `Application.DispatcherUnhandledException` is the only one that can keep the app running: set `Handled` only when the state is known to be consistent. `AppDomain.CurrentDomain.UnhandledException` only notifies before the process ends, so log and flush there. `TaskScheduler.UnobservedTaskException` does not end the process; log it and call `SetObserved()` deliberately.
 * Do not start fire-and-forget tasks whose exceptions nobody observes.
 
-## Logging
-
-Follow the C# logging rule (message templates, no secrets), plus:
+## Logging (`rules/security/references/logging.md`)
 
 * Do not log every property change or binding update, and keep logging off the UI thread's hot paths.
 
 ## Validation
 
-* Implement input validation in view models with `INotifyDataErrorInfo` (or the project's MVVM library, such as CommunityToolkit.Mvvm `ObservableValidator`); keep complex validation out of XAML `ValidationRule`s.
-* UI validation is not a security boundary; validate again in the domain or backend.
+* Implement input validation in view models with `INotifyDataErrorInfo` (or the project's MVVM library, such as CommunityToolkit.Mvvm `ObservableValidator`); keep complex validation out of XAML `ValidationRule`s. UI validation is not a security boundary (client rule).

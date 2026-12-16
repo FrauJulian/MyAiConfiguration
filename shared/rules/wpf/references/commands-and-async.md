@@ -25,3 +25,5 @@ Apply these rules when implementing commands, async operations, UI-thread work, 
 
 * Unsubscribe from long-lived publishers, or use `WeakEventManager<TSource, TEventArgs>` where the publisher lives much longer than the subscriber, to prevent leaks.
 * Keep event handlers small, and do not use events as hidden global communication channels or long chains.
+* Marshal to the UI thread with `Dispatcher.InvokeAsync` and an explicit `DispatcherPriority`, never `Dispatcher.Invoke`, which blocks the caller and can deadlock.
+* Report progress through `IProgress<T>` and throttle UI updates to a few per second.
