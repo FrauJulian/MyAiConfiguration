@@ -51,7 +51,7 @@ The A/B benchmark measures whole sessions. Auto selection of local QMD search us
 
 ## Checks and tests
 
-Gitea Actions runs the repository checks from `.gitea/workflows/ci.yml`. The `build` job builds the packages once, checks that a rebuild is identical, and passes `generated/` as an artifact to the integration and client smoke-test jobs. Python is linted with ruff (default rules, configured in `ruff.toml`; benchmark task fixtures are excluded), JavaScript modules with `node --check`, and Bash with shellcheck. Every action is pinned to a full commit SHA.
+GitHub Actions runs the repository checks from `.github/workflows/ci.yml`. The `build` job builds the packages once, checks that a rebuild is identical, and passes `generated/` as an artifact to the integration and client smoke-test jobs. Python is linted with ruff (default rules, configured in `ruff.toml`; benchmark task fixtures are excluded), JavaScript modules with `node --check`, and Bash with shellcheck. Every action is pinned to a full commit SHA.
 
 Doctor captures native-command diagnostics and checks exit codes. A warning on stderr does not abort the
 PowerShell 5.1 script; failed version or configuration checks contribute to the final failure summary.
@@ -102,7 +102,7 @@ the same tests resolve YAML from QMD automatically:
 node --test scripts/tests/test-qmd-lib.mjs scripts/tests/test-qmd-daemon.mjs scripts/tests/test-qmd-search.mjs scripts/tests/test-qmd-warm.mjs scripts/tests/test-qmd-benchmark.mjs
 ```
 
-Without QMD installed, use the dependency setup from [the CI workflow](../.gitea/workflows/ci.yml).
+Without QMD installed, use the dependency setup from [the CI workflow](../.github/workflows/ci.yml).
 `QMD_PACKAGE_DIR` must point to the directory containing the test dependency's `node_modules` directory.
 A missing YAML dependency fails `test-qmd-lib.mjs` before its tests load.
 

@@ -226,11 +226,11 @@ jobs:
           unsafe_patterns+='target|permissions:[[:space:]]*write-all|actions/checkout@'
           unsafe_patterns+='v|actions/setup-python@'
           unsafe_patterns+='v|curl[[:space:]].*\|[[:space:]]*(bash|sh)|wget[[:space:]].*\|[[:space:]]*(bash|sh)'
-          ! grep -RInE "$unsafe_patterns" .gitea/workflows
-          test "$(grep -Roh 'runs-on: ubuntu-latest' .gitea/workflows | wc -l)" -ge 1
-          test "$(grep -Roh 'uses: actions/[^@]*@[0-9a-f]\{40\}' .gitea/workflows | wc -l)" -ge 1
+          ! grep -RInE "$unsafe_patterns" .github/workflows
+          test "$(grep -Roh 'runs-on: ubuntu-latest' .github/workflows | wc -l)" -ge 1
+          test "$(grep -Roh 'uses: actions/[^@]*@[0-9a-f]\{40\}' .github/workflows | wc -l)" -ge 1
           # Every action, including artifact transfer, must be pinned to a full commit SHA.
-          ! grep -RhE '^[[:space:]-]*uses:' .gitea/workflows | grep -vE 'uses:[[:space:]]*[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$)'
+          ! grep -RhE '^[[:space:]-]*uses:' .github/workflows | grep -vE 'uses:[[:space:]]*[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$)'
       - name: Check for tracked secrets
         run: |
           set -euo pipefail
