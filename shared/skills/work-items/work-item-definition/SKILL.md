@@ -14,7 +14,7 @@ Use when a request lacks enough detail to estimate or verify the intended outcom
 3. Define what is in scope and what is explicitly out of scope, based on the request and current behavior.
 4. Write observable acceptance criteria as Given/When/Then, including the failure and edge cases that matter. Each criterion must be checkable by a test or a visible outcome, because `work-item-verification` maps evidence to exactly these lines.
 5. Record constraints, dependencies, compatibility requirements, and assumptions separately. Apply the planning checkpoint in `technical-research` before accepting external technology constraints as established, and carry its evidence or gaps into the item.
-6. Route open decisions instead of guessing: product, design, navigation, or workflow choices go to `business-review`; uncertain callers, contracts, or blast radius go to `change-impact-analysis`.
+6. Route open decisions instead of guessing: run `business-review` on product, design, navigation, or workflow choices (such as which export format customers need) before writing criteria that depend on them, and do not settle them with a default in the title or scope; uncertain callers, contracts, or blast radius go to `change-impact-analysis`.
 7. Ask only questions whose answers would materially change behavior, contracts, permissions, or acceptance. Choose safe, reversible defaults for minor implementation details.
 8. Give a rough size (small, medium, or large, with the main driver). Split a large item into vertical slices: each child delivers one user-visible outcome through every layer it needs and has its own acceptance criteria, never a split by layer such as "backend" and "UI".
 
