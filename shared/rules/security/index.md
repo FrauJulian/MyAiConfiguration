@@ -8,23 +8,26 @@ Apply this language- and framework-independent baseline to changes to or reviews
 * Bound attacker-controlled work: input and output sizes, computation, memory, concurrency, retries, and time. Use timeouts, quotas, and rate limits where needed to prevent resource exhaustion and denial of service.
 * Protect secrets and sensitive data throughout their lifecycle. Minimize collection and retention; never hardcode, commit, log, expose, or send them to unauthorized destinations.
 * Use maintained platform mechanisms for authentication, authorization, cryptography, serialization, and transport security. Do not invent cryptography or bypass validation, certificate checks, or other controls.
+* Handle errors, timeouts, and unexpected states explicitly: roll back partial changes, and never let an exception or missing value skip an authorization, validation, or integrity check.
+* Never pass untrusted input to `eval`, dynamic code generation, template compilation, or expression evaluators.
 * Keep dependencies and privileges minimal. Return safe errors and diagnostics without exposing secrets or internal details.
 
 ## Focused Security Rules
 
 Load only the topic rules that match the affected boundary.
 
-| Topic | Codex rule | Claude skill |
-| --- | --- | --- |
-| Authentication, authorization, sessions, tokens, permissions, and tenants | `references/auth.md` | `rules-security-auth` |
-| Inbound HTTP endpoints, webhooks, request handling, and API (de)serialization | `references/api.md` | `rules-security-api` |
-| Browsers, cookies, redirects, XSS, and CSRF | `references/web.md` | `rules-security-web` |
-| Databases, queries, persistence, and sensitive data | `references/data.md` | `rules-security-data` |
-| Files, uploads, archives, paths, processes, IPC, XML parsing, and deserialization | `references/files.md` | `rules-security-files` |
-| Outbound HTTP calls, URL fetching, proxies, TLS, and SSRF | `references/network.md` | `rules-security-network` |
-| Cryptography, secrets, keys, and credentials | `references/crypto.md` | `rules-security-crypto` |
-| Dependencies, packages, plugins, builds, containers, infrastructure as code, deployment, and CI | `references/supply-chain.md` | `rules-security-supply-chain` |
-| LLM calls, prompts, agents, tools, and retrieval (RAG) | `references/ai.md` | `rules-security-ai` |
-| Security logging, audit trails, and monitoring | `references/logging.md` | `rules-security-logging` |
-| Desktop and mobile client apps | `references/clients.md` | `rules-security-clients` |
-| Active security testing and exploit validation | `references/testing.md` | `rules-security-testing` |
+| Topic | Rule |
+| --- | --- |
+| Authentication, authorization, sessions, tokens, permissions, and tenants | `references/auth.md` |
+| Inbound HTTP endpoints, webhooks, request handling, and API (de)serialization | `references/api.md` |
+| Browsers, cookies, redirects, XSS, and CSRF | `references/web.md` |
+| Databases, queries, persistence, and sensitive data | `references/data.md` |
+| Files, uploads, archives, paths, processes, IPC, XML parsing, and deserialization | `references/files.md` |
+| Unsafe code, pointers, manual memory management, buffer pooling, and native interop (memory safety) | `references/memory.md` |
+| Outbound HTTP calls, URL fetching, proxies, TLS, and SSRF | `references/network.md` |
+| Cryptography, secrets, keys, and credentials | `references/crypto.md` |
+| Dependencies, packages, plugins, builds, containers, infrastructure as code, deployment, and CI | `references/supply-chain.md` |
+| LLM calls, prompts, agents, tools, and retrieval (RAG) | `references/ai.md` |
+| Security logging, audit trails, and monitoring | `references/logging.md` |
+| Desktop and mobile client apps | `references/clients.md` |
+| Active security testing and exploit validation | `references/testing.md` |
