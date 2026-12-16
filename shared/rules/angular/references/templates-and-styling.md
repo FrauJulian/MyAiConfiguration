@@ -15,3 +15,4 @@ Apply these rules when writing Angular templates, control flow, or component sty
 
 * Keep styles scoped to the component and follow the project's styling strategy; avoid unnecessary global CSS and mixing styling approaches.
 * Prefer design tokens and shared styles over magic values. Avoid excessive specificity, `!important`, and selectors that depend on fragile DOM structure.
+* Use `[class.x]`, `[style.x]`, or `[class]` bindings instead of `NgClass` and `NgStyle`, and never mark pipes `pure: false` in frequently rendered templates, because impure pipes run on every change detection pass.
