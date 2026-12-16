@@ -12,4 +12,6 @@ Apply these rules when adding or changing inbound HTTP endpoints, webhooks, requ
 * Deserialize request bodies into explicit types. Never let the payload choose the runtime type (polymorphic type names, class names, or default typing) unless the allowed subtypes are registered explicitly; bound body size and nesting depth. Parse XML with external entities and DTDs disabled.
 * Keep authorization, validation, serialization, and error responses consistent with the published schema and supported clients.
 * For inbound webhooks, verify the sender's signature (for example an HMAC over the raw body) with a constant-time comparison before parsing or acting on the payload, reject stale timestamps and repeated event IDs to stop replay, process events idempotently, and keep signing secrets per sender and rotatable.
+* For credentialed CORS, allow only an explicit allowlist of origins, never reflect an arbitrary `Origin` or allow `null` with `Access-Control-Allow-Credentials: true`, and send `Vary: Origin`.
+* Treat responses from third-party APIs and webhooks you call as untrusted input: validate them, bound their size and time, and do not follow their redirects blindly.
 * Test malformed, oversized, unauthenticated, unauthorized, cross-user, cross-tenant, and duplicate requests within the user's requested scope.
