@@ -51,7 +51,7 @@ The A/B benchmark measures whole sessions. Auto selection of local QMD search us
 
 ## Checks and tests
 
-GitHub Actions runs the repository checks from `.github/workflows/ci.yml`. The `build` job builds the packages once, checks that a rebuild is identical, and passes `generated/` as an artifact to the integration and client smoke-test jobs. Python is linted with ruff (default rules, configured in `ruff.toml`; benchmark task fixtures are excluded), JavaScript modules with `node --check`, and Bash with shellcheck. Every action is pinned to a full commit SHA.
+GitHub Actions runs the repository checks from `.github/workflows/ci.yml`. The `build` job builds the packages once, checks that a rebuild is identical, and passes `generated/` as an artifact to the integration and client smoke-test jobs. Python is linted with ruff (default rules, configured in `ruff.toml`; benchmark task fixtures are excluded), JavaScript modules with `node --check`, and Bash with shellcheck. Every action is pinned to a full commit SHA; Dependabot (`.github/dependabot.yml`) proposes weekly, grouped updates to those pins after a 7-day cooldown.
 
 Doctor captures native-command diagnostics and checks exit codes. A warning on stderr does not abort the
 PowerShell 5.1 script; failed version or configuration checks contribute to the final failure summary.
