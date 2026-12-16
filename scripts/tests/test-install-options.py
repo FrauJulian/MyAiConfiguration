@@ -172,6 +172,12 @@ class InstallOptionsTests(unittest.TestCase):
         self.assertEqual(OPTIONS.filter_instructions(text, False), 'Line one.\nLine three.\n')
         self.assertEqual(OPTIONS.filter_instructions(text, True), text)
 
+    def test_general_rules_without_semantic_search_keep_search_routing(self):
+        filtered = OPTIONS.filter_instructions((ROOT / 'shared/rules/general.md').read_text(encoding='utf-8'), False)
+        self.assertNotIn('semantic-search', filtered)
+        self.assertIn('use direct reads or `rg`', filtered)
+        self.assertIn('repository route in `research`', filtered)
+
     def test_qmd_warm_match_is_anchored(self):
         self.assertTrue(OPTIONS.is_qmd_warm({'command': 'bash "/c/hooks/scripts/qmd-warm.sh"'}))
         self.assertTrue(OPTIONS.is_qmd_warm({'command_windows': r'pwsh "C:\hooks\Start-QmdWarm.ps1"'}))
