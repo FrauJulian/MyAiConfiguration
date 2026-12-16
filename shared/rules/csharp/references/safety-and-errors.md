@@ -12,3 +12,4 @@ Apply these rules when handling external input, failures, logs, or sensitive inf
 * Use narrow exception handling around the operation that can fail. Do not catch broadly merely to retry, continue with partial state, or convert failures into success.
 * Avoid returning different error detail to unauthenticated callers when it would disclose whether protected accounts, records, or resources exist.
 * Treat resource limits as part of safe error handling: cap request bodies, page sizes, query complexity, decompressed data, collection sizes, parser depth, and other attacker-controlled work.
+* On .NET 10+, follow CA1873: do not compute expensive log arguments when the log level is disabled.
