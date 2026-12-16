@@ -1,11 +1,6 @@
----
-name: e2e-test-write
-description: Use when adding, changing, or fixing end-to-end or UI tests that drive a running app's interface (Playwright, FlaUI, Appium), including flaky UI tests.
----
-
 # E2E and UI Test Write
 
-Use when a test must drive the real interface of a running application. For isolated logic use `unit-test-write`; for service boundaries without a UI use `integration-test-write`. When Superpowers `test-driven-development` applies, it sets the order (failing test first); this skill decides what deserves an end-to-end test and how to make it reliable.
+Use when a test must drive the real interface of a running application. For isolated logic use `references/unit.md`; for service boundaries without a UI use `references/integration.md`. When Superpowers `test-driven-development` applies, it sets the order (failing test first); this reference decides what deserves an end-to-end test and how to make it reliable.
 
 ## Decide what to test
 
@@ -13,6 +8,8 @@ Use when a test must drive the real interface of a running application. For isol
 * Push every check as far down as it can go. Validation rules, edge cases, and calculations belong in unit or component tests; an end-to-end test proves that the layers work together for a real user.
 * Do not duplicate lower-level coverage, and delete end-to-end tests that add nothing beyond it.
 * Test what you control. Mock or stub third-party services at the network or service boundary instead of driving external sites.
+* For each critical journey, add the real-user behaviors from the skill's case list that could break it, and assert what the user should see: one order after a double-clicked submit, a sensible page after Back or Refresh mid-flow, no lost input on a dropped connection, a clear prompt when the session expires.
+* In Playwright, simulate them instead of waiting for them: a second `page` in the same context for two tabs, `page.goBack()` and `page.reload()` for navigation, `browserContext.setOffline(true)` for network loss, `page.route` to fail or delay a request, and `page.clock` (`install`, then `fastForward` or `runFor`) to reach timeouts and session expiry without real waiting.
 
 ## Write the test
 

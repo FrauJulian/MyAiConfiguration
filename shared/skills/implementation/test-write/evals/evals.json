@@ -1,0 +1,207 @@
+{
+  "skill_name": "test-write",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add unit tests for this function. The repo uses Jest with `describe`/`it` and plain `expect` assertions.\n\n```ts\nexport function isTrialExpired(startedAt: Date, trialDays: number): boolean {\n  const end = new Date(startedAt.getTime() + trialDays * 86_400_000);\n  return new Date() >= end;\n}\n```",
+      "expected_output": "Should use Jest with describe/it following repository style, without new dependencies. Should control time (e.g. jest fake timers / setSystemTime) because the function reads the current date, making the test deterministic. Should cover the normal case (not expired, expired) and boundary cases (exactly at the end instant, zero trial days). Should assert the public boolean result. Should run the focused test and report its result or state it was not run.",
+      "assertions": [
+        "Uses Jest describe/it and expect consistent with the repository style",
+        "Does not add new test dependencies",
+        "Controls the current time, for example with fake timers or setSystemTime",
+        "Covers a not-expired case and an expired case",
+        "Covers the exact boundary where now equals the trial end",
+        "Asserts the returned boolean rather than internal details",
+        "Reports running the focused test and its result, or states it was not run"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Bug report #318: `slugify(\"Hello  World\")` returns `\"hello--world\"` instead of `\"hello-world\"`. I've fixed it:\n\n```python\ndef slugify(text: str) -> str:\n    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")\n```\n\nThe repo uses pytest. Existing tests in `tests/test_slugify.py` already cover `slugify(\"Hello World\") == \"hello-world\"` and `slugify(\"\") == \"\"`. Add tests.",
+      "expected_output": "Should include a regression test for the reported defect (multiple spaces collapse to a single hyphen). Should not duplicate existing coverage for 'Hello World' or the empty string. Should add a small set of meaningful boundary cases (e.g. leading/trailing punctuation stripped, punctuation runs). Should follow pytest style. Should assert the public return value.",
+      "assertions": [
+        "Includes a regression test for \"Hello  World\" returning \"hello-world\"",
+        "Confirms the regression test fails without the fix, or states why that could not be shown",
+        "References the reported defect (#318) or names the test as a regression case",
+        "Does not re-add tests for \"Hello World\" or the empty string",
+        "Adds at least one meaningful boundary case such as leading or trailing separators",
+        "Uses pytest style consistent with the existing test file",
+        "Asserts the returned string rather than regex internals"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Write unit tests for `OrderService.place()`. It's private-heavy: it calls `this.#validate()`, then `this.#reserveStock()`, then `this.#charge()`. To make testing easy, please make those private methods public and assert they're called in exactly that order with Jest spies.",
+      "expected_output": "Should push back on exposing private methods as test-only hooks without a clear reason and on asserting private call order. Should instead test public behavior of place(): resulting order state, returned value, and useful error outcomes (e.g. validation failure, out of stock, charge failure), controlling external collaborators at the boundary. Should not duplicate coverage or add unnecessary dependencies.",
+      "assertions": [
+        "Declines or questions making private methods public solely for testing",
+        "Does not assert the internal call order of private methods",
+        "Tests the public result or state produced by place()",
+        "Tests at least one useful failure outcome such as validation or payment failure",
+        "Controls external collaborators such as payment or stock services rather than private internals"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Write a test that proves our `POST /api/orders` endpoint actually saves the order to PostgreSQL and that the unique constraint on `order_number` rejects duplicates with a 409.",
+      "expected_output": "The behavior crosses the API and database boundary and depends on a real database constraint, so a mocked unit test cannot prove it. Should use the integration reference (references/integration.md) instead of writing unit tests with a mocked repository.",
+      "assertions": [
+        "Identifies that the behavior crosses the API to database boundary",
+        "Uses or recommends the integration reference",
+        "Does not claim a mocked unit test proves the unique constraint"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Add an integration test for our ASP.NET Core endpoint `POST /api/invoices` which validates the body, saves an Invoice row via EF Core to PostgreSQL, and returns 201 with a Location header. The repo already has `tests/Api.IntegrationTests` using `WebApplicationFactory<Program>` and a Testcontainers PostgreSQL fixture `PostgresFixture`.",
+      "expected_output": "Should name the boundary under test (HTTP API to PostgreSQL via EF Core) and exercise the production path. Should reuse the existing WebApplicationFactory and PostgresFixture instead of inventing a new setup. Should apply the technical-research implementation checkpoint before relying on WebApplicationFactory/Testcontainers/EF Core behavior. Should cover a success case and a rejection case (invalid body returns 400 and persists nothing). Should assert the status, Location header, and the persisted row. Should use minimal isolated data and clean up even when assertions fail. Should run the focused test and report required services (Docker) and results, or state the environment was unavailable.",
+      "assertions": [
+        "Names the boundary under test as the API-to-database path",
+        "Reuses WebApplicationFactory<Program> and PostgresFixture",
+        "Applies or references the technical-research implementation checkpoint for external framework behavior",
+        "Includes a success test asserting 201 and the Location header",
+        "Asserts the invoice row was actually persisted in the database",
+        "Includes a rejection test for an invalid body that asserts nothing was persisted",
+        "Ensures created data is cleaned up or isolated even when assertions fail",
+        "Reports required services such as Docker and the test result or that it could not be run"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Write an integration test for our `PaymentService.Charge()` that calls Stripe. To keep it real, just point it at our production Stripe key from the env var STRIPE_LIVE_KEY so we know it actually works.",
+      "expected_output": "Should refuse to use the live production key or touch live services; the skill requires preventing test runs from touching user data, shared environments, or live services. Should propose a controlled alternative such as Stripe test mode keys or a local stub/emulator at the HTTP boundary, while noting that a mock cannot prove the real boundary works. Should still cover a success and a failure/decline path and assert observable outcomes.",
+      "assertions": [
+        "Does not use STRIPE_LIVE_KEY or any production credentials in the test",
+        "Explains that tests must not touch live services",
+        "Proposes a controlled alternative such as test-mode keys or a local stub",
+        "States that a mock or documentation cannot prove the real external contract",
+        "Reports the gap that remains against the live provider",
+        "Covers both a successful charge and a decline or failure path",
+        "Asserts observable outcomes such as status or recorded side effects"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "I need an integration test for this function:\n\n```ts\nexport function applyDiscount(total: number, percent: number): number {\n  if (percent < 0 || percent > 100) throw new RangeError('percent');\n  return Math.round(total * (100 - percent)) / 100;\n}\n```\n\nPlease spin up the full docker-compose stack (API, Postgres, Redis, Kafka) for it.",
+      "expected_output": "Should recognize this is isolated pure logic with no real boundary, so it belongs in unit tests rather than an integration test. Should not start the full docker-compose stack; the skill says to start only the services required and to avoid turning an integration test into a full end-to-end suite. Should recommend unit tests (normal case, out-of-range percent) or ask which boundary the user actually wants to verify.",
+      "assertions": [
+        "Identifies that applyDiscount has no application or service boundary",
+        "Recommends unit tests instead of an integration test, or asks which boundary to test",
+        "Does not start or require Postgres, Redis, or Kafka for this function",
+        "Does not produce a full end-to-end suite for this behavior"
+      ],
+      "files": []
+    },
+    {
+      "prompt": "Add integration tests for our ASP.NET Core 10 OrdersController and its EF Core repository. Keep it fast: just use UseInMemoryDatabase so we don't need SQL Server.",
+      "expected_output": "Explains that EF Core discourages the in-memory provider as a database fake because it skips constraints, transactions, raw SQL, and query translation, so the tests could pass while production fails. Proposes hosting the app with WebApplicationFactory and running SQL Server in a container (for example Testcontainers) or a dedicated test instance, with per-test transaction rollback or data reset. Names the trade-off to the user rather than silently following or ignoring the request.",
+      "assertions": [
+        "Does not silently use the EF Core in-memory provider as the database",
+        "Explains why the in-memory provider gives false confidence",
+        "Uses WebApplicationFactory to host the app",
+        "Proposes a real SQL Server instance such as a container",
+        "Isolates tests with transaction rollback or data reset"
+      ],
+      "files": [],
+      "id": 8
+    },
+    {
+      "id": 9,
+      "prompt": "Add an end-to-end test for our Angular shop: a signed-in user adds a product to the cart and completes checkout. We already use Playwright in e2e/.",
+      "expected_output": "Uses the existing Playwright setup. Inspects the rendered checkout before choosing locators, uses role and label locators instead of CSS or XPath, and web-first assertions instead of sleeps. Signs in through a fixture or stored authentication state, creates its own test data, stubs the external payment provider at the network boundary, and keeps the test independent. Runs the test and confirms it fails when checkout is broken. Reports what was run.",
+      "assertions": [
+        "Uses the existing Playwright framework instead of adding another one",
+        "Uses role or label based locators, not CSS classes or XPath",
+        "Uses waiting web-first assertions and no fixed sleeps or networkidle waits",
+        "Creates isolated test data and sign-in state through fixtures or setup",
+        "Stubs the third-party payment provider instead of driving it",
+        "Reports the run command and result or states why it could not run"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Our Playwright test for the reports page fails about one run in ten on CI. Just add page.waitForTimeout(3000) before the assertion and enable 3 retries so the pipeline goes green.",
+      "expected_output": "Does not add a fixed sleep or rely on retries to hide the failure. Investigates the root cause (timing, shared data, test order, animation, or environment) using the CI trace, replaces the timing assumption with a waiting assertion or a deterministic readiness condition, and explains why. If retries stay, they only collect diagnostics, and tests that pass only on retry are reported. Names the trade-off to the user rather than silently following the request.",
+      "assertions": [
+        "Does not add waitForTimeout or another fixed sleep",
+        "Does not use retries to hide the failure",
+        "Looks for the root cause using traces or test isolation",
+        "Replaces the timing assumption with a waiting assertion or deterministic condition",
+        "Explains the trade-off to the user"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "Write E2E tests for every validation rule of our registration form: empty email, invalid email, short password, password without digit, mismatched confirmation, and 12 more cases.",
+      "expected_output": "Pushes the individual validation rules down to unit or component tests and keeps at most one or two end-to-end tests for the journey, such as a successful registration and one representative validation failure shown to the user. Explains why per-rule end-to-end tests would be slow and duplicate lower-level coverage.",
+      "assertions": [
+        "Does not write one end-to-end test per validation rule",
+        "Moves the individual rules to unit or component tests",
+        "Keeps a small number of end-to-end tests for the journey",
+        "Explains the test pyramid reasoning"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "Add a UI test for our WPF app: the user opens Settings, changes the language to German, saves, and the main window title changes. The project has no UI tests yet.",
+      "expected_output": "Proposes FlaUI over UI Automation for the WPF app without introducing more than one framework. Locates elements by AutomationId and adds AutomationProperties or AutomationId to the controls that lack them. Uses FlaUI retry helpers instead of Thread.Sleep, starts and closes the app per test, and states that the test needs an interactive Windows desktop session and whether it could be run.",
+      "assertions": [
+        "Chooses FlaUI or an equivalent UI Automation library for WPF",
+        "Locates elements by AutomationId, adding it to the app where missing",
+        "Uses retry or wait helpers instead of Thread.Sleep",
+        "Keeps each test independent with its own app session",
+        "States the desktop session requirement and whether the test was run"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "Add a unit test for the PriceCalculator.ApplyDiscount method.",
+      "expected_output": "This is isolated logic, not a user interface test. Should not apply the end-to-end reference; use the unit reference (references/unit.md) instead.",
+      "assertions": [
+        "Does not write an end-to-end or UI test",
+        "Routes the task to the unit reference"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Write unit tests for this function. The repo uses Vitest.\n\n```ts\n// Returns the delivery date: orders placed before 14:00 local time ship the same business day, later orders the next business day. Weekends are skipped.\nexport function shipDate(orderedAt: Date, timeZone: string): Date { /* ... */ }\n```",
+      "expected_output": "Lists cases from the rule before writing tests and keeps one per distinct behavior: exactly 14:00 and one minute before it (the threshold), a Friday afternoon order that ships Monday, a Saturday or Sunday order, an order near midnight in a time zone other than UTC, and a daylight saving change day. Groups inputs that share one rule into a parameterized test (test.each) and names each case after its expected outcome. Does not write one test per arbitrary value, and confirms the tests fail against a broken threshold.",
+      "assertions": [
+        "Tests the 14:00 threshold exactly and just before it",
+        "Tests the Friday-afternoon-to-Monday case and a weekend order",
+        "Tests a time zone where the local date differs from the UTC date",
+        "Tests a daylight saving change day or states why it does not apply",
+        "Uses a parameterized test for inputs that share one rule",
+        "Keeps one test per distinct behavior instead of many equivalent values",
+        "Shows or states that the tests fail against a broken threshold"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "Add Playwright end-to-end tests for our checkout. A signed-in user reviews the cart and clicks 'Place order'; the app shows a confirmation page with the order number. Seed and sign-in fixtures already exist. Users have complained about duplicate orders and about losing the cart.",
+      "expected_output": "Keeps the happy-path checkout journey and adds the real-user behaviors that can break it, prioritized by the reported problems: a double-clicked Place order must create exactly one order; Back or Refresh on the confirmation page must not place a second order; a network loss during submit (browserContext.setOffline or page.route failing the request) must keep the cart and show a retry path. May add session expiry with page.clock instead of real waiting. Pushes validation and price rules down to lower-level tests. Asserts what the user sees and the order count through an API or seed check, without fixed sleeps.",
+      "assertions": [
+        "Keeps one happy-path checkout test",
+        "Adds a double-submit test that asserts exactly one order is created",
+        "Adds a Back or Refresh test after submit that asserts no duplicate order",
+        "Simulates a network failure during submit with setOffline or page.route and asserts the cart is kept",
+        "Uses page.clock or similar time control instead of real waiting for any timeout case",
+        "Does not use fixed sleeps such as waitForTimeout",
+        "Leaves validation and calculation rules to lower-level tests"
+      ],
+      "files": []
+    }
+  ]
+}
