@@ -11,3 +11,5 @@ Apply these rules when optimizing TypeScript runtime, rendering, or memory use.
 * Prefer platform APIs over custom low-level code or dependencies. Use `structuredClone` only when a deep clone is required and its data constraints are met.
 * Cache only repeated measurable work, with bounded size, explicit keys, expiry/invalidation, and safe treatment of user- or tenant-specific data.
 * Do not add batching or parallelism without preserving ordering, cancellation, rate limits, and failure behavior. Measure end-to-end results after the change.
+* Initialize all properties in constructors and never `delete` properties on hot objects, so engines keep stable object shapes; use `Map` for dynamic keys.
+* Pass large `ArrayBuffer`s to workers in the transfer list instead of structured-cloning them.
