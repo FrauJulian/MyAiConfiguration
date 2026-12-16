@@ -2,7 +2,7 @@
 
 Apply these principles across interface work. Use the other UI/UX rules only for the affected screen or interaction.
 
-User instructions and project rules (AGENTS.md or CLAUDE.md, PRODUCT.md, DESIGN.md, the existing design system) override these rules. When the Impeccable and Apple Design skills are installed, follow the roles and precedence in `plugin-workflow`'s UI section; these rules stay the baseline beneath them.
+User instructions and project rules (AGENTS.md or CLAUDE.md, PRODUCT.md, DESIGN.md, the existing design system) override these rules. When the Impeccable and Apple Design skills are installed, `ui-ux-workflow` runs them under these rules, which override both plugins.
 
 * Design for clarity and low cognitive load. Give each screen a clear purpose and make important actions easy to discover.
 * Prefer familiar, predictable patterns. Keep layouts calm, group related content, and use hierarchy, spacing, typography, and color consistently.

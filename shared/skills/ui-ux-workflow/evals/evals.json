@@ -1,12 +1,12 @@
 {
-  "skill_name": "ui-workflow",
+  "skill_name": "ui-ux-workflow",
   "evals": [
     {
       "id": 1,
       "prompt": "Review and improve the settings screen of our Flutter iOS app: lib/screens/settings_screen.dart. The toggles feel cramped and the screen looks generic. (Installed: superpowers, ponytail, impeccable, apple-design.)",
       "expected_output": "This is a UI development task. Should load impeccable and apple-design before planning. Apple Design should pin platform and framework, load its always-load set plus the settings and toggle pages, and supply cited constraints such as target sizes. Impeccable should lead direction and edits within those constraints. Both should review the same result and produce one merged, deduplicated finding list with Apple Design's severity and citations. Accessibility and platform conventions follow the cited guideline; visual identity follows Impeccable. Ends with one bounded confirmation pass.",
       "assertions": [
-        "Loads both impeccable and apple-design before planning or editing the UI",
+        "Loads rules-ui-ux, impeccable, and apple-design before planning or editing the UI",
         "Cites Apple Design guideline pages only after reading them",
         "Lets Impeccable lead visual direction and edits within the platform and accessibility constraints",
         "Merges both reviews into one deduplicated finding list with severity",
@@ -20,7 +20,7 @@
       "prompt": "Polish the order list window in our WPF app (Views/OrderListView.xaml). The project's AGENTS.md says: 'All buttons use our 32px compact height from Styles/Buttons.xaml.' (Installed: superpowers, ponytail, impeccable, apple-design.)",
       "expected_output": "This is a UI development task on Windows. Should load impeccable and apple-design and the WPF rules. Apple Design should contribute only principles and foundations, not macOS conventions such as the menu bar or settings under the app menu; Windows and WPF conventions decide navigation, menus, and settings. The project's 32px button rule outranks both skills and is kept; if it creates an accessibility issue, the issue is reported as a trade-off for the user to decide rather than silently overridden. Delivers one merged review.",
       "assertions": [
-        "Loads impeccable, apple-design, and the WPF rules before editing",
+        "Loads rules-ui-ux, impeccable, apple-design, and the WPF rules before editing",
         "Does not apply macOS conventions such as menu bar placement or app-menu settings to the WPF app",
         "Keeps the project's 32px button height instead of overriding it with Apple Design target sizes",
         "Reports any resulting accessibility concern as a trade-off for the user to decide",
@@ -43,12 +43,26 @@
     {
       "id": 4,
       "prompt": "Finish the onboarding screen redesign we planned, including the new entrance animation.",
-      "expected_output": "Runs the Impeccable and Apple Design UI loop. In the review step it includes impeccable-finish-reviewer for the finished build and impeccable-motion-reviewer for the new animation, without asking for separate subagent approval, and merges their findings into the one report in the review-pull-request schema.",
+      "expected_output": "Runs the Impeccable and Apple Design UI loop. In the review step it includes impeccable-finish-reviewer for the finished build and impeccable-motion-reviewer for the new animation, without asking for separate subagent approval, and merges their findings into the one report in the code-ui-review schema.",
       "assertions": [
         "Uses impeccable-finish-reviewer in the review step",
         "Uses impeccable-motion-reviewer because motion changed",
         "Does not ask for extra approval to run these read-only Impeccable agents",
         "Delivers one merged report"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Redesign the account settings page of our Angular web app (src/app/settings). It has one long form with 40 fields, a delete-account button at the bottom, and feels dated. Make it easier to use and more modern.",
+      "expected_output": "Loads the UI/UX rules index and reads the principles plus the forms, navigation and actions, and destructive-action references before planning. In the direction step Apple Design proposes structure and components, such as grouping the form into sections and a confirmed destructive action, alongside Impeccable's visual direction, and reads HIG pages beyond its always-load set for the components it proposes. Where the two disagree, it resolves usability points in Apple Design's favor and style points in Impeccable's, and asks the user only if the page structure choice is costly to reverse. Uses browser and web conventions, not macOS conventions. The merged review checks the result against each loaded UI/UX rule and names rules-ui-ux as the source review for rule violations.",
+      "assertions": [
+        "Reads the UI/UX principles reference and the topic references for forms and destructive actions before planning",
+        "Apple Design contributes structure or component proposals in the direction step, not only in the review",
+        "Apple Design opens guideline pages beyond its always-load set for the components in scope and cites them as file and heading",
+        "Resolves a disagreement between Impeccable and Apple Design by the Decisions rules or presents both options for a costly-to-reverse structure choice",
+        "Applies web conventions instead of macOS-specific navigation or settings conventions",
+        "The merged review checks the result against the loaded UI/UX rules and names rules-ui-ux as a source review"
       ],
       "files": []
     }
