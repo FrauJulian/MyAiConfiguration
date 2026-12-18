@@ -6,7 +6,17 @@ Apply these rules when delegating to subagents, coordinating parallel work, or r
 
 The main agent owns the goal, decisions, shared knowledge, and progress. Subagents report to their parent; the parent routes only relevant conclusions, file/symbol references, unresolved risks, and constraints. Direct peer communication needs a concrete dependency and parent coordination; never create a communication mesh or let subagents spawn agents.
 
-Delegate only when correctness, specialization, independence, or parallelism outweighs duplicated context and tool cost. Do cheap exploration directly. Use one implementer for contained work. Parallel roles need independent scopes and materially different value; reviewer plus verifier is not an automatic pair.
+Work subagent-driven: the main agent plans, decides, integrates, and verifies handoffs, and delegates non-trivial, separable work (an implementation task, a broad search, a research question, a review) to a subagent, which keeps the main context small. Keep work in the main agent when a briefing would cost more than doing it: a few direct reads or searches, a one-line edit, or a step that needs the whole conversation. Use one implementer for contained work. Parallel roles need independent scopes and materially different value; reviewer plus verifier is not an automatic pair.
+
+## Model choice
+
+When the client lets the parent pick a model per agent (Claude's Agent tool `model`), choose it per assignment from the task, not from the role. An agent without a chosen model inherits the parent's, which is the safe default.
+
+- Smallest tier (Claude: `haiku`): mechanical, fully specified work whose result is easy to check, such as locating files or symbols, listing callers, running named commands and reporting output, or an edit whose exact text the assignment gives.
+- Middle tier (Claude: `sonnet`): bounded implementation or research with clear acceptance criteria and a known area of code, and verifier runs.
+- Parent's tier, never lower: design or architecture choices, ambiguous requirements, debugging an unknown cause, reviews, and anything touching security, authentication, credentials, data loss, migrations, concurrency, money, or public contracts.
+
+When unsure between two tiers, take the stronger one: a weak result costs a rerun plus the parent's time to spot it. Check a smaller model's handoff before relying on it. If it is wrong, incomplete, or unsure, rerun the task once on a stronger tier instead of retrying on the same one. Choose a stronger model than the parent's only when the user asks for it.
 
 Each assignment contains only: concrete task, allowed scope/ownership, success criteria, a few starting references, and the handoff protocol reference. Include relevant constraints and tell workers about concurrent edits. Disable conversation inheritance when supported (for example, choose a fresh context); otherwise keep the explicit prompt minimal and do not claim isolation the client cannot provide. Never preload full conversations, repository summaries, architecture, unrelated files, or earlier agent outputs.
 
