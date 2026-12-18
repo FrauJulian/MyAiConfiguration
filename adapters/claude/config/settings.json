@@ -1,7 +1,7 @@
 {
   "permissions": {
     "defaultMode": "auto",
-    "allow": ["Agent", "__SHELL_TOOL__(mcporter call context7.*)"],
+    "allow": ["Agent", "__SHELL_TOOL__(mcporter call context7.*)", "mcp__terminal__run_in_terminal", "mcp__Claude_Browser"],
     "deny": ["PowerShell(git reset --hard*)", "PowerShell(git clean*)", "PowerShell(Remove-Item *-Recurse*)", "Bash(git reset --hard*)", "Bash(git clean*)", "Bash(rm -rf*)"]
   },
   "sandbox": __CLAUDE_SANDBOX__,
