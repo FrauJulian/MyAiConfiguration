@@ -160,14 +160,23 @@ def check_tokens(tokens, shell=None):
             return 'deleting untracked files (git clean -f)'
         if subcommand == 'checkout' and ('--' in rest or '.' in rest):
             return 'discarding file changes (git checkout -- <path>)'
+        if subcommand in ('checkout', 'switch') and ('f' in short_flags(rest) or '--force' in rest or '--discard-changes' in rest):
+            return f'discarding work tree changes (git {subcommand} --force)'
         if subcommand == 'restore' and rest and ('--staged' not in rest or '--worktree' in rest):
             return 'discarding file changes (git restore)'
         if subcommand == 'push' and ('f' in short_flags(rest) or any(item.startswith(('--force', '+')) for item in rest)):
             return 'overwriting remote history (git push --force)'
         if subcommand == 'stash' and rest[:1] == ['clear']:
             return 'deleting all stashes (git stash clear)'
-    if program == 'find' and '-delete' in lowered:
-        return 'deleting found files (find -delete)'
+    if program == 'find':
+        if '-delete' in lowered:
+            return 'deleting found files (find -delete)'
+        # The command after -exec runs once per match; split_segments already cut it off at {} or ;.
+        for index, item in enumerate(lowered):
+            if item in ('-exec', '-execdir', '-ok', '-okdir'):
+                reason = check_tokens(arguments[index + 1:], shell)
+                if reason:
+                    return reason
     powershell_remove = program in POWERSHELL_REMOVE or (shell != 'bash' and program in POWERSHELL_REMOVE_ALIASES)
     if powershell_remove and any(RECURSE_PARAMETER.fullmatch(item) for item in lowered):
         return 'recursive deletion (Remove-Item -Recurse)'
