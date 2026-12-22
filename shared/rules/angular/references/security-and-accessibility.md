@@ -1,16 +1,19 @@
 # Angular Security and Accessibility
 
-Apply these rules when Angular code renders untrusted content, binds HTML or URLs, configures HTTP security, handles tokens, or builds interactive UI. Load `rules-security-web` for the general browser rules and `rules-ui-ux-visual-and-accessibility` for general accessibility; this file adds only Angular specifics.
+Apply these rules when Angular code renders untrusted content, binds HTML or URLs, configures HTTP security, handles tokens, or builds interactive UI. The shared security rules decide what to protect: load `rules/security/index.md` and the topic rule for each affected boundary, and `rules/ui-ux/references/visual-and-accessibility.md` for general accessibility. This file only names the Angular APIs that implement them; where the two differ, the shared rule wins.
 
-## Security
+## Cross-site scripting (`rules/security/references/web.md`)
 
-* Use `bypassSecurityTrust*` only as the shared web security rule allows: compile-time constants, developer-controlled values, or output of a maintained sanitizer, with the reason in a comment.
-* `[innerHTML]` is sanitized, but `ElementRef.nativeElement.innerHTML` and `Renderer2.setProperty(el, 'innerHTML', ...)` bypass sanitization; never use them with untrusted content.
-* Never build templates from user data or compile templates at runtime.
-* Angular's `HttpClient` sends the XSRF token (configured with `withXsrfConfiguration`) only on mutating requests to relative or same-origin URLs. APIs on another origin that use cookie authentication need their own CSRF protection.
-* Prefer `autoCsp` (build option, inline scripts only, not with SSR) or a nonce through `ngCspNonce` or `CSP_NONCE` over relaxing the Content Security Policy.
-* Never place server secrets in the Angular application. Handle session tokens as the shared web security rule defines: prefer `HttpOnly` cookies or a backend-for-frontend; tokens the app must hold stay in memory, and refresh tokens never go into `localStorage` or `sessionStorage`.
-* Route guards and hidden UI are navigation aids, not authorization; enforce authorization on the backend.
+* Bypass sanitization with `bypassSecurityTrustHtml`, `bypassSecurityTrustUrl`, `bypassSecurityTrustResourceUrl`, `bypassSecurityTrustScript`, or `bypassSecurityTrustStyle` only under the shared web rule's conditions, with the reason in a comment. Sanitize programmatically with `DomSanitizer.sanitize(SecurityContext.HTML, value)`.
+* `[innerHTML]` is sanitized, but `ElementRef.nativeElement.innerHTML` and `Renderer2.setProperty(el, 'innerHTML', ...)` are not; never use them with untrusted content.
+* Never build templates from user data or compile templates at run time.
+* Under Trusted Types, allow only the `angular` policy; add `angular#unsafe-bypass` only where `bypassSecurityTrust*` is used, and never allow `angular#unsafe-jit` in production.
+* Generate the Content Security Policy with `autoCsp` (build option, inline scripts only, not with SSR) or pass a nonce through `ngCspNonce` or `CSP_NONCE`.
+
+## Requests and sessions (`rules/security/references/web.md`, `rules/security/references/auth.md`)
+
+* `HttpClient` sends the XSRF token (configured with `withXsrfConfiguration`) only on mutating requests to relative or same-origin URLs; cross-origin APIs with cookie authentication follow the shared CSRF rule.
+* Token storage, server secrets, and authorization follow the shared rules; route guards and hidden UI are navigation aids, never authorization.
 
 ## Accessibility
 

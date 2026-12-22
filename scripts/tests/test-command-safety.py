@@ -66,11 +66,14 @@ class HookTests(unittest.TestCase):
         for command in ('git checkout -- .', 'git checkout -- src/app.ts', 'git checkout HEAD -- a.txt', 'git checkout .',
                         'git restore .', 'git restore --worktree src', 'git push --force', 'git push -f origin main',
                         'git push --force-with-lease', 'git push origin +main', 'git stash clear',
-                        'find . -name "*.tmp" -delete'):
+                        'find . -name "*.tmp" -delete', 'find . -name x -exec rm -rf {} +', 'find . -execdir rm -rf {} \\;',
+                        'git checkout -f main', 'git checkout --force main', 'git switch -f main',
+                        'git switch --discard-changes main'):
             with self.subTest(command=command):
                 self.assertBlocked(command)
         for command in ('git checkout main', 'git checkout -b feat/x', 'git restore --staged file.txt', 'git push',
-                        'git push origin main', 'git stash list', 'find . -name "*.tmp"'):
+                        'git push origin main', 'git stash list', 'find . -name "*.tmp"', 'git switch -c feat/x',
+                        'find . -name "*.ts" -exec grep -l TODO {} +'):
             with self.subTest(command=command):
                 self.assertAllowed(command)
 
@@ -112,6 +115,14 @@ class HookTests(unittest.TestCase):
     def test_unknown_shell_checks_both_dialects(self):
         self.assertBlocked('rm -r build', 'shell')
         self.assertBlocked('rm -rf build', 'shell')
+
+    def test_claude_terminal_tab_tool_is_checked(self):
+        # The desktop app's terminal tab runs commands outside the Bash and PowerShell tools.
+        tool = 'mcp__terminal__run_in_terminal'
+        self.assertIn(tool, (ROOT / 'adapters/claude/config/settings.json').read_text(encoding='utf-8'))
+        self.assertBlocked('git reset --hard', tool)
+        self.assertBlocked('Remove-Item build -Recurse', tool)
+        self.assertAllowed('git status', tool)
 
     def test_allowed_shell_search_gets_the_search_reminder_in_the_same_process(self):
         with tempfile.TemporaryDirectory() as directory:

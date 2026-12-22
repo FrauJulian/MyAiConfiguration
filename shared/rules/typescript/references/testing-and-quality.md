@@ -9,3 +9,4 @@ Apply these rules when changing tests, lint configuration, compiler diagnostics,
 * Use `@ts-expect-error` only for an intentional, narrow case whose expected error is part of the test or contract.
 * Keep code easy to test through clear module boundaries without adding test-only production exports or hooks without a concrete reason.
 * Run focused tests, type checks, and lint for changed paths. Expand checks when shared contracts or generated types are affected.
+* Run `tsc --noEmit` in CI, because bundlers, `tsx`, and Node type stripping never type-check.

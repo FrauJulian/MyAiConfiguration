@@ -8,3 +8,4 @@ Apply these rules when adding or changing logging, audit trails, monitoring, or 
 * Keep audit records append-only and tamper evident, restrict and review read access to logs, ship them over secure transport, and alert when logging stops.
 * Correlate requests across services with an ID that carries no secrets or personal data.
 * Set log retention to what operations, security, and the law require, and delete older records.
+* Define alerts with an owner for high-signal events such as repeated authentication failures, privilege changes, and logging gaps; logging without alerting does not count as detection.

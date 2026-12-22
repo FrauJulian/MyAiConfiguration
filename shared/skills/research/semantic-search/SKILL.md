@@ -27,7 +27,7 @@ Output: JSON list of `{path, line, score, snippet}`, best first. Repository path
 2. Include domain terms you already know from the task or code, such as "tenant" or "throttle"; QMD also matches keywords. Do not present guessed identifiers as facts.
 3. Use `--top-k 5` for a targeted question and `--top-k 10` for survey questions such as "where is X done".
 4. Open the top hits and verify them against the current files before acting. The index refreshes from `git status` before each search.
-5. If no hit is relevant, run one rephrased search before switching to `rg`.
+5. If no hit is relevant, run one rephrased search before switching to the lexical search in `research`.
 6. Continue with the repository route of `research` from the verified hits: callers, tests, and conventions.
 
 ## Coverage
@@ -36,4 +36,4 @@ The index skips git-ignored files, npm and pnpm lockfiles, minified `*.min.js` b
 
 ## Failure
 
-If the command exits non-zero, continue with `rg` and state the limitation in one sentence.
+If the command exits non-zero, continue with the lexical search in `research` and state the limitation in one sentence.

@@ -1,11 +1,18 @@
 ---
 name: performance-measure
-description: Use when a performance claim, optimization, or regression needs measured before/after numbers on .NET, web, or SQL Server. Diff-only reasoning is performance-review.
+description: Use when a performance claim, optimization, or regression needs measured before/after numbers on .NET, web, Rust, or SQL Server. Diff-only reasoning is the performance review in code-ui-review.
 ---
 
 # Performance Measure
 
-Measure before and after a change instead of guessing. Load the matching performance rules (`rules-csharp-performance`, `rules-typescript-performance`, `rules-angular-performance`) and apply `technical-research` before relying on tool behavior.
+Measure before and after a change instead of guessing. Load the matching performance rules (`rules/csharp/references/performance.md`, `rules/typescript/references/performance.md`, `rules/angular/references/performance.md`, `rules/wpf/references/architecture-and-quality.md`, `rules/rust/references/performance.md`) and apply `technical-research` before relying on tool behavior.
+
+## Choose the depth
+
+- Quick check: a local question that guides the next edit ("is this loop the hot spot?", "did this change allocations?"). Run steps 1 and 3 with one or two metrics, a short warmup, and the same machine before and after; report the numbers and label the result as a quick check.
+- Full protocol: every claim that others will rely on, such as a regression verdict, a release decision, or a speedup stated in a pull request. Run all steps.
+
+When unsure, start with the quick check and escalate when the result is close to the threshold or contradicts expectations.
 
 ## 1. Define the question
 
@@ -38,6 +45,7 @@ Apply one change, rerun the identical protocol, and compare against the threshol
 | ASP.NET Core under load | Grafana: Prometheus percentiles and Tempo traces for the same window before and after | Compare p95/p99, not means. |
 | WPF and MAUI | Visual Studio Performance Profiler or PerfView on Windows; `dotnet-trace` with `dsrouter` for Android and iOS | Measure on the slowest target device class. |
 | Web and Angular | Field data (web-vitals, CrUX) at p75 decides: good is LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. In the lab, DevTools Performance in a clean profile with 4x CPU throttling, and Lighthouse | Lighthouse cannot measure INP; use Total Blocking Time as its lab proxy. Angular DevTools Profiler runs on development builds only: use it for relative comparison, never absolute numbers. |
+| Rust | `criterion` or `divan` benchmarks in `--release`; `cargo flamegraph` or `perf` for running code; allocation counts with `divan::AllocProfiler` in benchmarks or `dhat` testing mode (`dhat::HeapStats`) in a test, not a hand-written counting allocator; `heaptrack` for running programs | Consume results with `std::hint::black_box` so the optimizer cannot remove the work. Compare the same profile settings (`lto`, `codegen-units`) before and after. |
 | SQL Server | Actual execution plans, `SET STATISTICS IO, TIME ON`, Query Store (regressed queries, wait categories), wait stats, statistics staleness | Logical reads are the stable metric; elapsed time varies. Test typical and skewed parameter values for parameter sniffing. Cold-cache tests (`CHECKPOINT`, `DBCC DROPCLEANBUFFERS`) only on a test server and only with the user's go-ahead. |
 
 Measurements against shared or production systems follow the remote-system rules (`rules-microsoft`): read-only queries only, no load tests or cache flushes without an explicit request.

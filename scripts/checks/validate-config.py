@@ -126,16 +126,20 @@ def validate_rule_tree(codex_package: Path) -> None:
         for reference in sorted((index.parent / "references").glob("*.md")):
             if f"references/{reference.name}" not in linked:
                 fail(f"{reference}: not linked from {index}")
-    for link in RULE_PATH.findall((codex_package / "AGENTS.md").read_text(encoding="utf-8-sig")):
-        if not (codex_package / link).is_file():
-            fail(f"{codex_package / 'AGENTS.md'}: routes to missing rule {link}")
+    # Skills and rules cite topic rules by their Codex path, so every cited path must exist.
+    sources = [codex_package / "AGENTS.md", *sorted((codex_package / "skills").rglob("SKILL.md")), *sorted(rules.rglob("*.md"))]
+    for source in sources:
+        for link in set(RULE_PATH.findall(source.read_text(encoding="utf-8-sig"))):
+            if not (codex_package / link).is_file():
+                fail(f"{source}: routes to missing rule {link}")
 
 
 def validate_rule_routing(claude_package: Path) -> None:
-    instructions = claude_package / "CLAUDE.md"
-    for skill in set(RULE_SKILL.findall(instructions.read_text(encoding="utf-8-sig"))):
-        if not (claude_package / "skills" / skill / "SKILL.md").is_file():
-            fail(f"{instructions}: routes to missing skill {skill}")
+    # Catches leftover names of rule skills the build no longer generates, such as per-topic skills.
+    for source in [claude_package / "CLAUDE.md", *sorted((claude_package / "skills").glob("*/SKILL.md"))]:
+        for skill in set(RULE_SKILL.findall(source.read_text(encoding="utf-8-sig"))):
+            if not (claude_package / "skills" / skill / "SKILL.md").is_file():
+                fail(f"{source}: routes to missing skill {skill}")
 
 
 def main() -> int:

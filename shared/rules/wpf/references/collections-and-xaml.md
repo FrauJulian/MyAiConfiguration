@@ -26,3 +26,5 @@ Apply these rules when binding collections, writing XAML, building layouts, or r
 * Keep UI virtualization enabled for large collections and use `VirtualizingPanel.VirtualizationMode="Recycling"`.
 * These settings silently disable virtualization: `ScrollViewer.CanContentScroll="False"`, grouping without `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`, a non-virtualizing `ItemsPanel` such as `StackPanel` or `WrapPanel`, and placing the list inside a `ScrollViewer` or `StackPanel` that gives it unlimited height.
 * Verify virtualization with large data sets, and use paging or incremental loading for very large ones.
+* Sort large `ListCollectionView`s with `CustomSort` and an `IComparer` instead of reflection-based `SortDescriptions`.
+* Set `VirtualizingPanel.IsVirtualizing="True"` on `TreeView` and `EnableColumnVirtualization="True"` on wide `DataGrid`s; both are off by default.

@@ -102,7 +102,7 @@ Install and update also rebuild internally; the explicit build above lets you ch
   during both install and update. Only extensions installed and recorded by this setup can be removed through deselection.
 - Roast Room, an advisory board of AI seats that roasts a business decision, with a live room in the browser. The setup
   keeps one Git clone in `~/.my-ai-configuration/roast-room` for both clients, and a launcher skill runs it from any
-  folder (`/roast-room` in Claude Code, `$roast-room` in Codex). It runs only when invoked by name. See
+  folder (`/roast-room` in Claude Code, `$roast-room` in Codex). It runs when invoked by name, and rarely on its own when `business-review` finds a costly, contested business decision. See
   [Plugins](docs/plugins.md) for details.
 - Optional local search for both clients through QMD with Qwen3-Embedding-4B, Qwen3-Reranker-4B, and QMD Query Expansion 1.7B (Yes/No/Auto; Auto benchmarks GPU, then CPU).
 

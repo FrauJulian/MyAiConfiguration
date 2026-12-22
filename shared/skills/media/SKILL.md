@@ -7,7 +7,7 @@ description: Use when integrating, optimizing, or reviewing images, screenshots,
 
 Use the project's existing assets, components, players, and media pipeline. Ask only for missing information that affects the result.
 
-When this work belongs to a UI design or build task, follow the roles in `plugin-workflow`'s UI section: prepare media inside Impeccable's visual world.
+When this work belongs to a UI design or build task, follow the roles in `ui-ux-workflow`: prepare media inside Impeccable's visual world.
 
 ## Workflow
 

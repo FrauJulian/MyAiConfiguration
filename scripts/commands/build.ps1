@@ -152,21 +152,13 @@ foreach ($shell in @('powershell','bash')) {
     foreach ($ruleFile in Get-ChildItem $rulesRoot -File -Filter '*.md' | Where-Object Name -ne 'general.md') {
         $ruleSkills += [pscustomobject]@{ Name = "rules-$($ruleFile.BaseName)"; Body = $ruleFile.FullName; References = $null }
     }
+    # A rule directory becomes one skill: its index is the body, its topic rules ship as references/ files read on demand.
     foreach ($ruleDirectory in Get-ChildItem $rulesRoot -Directory) {
-        foreach ($ruleFile in Get-ChildItem $ruleDirectory.FullName -File -Filter '*.md' -Recurse) {
-            $relativeRulePath = $ruleFile.FullName.Substring($ruleDirectory.FullName.Length).TrimStart([char[]]@('\','/'))
-            if ($relativeRulePath -eq 'index.md') {
-                $ruleName = "rules-$($ruleDirectory.Name)"
-                $references = Join-Path $ruleDirectory.FullName 'references'
-            } else {
-                $ruleParts = $relativeRulePath.Substring(0, $relativeRulePath.Length - 3).Split([char[]]@('\','/'))
-                if ($ruleParts[0] -eq 'references') { $ruleParts = @($ruleParts | Select-Object -Skip 1) }
-                $ruleName = "rules-$($ruleDirectory.Name)-$($ruleParts -join '-')"
-                $references = $null
-            }
-            if ($ruleSkills.Name -contains $ruleName -or $claudeSkillNames.ContainsKey($ruleName)) { throw "Duplicate generated rule skill name: $ruleName" }
-            $ruleSkills += [pscustomobject]@{ Name = $ruleName; Body = $ruleFile.FullName; References = $references }
-        }
+        $indexFile = Join-Path $ruleDirectory.FullName 'index.md'
+        if (-not (Test-Path -LiteralPath $indexFile)) { throw "Rule directory has no index.md: $($ruleDirectory.FullName)" }
+        $ruleName = "rules-$($ruleDirectory.Name)"
+        if ($ruleSkills.Name -contains $ruleName -or $claudeSkillNames.ContainsKey($ruleName)) { throw "Duplicate generated rule skill name: $ruleName" }
+        $ruleSkills += [pscustomobject]@{ Name = $ruleName; Body = $indexFile; References = (Join-Path $ruleDirectory.FullName 'references') }
     }
     foreach ($ruleSkill in $ruleSkills | Sort-Object Name) {
         $skillDir = Join-Path $claudeSkills $ruleSkill.Name

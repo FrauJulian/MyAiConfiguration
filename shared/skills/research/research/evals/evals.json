@@ -122,6 +122,20 @@
         "Uses a confidence label for each claim"
       ],
       "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "The semantic-search skill is not installed. In this repository, where do we retry requests that fail with a temporary network error? I don't know any of the function names.",
+      "expected_output": "Should use the lexical search route instead of the missing semantic-search skill. Derives several candidate terms (for example retry, backoff, transient, timeout, attempt) with likely identifier spellings and searches them together in one case-insensitive rg call that lists files with counts, rather than one term per call. Reads the files with the most matches and the definitions first, including tests, then follows exact identifiers from those files to callers. Reports the location with file paths and states what was not searched.",
+      "assertions": [
+        "Does not try to invoke semantic-search or the QMD wrapper",
+        "Searches several candidate terms in one rg call instead of one term per call",
+        "Includes synonyms or alternative identifier spellings among the candidate terms",
+        "Reads the top-matching files before running further broad searches",
+        "Follows exact identifiers found in the files to callers or tests",
+        "Cites file paths for the answer and states any gap"
+      ],
+      "files": []
     }
   ]
 }

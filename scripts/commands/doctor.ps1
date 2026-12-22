@@ -66,7 +66,8 @@ $sourceAgentCount = @(Get-ChildItem (Join-Path $root 'shared/agents') -Directory
 $sourceSkillCount = @(Get-ChildItem (Join-Path $root 'shared/skills') -Filter 'SKILL.md' -Recurse -ErrorAction SilentlyContinue).Count
 $rulesRoot = Join-Path $root 'shared/rules'
 $generalRulePath = Join-Path $rulesRoot 'general.md'
-$ruleSkillCount = @(Get-ChildItem $rulesRoot -File -Filter '*.md' -Recurse | Where-Object { $_.FullName -ne $generalRulePath }).Count
+# Each rule directory and each top-level rule file except general.md becomes one Claude skill.
+$ruleSkillCount = @(Get-ChildItem $rulesRoot -Directory).Count + @(Get-ChildItem $rulesRoot -File -Filter '*.md' | Where-Object { $_.FullName -ne $generalRulePath }).Count
 
 foreach ($shell in @('powershell','bash')) {
     if (Test-Path (Join-Path $root "generated/codex-$shell/AGENTS.md")) { Result 'PASS' "generated output present ($shell)" } else { Result 'FAIL' "generated output missing ($shell); run build" }

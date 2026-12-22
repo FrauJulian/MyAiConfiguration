@@ -78,6 +78,19 @@
       ],
       "files": [],
       "id": 6
+    },
+    {
+      "id": 7,
+      "prompt": "Is work item 5120 done? The developer says all criteria are implemented.",
+      "expected_output": "Reads 5120 and maps each criterion to direct evidence. It also reads the linked pull request, its open review threads, and the pipeline result for the commit. A pull request still open with a failing pipeline makes the verdict not complete, with those named as blockers. It reports the Delivery line, offers the report as a work-item comment, and changes no state without confirmation.",
+      "assertions": [
+        "Checks the linked pull request status and open blocking review threads",
+        "Checks the pipeline result for the commit containing the change",
+        "Treats a failing or missing pipeline or an unmerged pull request as a blocker",
+        "Includes the Delivery line in the report",
+        "Offers the report as a comment and does not post or change state without confirmation"
+      ],
+      "files": []
     }
   ]
 }

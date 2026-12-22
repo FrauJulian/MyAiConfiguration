@@ -18,6 +18,7 @@ Apply these rules when building or changing WPF views, controls, styles, or them
 
 ## Theming
 
-* On .NET 9 and later, prefer the built-in Fluent theme for new apps and redesigns: set `ThemeMode="System"` on the `Application` (or a `Window`) to follow the Windows light and dark setting, or `Light` or `Dark` where the product requires it. Do not switch an existing app's theme as a side effect of another task.
+* The Fluent theme (.NET 9+) is still in progress and `Application.ThemeMode` is experimental (`WPF0001`). Adopt it for new apps or redesigns only after checking that it styles every control the app uses: set `ThemeMode="System"` in XAML (code access needs a scoped `WPF0001` suppression) or merge `/PresentationFramework.Fluent;component/Themes/Fluent.xaml`. Do not switch an existing app's theme as a side effect of another task.
 * Define colors and brushes as theme-aware resources so light, dark, and high-contrast modes all work, and test each of them.
 * Follow Windows conventions for window chrome, menus, dialogs, and settings, and keep text in resources so it can be localized.
+* Build custom window chrome with `WindowChrome` instead of `AllowsTransparency="True"`, which forces a layered window and slows every frame.

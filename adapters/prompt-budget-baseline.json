@@ -4,27 +4,27 @@
   "permanent_context_hard_limit_tokens": 15000,
   "metrics": {
     "permanent_context_tokens": {
-      "claude": 6808,
-      "codex": 4115
+      "claude": 4734,
+      "codex": 4029
     },
     "instruction_tokens": {
-      "claude": 1883,
-      "codex": 1883
+      "claude": 1916,
+      "codex": 1916
     },
     "skill_metadata_tokens": {
-      "claude": 3885,
-      "codex": 1360
+      "claude": 1696,
+      "codex": 1178
     },
     "auto_loaded_rule_tokens": {
-      "claude": 789,
-      "codex": 788
+      "claude": 813,
+      "codex": 812
     },
     "rule_catalog_tokens": {
-      "claude": 35779,
-      "codex": 9518
+      "claude": 8594,
+      "codex": 8946
     },
     "agent_metadata_tokens": {
-      "claude": 261,
+      "claude": 311,
       "codex": 124
     }
   }

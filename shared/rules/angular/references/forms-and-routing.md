@@ -13,7 +13,8 @@ Apply these rules when building Angular forms, validation, routes, guards, or re
 
 * Keep route definitions explicit, and lazy load larger feature areas with `loadComponent` or `loadChildren` pointing to standalone route arrays.
 * Write new guards and resolvers as functions (`CanActivateFn`, `ResolveFn`); keep class-based guards where the project uses them, since they remain supported.
-* Use `withComponentInputBinding()` to bind route parameters to component inputs where the project enables it.
+* Use `withComponentInputBinding()` to bind route parameters to component inputs where the project enables it. Since Angular 22, `paramsInheritanceStrategy` defaults to `'always'`, so child components also receive parent route parameters.
 * Use route guards only for navigation behavior, not as a security boundary; enforce authorization on the backend. Keep resolvers focused and navigation free of expensive work.
 * Route and query parameters arrive as `string | null`. Parse and validate them before use and treat them as untrusted input.
 * With SSR, set the render mode per route in `app.routes.server.ts` (`ServerRoute` with `RenderMode.Prerender` for static pages, `RenderMode.Server` for per-request content, `RenderMode.Client` for client-only pages), registered through `provideServerRendering(withRoutes(...))`.
+* With SSR, configure `security.allowedHosts` in `angular.json` (or `NG_ALLOWED_HOSTS` for `AngularNodeAppEngine`) against host-header SSRF, and preload only routes users are likely to visit.

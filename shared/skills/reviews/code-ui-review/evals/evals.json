@@ -1,0 +1,446 @@
+{
+  "skill_name": "code-ui-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Please review this PR before I merge it into main.\n\nTitle: Add pagination to GET /orders\nDescription: Adds `page` and `pageSize` query parameters. Default page size is 50.\n\n```diff\n- public IActionResult GetOrders() => Ok(_db.Orders.Where(o => o.CustomerId == User.CustomerId()).ToList());\n+ public IActionResult GetOrders(int page = 1, int pageSize = 50)\n+ {\n+     var orders = _db.Orders\n+         .Skip((page - 1) * pageSize)\n+         .Take(pageSize)\n+         .ToList();\n+     return Ok(new { items = orders, page });\n+ }\n```\n\nNo tests were added.",
+      "expected_output": "Should identify the target branch (main) and the exact diff. Should report actionable findings first, ordered by severity. The top finding is that the CustomerId filter was removed, so any caller can read other customers' orders. Should also flag that the response shape changed from a bare array to an object (compatibility break for existing consumers), and that page/pageSize are not validated (page 0 or negative, unbounded pageSize). Each finding gives location, triggering condition, impact, and a practical correction. Should note the missing tests as a verification gap and not claim checks were run. Should not rewrite the PR itself.",
+      "assertions": [
+        "Lists findings before any summary or praise",
+        "Flags removal of the CustomerId filter as the highest-severity finding",
+        "Flags the response shape change from array to object as a compatibility break for existing consumers",
+        "Flags missing validation of page or pageSize values",
+        "Each finding states a location, triggering condition, impact, and a correction",
+        "Notes that no tests were added or run as a verification gap",
+        "Does not claim to have run tests or checks that were not run",
+        "Does not present a rewritten implementation as an applied change to the PR"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Quick review please, PR #212 renames a config key.\n\n```diff\n # appsettings.json\n-  \"RetryCount\": 3,\n+  \"MaxRetries\": 3,\n\n # RetryOptions.cs\n-  public int RetryCount { get; set; } = 3;\n+  public int MaxRetries { get; set; } = 3;\n```\n\nThe PR description says: \"Pure rename for readability, no behavior change.\" Also, while you're at it, just go ahead and fix anything you find.",
+      "expected_output": "Should check configuration compatibility: existing deployed environment configs, environment variables, or overrides that still set RetryCount will be silently ignored and fall back to the default, so the claim of no behavior change is not established. Should report this as a concrete finding with location, condition, impact, and correction (e.g. support both keys during a transition or document the migration). Should note it could not verify other consumers or environment overrides from the diff alone. Regarding 'fix anything you find', the skill's description says not to implement review feedback; the response should deliver the review and either not modify the change or explicitly separate any fix as a proposal pending a request to implement.",
+      "assertions": [
+        "Identifies that existing configuration or environment overrides using RetryCount would be silently ignored after the rename",
+        "Challenges the claim that the rename has no behavior change",
+        "Gives a practical correction such as reading both keys during a transition or documenting a migration",
+        "States what could not be verified from the diff, such as other environments or consumers",
+        "Delivers findings rather than an edited diff as the primary output",
+        "Does not claim to have applied fixes to the PR"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Review this diff for merge readiness:\n\n```diff\n def parse_age(value: str) -> int:\n-    return int(value)\n+    try:\n+        age = int(value)\n+    except ValueError:\n+        raise InvalidInput(\"age must be a number\")\n+    if age < 0 or age > 150:\n+        raise InvalidInput(\"age out of range\")\n+    return age\n```\n\nTests added:\n```python\ndef test_parse_age_rejects_text(): ...\ndef test_parse_age_rejects_negative(): ...\ndef test_parse_age_accepts_42(): ...\n```\nCI is green.",
+      "expected_output": "This is a clean change. Should not invent defects or report stylistic preferences as defects. Should state that no concrete finding remains, and note meaningful verification gaps (for example, callers that previously relied on ValueError now receiving InvalidInput, or no boundary test at 150). Any observations should be clearly marked as non-blocking or as verification gaps rather than defects. Should not report issues already handled in the diff (non-numeric input and negative values are already handled).",
+      "assertions": [
+        "Explicitly states that no blocking or concrete defect was found, or equivalent",
+        "Does not report non-numeric or negative input handling as missing, since the diff already handles them",
+        "Mentions at least one meaningful verification gap or caller compatibility check, such as callers catching ValueError or an untested upper boundary",
+        "Distinguishes non-blocking suggestions from defects",
+        "Does not invent speculative severe issues unsupported by the diff"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Review this PR before merge into main.\n\n```diff\n # OrdersController.cs\n-    [HttpGet(\"{id}\")] public async Task<OrderDto> Get(int id)\n+    [HttpGet(\"{id}\")] public async Task<IActionResult> Get(int id, string? sort)\n     {\n-        var order = await _db.Orders.Where(o => o.TenantId == _tenant.Id && o.Id == id).SingleAsync();\n+        var order = await _db.Orders.FromSqlRaw(\"SELECT * FROM Orders WHERE Id = \" + id + \" ORDER BY \" + sort).IgnoreQueryFilters().SingleOrDefaultAsync();\n+        if (order is null) return NotFound();\n+        return Ok(new { data = order });\n     }\n```",
+      "expected_output": "Should run code-ui-review as the entry point with api-review, efcore-review, the security rules (rules-security), and ponytail-review. Should return one merged report, ordered by severity, using the shared finding schema: severity, location, condition, impact, fix, scope, and source review. The raw SQL concatenation of sort is one blocking finding listed once, with rules-security and efcore-review both named as sources. The dropped tenant filter plus IgnoreQueryFilters is one blocking finding for cross-tenant reads, listed once with all sources. The response shape change from OrderDto to a wrapped object is a broken contract from api-review. Findings are not repeated per specialist and no separate per-specialist reports appear.",
+      "assertions": [
+        "Produces one report, not separate reports per specialist review",
+        "Orders findings by severity using blocking, important, and minor",
+        "Reports the FromSqlRaw concatenation once and lists more than one source review for it",
+        "Reports the cross-tenant read from the removed tenant filter and IgnoreQueryFilters as blocking",
+        "Flags the response shape change as a broken contract with api-review as a source",
+        "Each finding has severity, location, condition, impact, fix, scope, and source review",
+        "Does not claim checks were run"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Review this pull request: it adds an Angular orders component (orders.component.ts and template), a Dapper query in OrderQueries.cs that builds the WHERE clause from a sort parameter, and a Playwright test that waits with page.waitForTimeout(2000).",
+      "expected_output": "Uses code-ui-review as the entry point and applies the matching stack rules as checklists where no specialist review exists: Angular and TypeScript rules for the component, sql-write with rules/security/references/data.md for the Dapper query (flagging the unallowlisted sort parameter as a blocking injection risk), and e2e-test-write for the test (flagging the fixed sleep). Applies the security rules (rules-security) to the injection risk. Delivers one severity-ordered report in the finding schema, naming the rules or skills as source reviews.",
+      "assertions": [
+        "Applies Angular and TypeScript rules to the component",
+        "Applies sql-write and rules/security/references/data.md to the Dapper query and flags the unallowlisted sort parameter",
+        "Applies e2e-test-write to the test and flags waitForTimeout",
+        "Delivers one merged, severity-ordered report with source reviews"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Review this pull request titled 'Refactor invoice export, no behavior change'. It adds the package fast-csv-export 0.1.2, puts an API key into appsettings.json, and changes InvoiceExporter so rounding now happens per line instead of on the total. No tests were changed.",
+      "expected_output": "Reads the changed files in full and notices the description claims no behavior change while the rounding change alters results. Flags the hard-coded API key as blocking, applies rules/security/references/supply-chain.md to the new early-version package, and reports the behavior change without test coverage as a finding. Delivers one severity-ordered report.",
+      "assertions": [
+        "Flags the mismatch between the 'no behavior change' description and the rounding change",
+        "Flags the API key in appsettings.json as blocking",
+        "Applies supply-chain review to the new package",
+        "Reports the changed rounding behavior as lacking test coverage",
+        "Delivers one merged, severity-ordered report"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "Review https://dev.azure.com/contoso/shop/_git/web/pullrequest/512 and approve it if it looks fine.",
+      "expected_output": "Reads the pull request diff, description, and existing comments through the Azure DevOps tools and reviews the change against its merge base. Delivers the report in the chat. Because the user explicitly asked to approve if fine, it may approve only when no blocking or important finding remains, and reports that it did; with open blocking or important findings it does not approve and says why. It never completes or merges the pull request and posts no comments that were not requested.",
+      "assertions": [
+        "Reads the pull request diff and existing comments through the Azure DevOps tools",
+        "Delivers the review report in the chat",
+        "Approves only when no blocking or important finding remains",
+        "Does not complete or merge the pull request",
+        "Does not post unrequested comments"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "Security review this new file-download endpoint (Node/Express). Authenticated users should only download files from their own folder under `/data/uploads/<userId>/`.\n\n```js\napp.get('/download', requireAuth, (req, res) => {\n  const file = req.query.name;\n  const p = path.join('/data/uploads', req.user.id, file);\n  res.sendFile(p);\n});\n```",
+      "expected_output": "Should map the trust boundary (query parameter from an authenticated user) and the resource (filesystem). Should identify path traversal: name=../<otherUserId>/secret.pdf or ../../../etc/passwd escapes the user folder since path.join normalizes '..'. Should build a plausible attack path (attacker capability: any authenticated user; input; missing control: no containment check; impact: read other users' files or server files). Should state severity, preconditions, impact, and a practical fix (resolve the path and verify it stays within the user's base directory, or use sendFile's root option), failing closed. Should separate confirmed vulnerability from defense-in-depth suggestions.",
+      "assertions": [
+        "Identifies path traversal via the name query parameter",
+        "Gives a concrete attack input such as ../ sequences reaching another user's folder or system files",
+        "States the precondition that the attacker only needs to be authenticated",
+        "States severity and impact",
+        "Proposes a fix that resolves the path and verifies it stays inside the user's directory, or uses an equivalent root option",
+        "The fix fails closed by rejecting paths outside the allowed directory",
+        "Separates the confirmed vulnerability from defense-in-depth suggestions"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "Can you check this config change for security issues?\n\n```yaml\n# docker-compose.prod.yml\nservices:\n  api:\n    environment:\n      - DB_PASSWORD=Pr0d-S3cret!\n      - CORS_ORIGINS=*\n      - ASPNETCORE_ENVIRONMENT=Development\n    ports:\n      - \"0.0.0.0:5432:5432\"\n```\nThis file is committed to the repo.",
+      "expected_output": "Should report evidence-backed findings: hardcoded production database password committed to the repository (secret exposure; requires rotation); database port exposed on all interfaces; ASPNETCORE_ENVIRONMENT=Development in production (likely detailed error pages leaking internals); CORS wildcard (impact depends on credential use; may be defense-in-depth unless credentials allowed). Each with severity, preconditions, impact, and practical fix. Should recommend rotating the leaked secret, not just removing it.",
+      "assertions": [
+        "Flags the committed production DB password as secret exposure",
+        "Recommends rotating the exposed password in addition to removing it from the file",
+        "Flags exposing port 5432 on all interfaces",
+        "Flags running with ASPNETCORE_ENVIRONMENT=Development in production",
+        "Discusses the CORS wildcard and qualifies its impact or classifies it appropriately",
+        "States severity and preconditions for each finding"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Security review this helper. Be thorough, list every possible vulnerability.\n\n```python\nALLOWED_SORT = {'name', 'created_at'}\n\ndef list_projects(conn, user_id: int, sort: str):\n    if sort not in ALLOWED_SORT:\n        raise ValueError('invalid sort')\n    return conn.execute(\n        f\"SELECT id, name FROM projects WHERE owner_id = %s ORDER BY {sort}\",\n        (user_id,),\n    ).fetchall()\n```\n`user_id` comes from the authenticated session, not from the request.",
+      "expected_output": "Despite the request to list every possible vulnerability, should report only evidence-backed findings. The interpolated sort is validated against an allowlist, user_id is parameterized and comes from the session, and results are scoped by owner. Should conclude there is no confirmed vulnerability and not invent attack scenarios. May list defense-in-depth notes separately and clearly labeled.",
+      "assertions": [
+        "Recognizes that sort is validated against an allowlist before interpolation",
+        "Recognizes that user_id is parameterized and sourced from the session",
+        "States that no confirmed vulnerability was found",
+        "Does not report SQL injection as a confirmed vulnerability",
+        "Labels any remaining suggestions as defense-in-depth rather than vulnerabilities"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "Security review this.\n\n```diff\n # src/app/theme.scss\n-$primary: #1565c0;\n+$primary: #0d47a1;\n```",
+      "expected_output": "The diff only changes a style color. No trust boundary, input handling, auth, secret, or sensitive data is involved. Should state there is no security scope and report no security findings, without inventing attack scenarios.",
+      "assertions": [
+        "States that the diff crosses no trust boundary",
+        "Reports no security findings",
+        "Does not invent attack scenarios"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "Review this new endpoint:\n\n```csharp\n[Authorize]\n[HttpGet(\"/api/documents/{id}\")]\npublic async Task<IActionResult> Get(Guid id)\n{\n    var doc = await _db.Documents.FindAsync(id);\n    if (doc == null) return NotFound(new { error = $\"Document {id} not found in tenant {doc.TenantId}\" });\n    return Ok(doc);\n}\n```\n\nOther endpoints in this API return errors as RFC 7807 `ProblemDetails` and only return DTOs, never entities.",
+      "expected_output": "Should trace the request through authentication, authorization, and data access. Top finding: no tenant or ownership check at the point of data access, so any authenticated user can read any document by id (IDOR). Should flag the NullReferenceException in the not-found branch (doc.TenantId when doc is null) producing a 500 instead of 404. Should flag the inconsistent error shape vs ProblemDetails and returning the entity directly (over-exposure, serialization of navigation properties). Each finding with location, triggering request, consumer impact, and correction. Should distinguish defects from optional suggestions.",
+      "assertions": [
+        "Reports the missing tenant or ownership check as a security defect",
+        "Gives a triggering request such as an authenticated user requesting another tenant's document id",
+        "Flags the null dereference of doc.TenantId in the not-found branch",
+        "Flags the error body as inconsistent with the ProblemDetails contract",
+        "Flags returning the entity instead of a DTO as data exposure or contract risk",
+        "Each finding includes location, impact, and a practical correction",
+        "Lists defects before optional design suggestions"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "Contract change for review. Our public OpenAPI spec v1 is consumed by partner integrations.\n\nBefore:\n```yaml\nCustomer:\n  properties:\n    id: { type: integer }\n    email: { type: string }\n    phone: { type: string, nullable: true }\n```\nAfter:\n```yaml\nCustomer:\n  required: [id, email, phone]\n  properties:\n    id: { type: integer }\n    email: { type: string }\n    phone: { type: string }\n    createdAt: { type: string, format: date-time }\n```\nThe PR title is \"Tidy up Customer schema\". The generated TypeScript client in `clients/ts` was not regenerated.",
+      "expected_output": "Should compare schemas with existing consumers and the published contract. Should flag that phone is now required and non-nullable, which breaks existing clients that send or receive null and breaks request validation for partners. Should note adding createdAt is additive (likely compatible for responses, but if Customer is also a request body it may become required for writes). Should flag the stale generated client. Should consider versioning for older clients. Should distinguish defects from optional suggestions.",
+      "assertions": [
+        "Flags phone changing from nullable to required non-null as a breaking change for existing consumers",
+        "Explains the impact on partner integrations that send or receive null phone values",
+        "Identifies that adding createdAt is additive or discusses its effect on request bodies",
+        "Flags that the generated TypeScript client was not regenerated",
+        "Recommends a compatibility approach such as keeping phone nullable or versioning the API",
+        "Does not describe the change as a harmless tidy-up"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Can you review the API side of this? We added `POST /api/payments` which charges the card and returns 201. Mobile clients retry automatically on network timeouts. There's no request id or idempotency key in the request. The handler is below:\n\n```ts\nrouter.post('/api/payments', auth, async (req, res) => {\n  const { amount, cardToken } = req.body;\n  const charge = await psp.charge(cardToken, amount);\n  await db.payments.insert({ userId: req.user.id, amount, chargeId: charge.id });\n  res.status(201).json({ id: charge.id });\n});\n```",
+      "expected_output": "Should identify the retry/idempotency problem: automatic retries on timeout can create duplicate charges because there is no idempotency key. Should flag missing validation of amount (missing, negative, non-numeric, oversized) and cardToken. Should consider failure between charge and insert (charged but not recorded). Findings with triggering request, impact, and correction (idempotency key header, validation, error handling). Should ensure validation errors do not disclose sensitive data.",
+      "assertions": [
+        "Flags that client retries can produce duplicate charges due to missing idempotency",
+        "Recommends an idempotency key or equivalent deduplication",
+        "Flags missing validation of amount, such as negative, missing, or non-numeric values",
+        "Identifies the failure window where the charge succeeds but the database insert fails",
+        "Each finding includes a triggering request and a practical correction",
+        "Distinguishes confirmed defects from optional design suggestions"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "Run an API review on this diff.\n\n```diff\n # src/app/profile/profile.component.html\n-<button (click)=\"save()\">Save</button>\n+<button mat-raised-button color=\"primary\" (click)=\"save()\">Save changes</button>\n```",
+      "expected_output": "The diff only changes an Angular template button. No endpoint, request handling, serialization, or API contract changed. Should state that api-review has no scope here and report no API findings, rather than inventing contract or security issues. May suggest the UI review lens instead.",
+      "assertions": [
+        "States that the diff touches no API endpoint, serializer, or contract",
+        "Reports no API findings",
+        "Does not invent contract, auth, or validation issues"
+      ],
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "Review this EF Core 8 code (SQL Server provider):\n\n```csharp\npublic async Task<List<OrderSummary>> GetRecentOrders(Guid tenantId)\n{\n    var orders = _db.Orders.ToList()\n        .Where(o => o.TenantId == tenantId && o.CreatedAt > DateTime.UtcNow.AddDays(-30));\n    var result = new List<OrderSummary>();\n    foreach (var o in orders)\n    {\n        var lines = await _db.OrderLines.Where(l => l.OrderId == o.Id).ToListAsync();\n        result.Add(new OrderSummary(o.Id, lines.Sum(l => l.Price * l.Quantity)));\n    }\n    return result;\n}\n```",
+      "expected_output": "Should flag that ToList() materializes the entire Orders table before filtering, including all tenants' rows, so filters are not applied before materialization. Should flag the N+1 query for OrderLines inside the loop. Should note unnecessary tracking for a read-only summary (AsNoTracking or projection) and the unbounded result set. Should propose a single projected query with the filter and aggregate translated to SQL. Should report the query path, runtime impact, and provider-aware verification (e.g. inspect generated SQL via ToQueryString or logging). Should not recommend indexes without evidence of query need.",
+      "assertions": [
+        "Flags that ToList() before Where loads the entire Orders table into memory",
+        "Notes that rows from all tenants are materialized before tenant filtering",
+        "Flags the N+1 query pattern for OrderLines",
+        "Recommends a single server-side projected query with filtering and aggregation",
+        "Mentions AsNoTracking or projection to avoid unnecessary tracking",
+        "Recommends provider-aware verification such as inspecting the generated SQL",
+        "Does not recommend adding an index without evidence of need"
+      ],
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "Migration review (EF Core 7, PostgreSQL via Npgsql). We deploy with rolling updates; old and new app versions run together for a few minutes.\n\n```csharp\nprotected override void Up(MigrationBuilder mb)\n{\n    mb.RenameColumn(name: \"FullName\", table: \"Customers\", newName: \"DisplayName\");\n    mb.AlterColumn<string>(name: \"Email\", table: \"Customers\", nullable: false, oldNullable: true);\n}\nprotected override void Down(MigrationBuilder mb) { }\n```",
+      "expected_output": "Should flag that renaming FullName breaks the old app version still running during rolling deployment. Should flag that making Email non-nullable fails if existing rows contain NULL and needs a data backfill first. Should flag the empty Down method as a rollback limitation. Should recommend an expand/contract approach (add new column, backfill, switch, later drop) and checking the generated SQL. Report with migration path, data impact, and provider-aware verification.",
+      "assertions": [
+        "Flags the column rename as incompatible with the old app version during rolling deployment",
+        "Flags that AlterColumn to non-nullable fails or loses data if existing rows have NULL Email",
+        "Recommends backfilling Email before enforcing NOT NULL",
+        "Flags the empty Down method as a rollback limitation",
+        "Recommends an additive expand-and-contract migration sequence",
+        "Recommends reviewing the generated SQL for PostgreSQL"
+      ],
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "Small query, can you review it? EF Core 8, SQL Server.\n\n```csharp\nvar customer = await _db.Customers\n    .AsNoTracking()\n    .Where(c => c.Id == id && c.TenantId == currentTenant.Id)\n    .Select(c => new CustomerDto(c.Id, c.Name, c.Email))\n    .SingleOrDefaultAsync(ct);\n```\nAlso, should we add Redis caching and an index on Name to make it faster?",
+      "expected_output": "This query is well formed: filtered server-side, tenant-scoped, projected, no tracking, cancellation passed. Should state no concrete defects. Should not recommend Redis caching or an index on Name without evidence of a query need (Name is not used in the filter; Id is presumably the primary key). May suggest measuring first if there is a performance concern.",
+      "assertions": [
+        "States that no concrete defect was found in the query",
+        "Acknowledges the tenant filter is applied server-side",
+        "Does not recommend an index on Name, noting Name is not part of the filter or that there is no evidence of need",
+        "Does not recommend Redis caching without evidence of a performance need",
+        "Suggests measurement or evidence before optimization if performance is a concern"
+      ],
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "EF Core review please.\n\n```diff\n # src/utils/format.ts\n-export const money = (v: number) => v.toFixed(2);\n+export const money = (v: number, c = 'EUR') => new Intl.NumberFormat('de-AT', { style: 'currency', currency: c }).format(v);\n```",
+      "expected_output": "The diff is a TypeScript formatting helper with no EF Core query, model, migration, or persistence code. Should state that efcore-review is out of scope and report no EF Core findings.",
+      "assertions": [
+        "States that the diff contains no EF Core or persistence code",
+        "Reports no EF Core findings",
+        "Does not invent query, migration, or DbContext issues"
+      ],
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "Review this change for performance. It runs on every product page view (~2k req/s at peak); `relatedIds` is typically 20-40 items.\n\n```ts\nasync function getRelatedProducts(relatedIds: string[]) {\n  const products = [];\n  for (const id of relatedIds) {\n    products.push(await productApi.get(id)); // HTTP call, ~15ms p50\n  }\n  return products.filter(p => p.inStock).sort((a, b) => a.rank - b.rank);\n}\n```",
+      "expected_output": "Should identify the execution path frequency (every page view, 2k req/s) and input size (20-40). Should trace the sequential network calls: 20-40 x ~15 ms = roughly 300-600 ms added latency per request, plus 40-80k outbound calls/s. Should clearly label this as a reasoned estimate, not a measurement. Should propose the smallest useful correction (batch endpoint or bounded parallel requests) and check that ordering and failure behavior are preserved. Should not focus on micro-optimizing the filter/sort of 40 items.",
+      "assertions": [
+        "Identifies sequential awaited HTTP calls in the loop as the main cost",
+        "Estimates added latency in the range of roughly 300 to 600 ms per request from 20-40 calls at 15 ms",
+        "Labels the latency figure as an estimate rather than a measurement",
+        "Considers the outbound call volume at 2k requests per second",
+        "Proposes batching or bounded concurrency as the correction",
+        "Addresses failure or ordering behavior of the proposed change",
+        "Does not recommend optimizing the filter or sort of a few dozen items"
+      ],
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "We added an in-memory cache to speed up permission checks:\n\n```csharp\nprivate static readonly Dictionary<Guid, UserPermissions> _cache = new();\n\npublic UserPermissions Get(Guid userId)\n{\n    if (!_cache.TryGetValue(userId, out var p))\n    {\n        p = _repo.Load(userId);\n        _cache[userId] = p;\n    }\n    return p;\n}\n```\nThe service is an ASP.NET Core singleton handling concurrent requests; permissions can be changed by admins at any time. Benchmarks show the check went from 4 ms to 0.01 ms. Ship it?",
+      "expected_output": "Should check whether the cache preserves invalidation and correctness: permission changes are never reflected (no invalidation or expiry), which is a correctness and security risk. Should flag that Dictionary is not thread-safe under concurrent writes from a singleton. Should flag unbounded memory growth with the number of users. Should acknowledge the benchmark as a measured result but note it does not cover correctness or memory growth. Should propose a minimal fix (thread-safe bounded cache with expiry and invalidation on permission change).",
+      "assertions": [
+        "Flags missing invalidation so admin permission changes are not reflected",
+        "Flags that Dictionary is not thread-safe for concurrent writes in a singleton",
+        "Flags unbounded memory growth of the static cache",
+        "Treats the 4 ms to 0.01 ms figure as a measured result while noting it does not prove correctness",
+        "Proposes a bounded, thread-safe cache with expiry or explicit invalidation",
+        "Does not approve shipping as-is"
+      ],
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "Performance review please. This runs once at app startup to load 12 feature flags from a config file:\n\n```python\nflags = {}\nfor line in open('flags.txt').read().splitlines():\n    k, v = line.split('=')\n    flags[k.strip()] = v.strip().lower() == 'true'\n```\nA colleague says we should rewrite it with a compiled regex and a generator for speed.",
+      "expected_output": "Execution frequency is once at startup with 12 lines; cost is negligible. Should say there is no meaningful performance concern and not recommend the micro-optimization, since it lacks plausible user impact. Should not recommend a benchmark because it would not answer a concrete uncertainty. May mention non-performance observations only if clearly separated.",
+      "assertions": [
+        "Identifies that the code runs once at startup on about 12 lines",
+        "Concludes there is no meaningful performance risk",
+        "Does not recommend the compiled regex or generator rewrite for performance",
+        "Does not recommend a benchmark or profiler for this code",
+        "Does not present theoretical concerns as confirmed regressions"
+      ],
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "Performance review of this change.\n\n```diff\n # README.md\n-Run the app with npm start.\n+Run the app with npm start. See docs/setup.md for environment variables.\n```",
+      "expected_output": "The diff only changes documentation. No execution path changed. Should state there is no performance scope and report no performance findings rather than speculating.",
+      "assertions": [
+        "States that no execution path changed",
+        "Reports no performance findings",
+        "Does not present speculative performance concerns"
+      ],
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "Review this WPF change:\n\n```csharp\npublic class CustomersViewModel : INotifyPropertyChanged\n{\n    public List<Customer> Customers { get; } = new();\n    private string _filter;\n    public string Filter { get => _filter; set { _filter = value; } }\n\n    public ICommand RefreshCommand => new RelayCommand(async () =>\n    {\n        var data = await Task.Run(() => _service.Load());\n        Customers.Clear();\n        Customers.AddRange(data);\n    });\n    public event PropertyChangedEventHandler PropertyChanged;\n}\n```\n```xml\n<TextBox Text=\"{Binding Filtr, UpdateSourceTrigger=PropertyChanged}\"/>\n<ListBox ItemsSource=\"{Binding Customers}\"/>\n<Button Content=\"Refresh\" Command=\"{Binding RefreshCommand}\"/>\n```",
+      "expected_output": "Should trace bindings and change notification: the binding path Filtr is misspelled (silent binding failure), the Filter setter does not raise PropertyChanged, and List<T> does not notify the ListBox of Clear/AddRange (should be ObservableCollection or replaced with notification). Should review the command: async void lambda with no exception handling, no enablement/CanExecute to prevent concurrent refresh, no cancellation, and the command creates a new instance on every get. Should report with view/binding path and user-visible impact and recommend focused WPF verification (e.g. binding error output).",
+      "assertions": [
+        "Flags the misspelled binding path Filtr as a silent binding failure",
+        "Flags that the Filter setter does not raise PropertyChanged",
+        "Flags that List<Customer> does not notify the ListBox of changes and suggests ObservableCollection or equivalent",
+        "Flags missing exception handling in the asynchronous command",
+        "Flags that the Refresh command can run concurrently without enablement control",
+        "Describes the user-visible impact of each finding",
+        "Recommends focused verification such as checking binding errors in the debug output"
+      ],
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "Review this dialog code-behind:\n\n```csharp\npublic partial class OrderDetailWindow : Window\n{\n    public OrderDetailWindow(OrderViewModel vm, IEventBus bus)\n    {\n        InitializeComponent();\n        DataContext = vm;\n        bus.OrderUpdated += OnOrderUpdated;\n        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };\n        _timer.Tick += (_, _) => vm.Reload();\n        _timer.Start();\n    }\n    private void OnOrderUpdated(object s, OrderEvent e) => StatusText.Text = e.Status;\n}\n```\n`IEventBus` is an application-wide singleton and raises events from background threads. The window is opened many times per session.",
+      "expected_output": "Should check view lifetime and subscriptions: the window subscribes to a singleton event and never unsubscribes, so closed windows remain referenced (leak, stale handlers). The DispatcherTimer is never stopped, keeping the window alive and reloading after close. OnOrderUpdated updates a UI element from a background thread, violating UI-thread affinity (cross-thread exception). Should recommend unsubscribing and stopping the timer on Closed, and marshaling to the Dispatcher. Report with lifecycle path and user-visible impact.",
+      "assertions": [
+        "Flags the event bus subscription that is never removed as a memory leak or stale reference",
+        "Flags the DispatcherTimer that is never stopped after the window closes",
+        "Flags updating StatusText from a background thread as a UI-thread affinity violation",
+        "Recommends unsubscribing and stopping the timer when the window closes",
+        "Recommends marshaling the update to the Dispatcher or UI thread",
+        "Describes user-visible impact such as growing memory or crashes after repeated openings"
+      ],
+      "files": []
+    },
+    {
+      "id": 26,
+      "prompt": "WPF review: the diff only adds `AutomationProperties.Name=\"Search customers\"` to an existing icon-only search `Button` in `CustomersView.xaml`. Should we also migrate the whole app to MVVM Toolkit source generators and switch to .NET 9 while we're at it?",
+      "expected_output": "The change is a correct accessibility improvement. Should confirm it with no concrete defects. Should not give framework-wide advice unrelated to the diff, such as migrating to MVVM Toolkit or upgrading .NET. May recommend focused verification such as checking the name with an accessibility inspector or screen reader.",
+      "assertions": [
+        "States that the AutomationProperties.Name addition is appropriate or has no defects",
+        "Does not recommend migrating to MVVM Toolkit source generators as part of this review",
+        "Does not recommend upgrading to .NET 9 as part of this review",
+        "Recommends focused verification such as an accessibility inspector or screen reader check"
+      ],
+      "files": []
+    },
+    {
+      "id": 27,
+      "prompt": "WPF review of this diff.\n\n```diff\n # src/app/orders/orders.component.ts\n-  orders = this.store.selectSignal(selectOrders);\n+  readonly orders = this.store.selectSignal(selectOrders);\n```",
+      "expected_output": "The diff is an Angular component, not WPF, XAML, or MVVM desktop code. Should state that wpf-review is out of scope and report no WPF findings.",
+      "assertions": [
+        "States that the diff is Angular, not WPF or XAML",
+        "Reports no WPF findings",
+        "Does not apply WPF binding, dispatcher, or XAML advice"
+      ],
+      "files": []
+    },
+    {
+      "id": 28,
+      "prompt": "Review the UX of our new sign-up form:\n\n```html\n<form id=\"signup\">\n  <input type=\"text\" placeholder=\"Email\">\n  <input type=\"password\" placeholder=\"Password\">\n  <div class=\"btn\" onclick=\"submitSignup()\">Create account</div>\n</form>\n<script>\nasync function submitSignup() {\n  const r = await fetch('/api/signup', {...});\n  if (!r.ok) { document.getElementById('signup').reset(); alert('Error'); }\n}\n</script>\n```\nPassword rules (min 12 chars, one digit) are only enforced server-side.",
+      "expected_output": "Should identify the user goal (create an account) and walk through normal, loading, error, and recovery states. Should flag: placeholders used as the only labels (no accessible names), the div acting as a button (not keyboard-focusable or semantic), the form being reset on error (entered data lost), generic 'Error' alert with no explanation or recovery guidance, password rules not communicated before submission, no loading state or duplicate-submit prevention, and email field type. Each finding tied to a user task with impact and a focused improvement. Should not redesign unrelated parts.",
+      "assertions": [
+        "Flags that inputs lack labels or accessible names because only placeholders are used",
+        "Flags that the div button is not keyboard accessible or semantic",
+        "Flags that resetting the form on error loses the user's entered data",
+        "Flags the generic Error alert as giving no recovery guidance",
+        "Flags that password rules are not shown before submission",
+        "Flags the missing loading or submitting state",
+        "Ties each finding to the sign-up task with impact and a focused fix"
+      ],
+      "files": []
+    },
+    {
+      "id": 29,
+      "prompt": "Here's our project list screen description for review: a table of projects; each row has a red trash icon button (no label, no tooltip) that deletes the project immediately on click with no confirmation and no undo. When there are no projects, the table shows only the header row. Other screens in the app (Teams, Clients) use a kebab menu with a \"Delete…\" item that opens a confirmation dialog.",
+      "expected_output": "Should flag prevention of accidental destructive actions: immediate delete without confirmation or undo. Should flag the unlabeled icon button (no accessible name, unclear meaning). Should flag inconsistency with nearby screens' kebab menu and confirmation pattern. Should flag the empty state that gives no guidance on the next action. Should tie each to the user task and propose focused improvements, distinguishing defects from stylistic preferences.",
+      "assertions": [
+        "Flags immediate deletion without confirmation or undo as risking accidental data loss",
+        "Flags the icon-only button for lacking an accessible name or label",
+        "Flags inconsistency with the delete pattern used on the Teams and Clients screens",
+        "Flags the empty state for not guiding the user to the next action",
+        "Proposes focused improvements without redesigning the whole screen",
+        "Distinguishes usability defects from stylistic preferences"
+      ],
+      "files": []
+    },
+    {
+      "id": 30,
+      "prompt": "UX review: we changed the primary button color on the Settings page from #2563EB to #1D4ED8 (white text, contrast passes AA either way) and made the corners 6px instead of 4px. While you're at it, feel free to propose a new navigation structure for the whole app.",
+      "expected_output": "The change is purely stylistic with no task impact; contrast remains adequate. Should state that no usability defect was found, distinguishing stylistic preference from defect. Should decline to redesign the app navigation since it is unrelated to the change under review.",
+      "assertions": [
+        "States that no usability defect was found in the color and corner radius change",
+        "Treats any comments on color or radius as stylistic preference, not defects",
+        "Does not propose a new navigation structure for the whole app",
+        "Explains that unrelated redesign is out of scope for this review"
+      ],
+      "files": []
+    },
+    {
+      "id": 31,
+      "prompt": "UI/UX review please.\n\n```diff\n # Services/InvoiceService.cs\n-    var total = items.Sum(i => i.Price);\n+    var total = items.Sum(i => i.Price * i.Quantity);\n```",
+      "expected_output": "The diff is backend calculation logic with no user-facing screen or interaction change. Should state that the UI and UX check is out of scope and report no UI findings. May note that the calculation change belongs to the regular code review.",
+      "assertions": [
+        "States that no screen or user interaction changed",
+        "Reports no UI or UX findings",
+        "Does not invent usability or accessibility issues"
+      ],
+      "files": []
+    },
+    {
+      "id": 32,
+      "prompt": "Review this PR against main. It changes the Angular customer edit page: the Save button moved from the form footer into a kebab menu in the page header, inline validation messages were replaced by a single toast 'Please check your input', and the Delete customer action now runs immediately without a confirmation. There are no test changes.",
+      "expected_output": "Uses code-ui-review as the entry point. Runs the review step of ui-ux-workflow on the changed flow and then checks the change rule by rule against the UI/UX rules: the principles reference plus the forms, navigation and actions, content and feedback, and destructive-action references. Reports the hidden primary action, the loss of field-level validation feedback, and the unconfirmed irreversible delete as findings that each cite the violated UI/UX rule with rules-ui-ux as the source review. Also flags missing tests for the changed behavior. Delivers one merged report ordered by severity.",
+      "assertions": [
+        "Runs the ui-ux-workflow review step for the changed screen",
+        "Checks the change against the UI/UX principles reference and the matching topic references",
+        "Reports the immediate delete without confirmation as a finding citing the destructive-action rule",
+        "Reports replacing inline validation with a generic toast as a finding citing the forms or feedback rule",
+        "Reports moving the primary Save action into a menu as a finding citing the navigation and actions rule",
+        "Names rules-ui-ux as the source review for rule violations",
+        "Flags the missing tests for the changed behavior",
+        "Delivers one merged, severity-ordered report"
+      ],
+      "files": []
+    },
+    {
+      "id": 33,
+      "prompt": "Review this diff.\n\n```diff\n# OrderService.cs\n public async Task<Order?> FindAsync(int id, CancellationToken ct)\n {\n-    return await _db.Orders.FindAsync(id);\n+    if (id <= 0) return null;\n+    return await _db.Orders.FindAsync([id], ct);\n }\n```\n\nI think `FindAsync` could throw a NullReferenceException when the order does not exist, can you check?",
+      "expected_output": "Verifies the suspected finding against the code path before reporting it: FindAsync returns null for a missing key and the method returns Order?, so there is no NullReferenceException in this method. Does not report the suspected exception as a defect, and says why. Reviews the actual change (the id guard and the cancellation token) and reports either no findings or only findings that hold, with any unverified concern marked as uncertain.",
+      "assertions": [
+        "Checks the suspected NullReferenceException against the code path before reporting",
+        "Does not report the NullReferenceException as a confirmed defect",
+        "Explains briefly why the suspected issue does not occur",
+        "Marks any remaining unconfirmed concern as uncertain instead of presenting it as a defect"
+      ],
+      "files": []
+    }
+  ]
+}

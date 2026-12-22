@@ -139,6 +139,13 @@ class SearchReminderTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(self.search(f'other{index}', 'Bash', command), '')
 
+    def test_search_in_one_known_file_is_exempt(self):
+        known = self.home / 'known.md'
+        known.write_text('x')
+        event = {'session_id': 'file', 'tool_name': 'Grep', 'tool_input': {'pattern': 'x', 'path': str(known)}}
+        self.assertEqual(guard('search', event, env=self.env), '')
+        self.assertIn('additionalContext', self.search(session='file'))
+
     def test_qmd_use_suppresses_reminder(self):
         query = 'node "$HOME/.my-ai-configuration/qmd/qmd-search.mjs" --query "Where are tests?" --top-k 5'
         self.assertEqual(self.search(tool='Bash', command=query), '')
