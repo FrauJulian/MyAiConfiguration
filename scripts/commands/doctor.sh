@@ -76,7 +76,8 @@ fi
 
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
 source_skill_count=$(find "$root/shared/skills" -name SKILL.md | wc -l)
-rule_skill_count=$(find "$root/shared/rules" -type f -name '*.md' ! -path "$root/shared/rules/general.md" | wc -l)
+# Each rule directory and each top-level rule file except general.md becomes one Claude skill.
+rule_skill_count=$(( $(find "$root/shared/rules" -mindepth 1 -maxdepth 1 -type d | wc -l) + $(find "$root/shared/rules" -maxdepth 1 -type f -name '*.md' ! -name general.md | wc -l) ))
 
 for shell in powershell bash; do
   [ -f "$root/generated/codex-$shell/AGENTS.md" ] && result PASS "generated output present ($shell)" || result FAIL "generated output missing ($shell); run build"

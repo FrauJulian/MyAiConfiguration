@@ -11,3 +11,5 @@ Apply these rules when defining TypeScript types, public function contracts, or 
 * Keep generic constraints meaningful and types readable. Avoid deep conditional or mapped types when a simpler model expresses the contract.
 * Keep compile-time types aligned with runtime schemas. If a schema changes, update its inferred types and tests so the two do not silently drift.
 * Avoid representing authorization state, validation success, or trusted input using a type assertion alone. Construct trusted values only after the required checks succeed.
+* Choose every type with `references/types.md`, which gives each language and runtime type its decision and cost.
+* Use `as const` objects with literal unions instead of `enum` and runtime `namespace`, and `#private` fields for run-time privacy; TypeScript `private` is compile-time only.

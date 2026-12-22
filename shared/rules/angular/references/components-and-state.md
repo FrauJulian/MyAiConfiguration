@@ -6,7 +6,7 @@ Apply these rules when creating or changing Angular components, directives, sign
 
 * Prefer standalone components, directives, and pipes for new work. Avoid introducing `NgModule` unless the existing architecture requires it.
 * Keep components small; move substantial business logic to a focused service or domain layer.
-* Use `ChangeDetectionStrategy.OnPush` unless there is a concrete reason not to, in both zone.js and zoneless applications.
+* On Angular 22+, OnPush is the default when `changeDetection` is omitted; leave it unset, and set `ChangeDetectionStrategy.Eager` (the deprecated `Default` renamed in 21.2) only for a documented reason. Below 22, set `ChangeDetectionStrategy.OnPush` explicitly unless there is a concrete reason not to.
 * Keep component state minimal, update it immutably, and never mutate shared state directly.
 * In new code on Angular 19+, use `input()` and `input.required()`, `output()` (an `OutputEmitterRef`, not a signal), `model()` for intended two-way bindings, and signal queries (`viewChild`, `viewChildren`, `contentChild`, `contentChildren`). Keep `@Input`, `@Output`, and decorator queries only where the surrounding code uses them.
 * Use the `host` object in component metadata instead of `@HostBinding` and `@HostListener` in new code.
@@ -15,7 +15,7 @@ Apply these rules when creating or changing Angular components, directives, sign
 
 ## Change Detection
 
-* Check whether the application uses zone.js or is zoneless: new applications are zoneless by default since Angular 21 (`provideZonelessChangeDetection`, stable since 20.2). Do not migrate between the two as a side effect of another task.
+* Check whether the application uses zone.js or is zoneless: since Angular 21, every application is zoneless unless it provides `provideZoneChangeDetection()`, which `ng update` adds to existing applications; `provideZonelessChangeDetection()` is redundant there. Do not migrate between the two as a side effect of another task.
 * In zoneless applications, change template-bound state only through signals, `markForCheck`, the `async` pipe, or template event handlers. Mutating plain fields in `setTimeout` or promise callbacks does not update the view.
 * Do not add `NgZone` APIs (`onStable`, `onMicrotaskEmpty`, `runOutsideAngular`) for rendering logic; use `afterNextRender` or `afterRenderEffect` for DOM work after rendering.
 
@@ -36,3 +36,4 @@ Apply these rules when creating or changing Angular components, directives, sign
 * Prefer Angular APIs and declarative templates over direct DOM manipulation; use `Renderer2` only when a rendering abstraction is actually needed.
 * When the application uses SSR, guard `window`, `document`, `localStorage`, and similar browser-only APIs with `isPlatformBrowser`, or run DOM access in `afterNextRender` or `afterRenderEffect`, which run only in the browser.
 * Clean up event listeners, observers, and timers, and avoid layout thrashing in performance-sensitive code.
+* On Angular 22+, declare root singletons with `@Service()` (shorthand for `@Injectable({providedIn: 'root'})`), and load heavy, rarely used services with `injectAsync()`.

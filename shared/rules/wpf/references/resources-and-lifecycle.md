@@ -35,3 +35,5 @@ Apply these rules when managing resources and styles, windows and dialogs, navig
 * Decode images at display size with `BitmapImage.DecodePixelWidth` or `DecodePixelHeight`.
 * Load file-based images with `BitmapCacheOption.OnLoad` and close the stream, so the file is not locked.
 * Call `Freeze()` on immutable bitmaps and brushes, and cache images only with a clear memory limit.
+* Merge shared resource dictionaries once at application or feature level; a `ResourceDictionary Source=` in every `UserControl` parses a new copy per instance.
+* Before decoding untrusted images in full, read the frame size through `BitmapDecoder` with `BitmapCreateOptions.DelayCreation` and reject oversized images.

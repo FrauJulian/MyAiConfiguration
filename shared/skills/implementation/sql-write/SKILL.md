@@ -10,7 +10,7 @@ Use when writing or changing SQL statements, schema definitions, or database mig
 ## Workflow
 
 1. Identify the database engine and version, target schema, affected callers, and expected data shape. Inspect existing migrations and SQL style first. Before relying on engine-specific syntax, transaction, locking, or migration behavior, MUST apply the implementation checkpoint in `technical-research`.
-2. Parameterize values and validate any dynamic identifiers against an allowlist. Preserve tenant boundaries and authorization filters in every query path. Apply `rules-security-data` for persistence and personal data.
+2. Parameterize values and validate any dynamic identifiers against an allowlist. Preserve tenant boundaries and authorization filters in every query path. Apply `rules/security/references/data.md` for persistence and personal data.
 3. Use least privilege: application identities get only the rights their queries need; migrations run under a separate identity that holds schema rights. Do not grant schema or admin rights to the application identity.
 4. For schema changes, consider existing rows, nullability, defaults, constraints, indexes, and deployment order. Prefer additive, backward-compatible steps when old and new application versions may overlap. Make migration scripts safe to re-run after a partial failure: guard steps with existence checks, or generate idempotent scripts (for EF Core, `dotnet ef migrations script --idempotent` where the provider supports it).
 5. For new or changed queries on large or hot tables, inspect the execution plan against representative data, and justify any new index by that plan and its write cost.

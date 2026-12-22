@@ -19,7 +19,7 @@ Apply these rules when writing view models, data bindings, property notification
 ## Property Change Notifications
 
 * Raise `PropertyChanged` only when a value actually changes, and keep dependent notifications explicit instead of hidden chains.
-* Use the project's MVVM library for notifications. Without one, prefer CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`; on partial properties from 8.4.1, which requires C# 14) or a base class using `[CallerMemberName]`. Avoid reflection- or proxy-based notification frameworks unless the project already uses one.
+* Use the project's MVVM library for notifications. Without one, prefer CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`; on partial properties from 8.4.0, without `LangVersion preview` from 8.4.1 with C# 14) or a base class using `[CallerMemberName]`. Avoid reflection- or proxy-based notification frameworks unless the project already uses one.
 
 ## Dependency Properties
 
@@ -29,3 +29,4 @@ Apply these rules when writing view models, data bindings, property notification
 ## Attached Properties and Behaviors
 
 * Use attached properties and behaviors for reusable view-specific behavior, never to hide business logic. Keep them focused, avoid global state in them, and clean up event handlers when they detach.
+* Use `Mode=OneTime` for values fixed after load, which skips change tracking, and never mirror `PasswordBox.Password` into a bindable string; read it once on submit.

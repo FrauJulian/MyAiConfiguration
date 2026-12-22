@@ -21,26 +21,17 @@ case "$(uname -s 2>/dev/null || true)" in
 esac
 source_agent_count=$(find "$root/shared/agents" -mindepth 1 -maxdepth 1 -type d | wc -l)
 source_skill_count=$(find "$root/shared/skills" -name SKILL.md | wc -l)
-mapfile -t rule_paths < <(cd "$root/shared/rules" && find . -mindepth 1 -type f -name '*.md' ! -name general.md | sed 's|^\./||' | sort)
+# Claude gets one rule skill per top-level rule file and per rule directory index.
+mapfile -t rule_paths < <(cd "$root/shared/rules" && { find . -mindepth 1 -maxdepth 1 -type f -name '*.md' ! -name general.md; find . -mindepth 2 -maxdepth 2 -type f -name index.md; } | sed 's|^\./||' | sort)
 rule_skill_count=${#rule_paths[@]}
 global_instructions=$(<"$root/shared/global-instructions.md")
 rule_skill_name() {
-  local path=$1 directory relative
-  if [[ "$path" != */* ]]; then printf 'rules-%s' "${path%.md}"; return; fi
-  directory=${path%%/*}
-  relative=${path#*/}
-  if [[ "$relative" == index.md ]]; then printf 'rules-%s' "$directory"; return; fi
-  relative=${relative#references/}
-  relative=${relative%.md}
-  relative=${relative//\//-}
-  printf 'rules-%s-%s' "$directory" "$relative"
+  if [[ "$1" == */index.md ]]; then printf 'rules-%s' "${1%/index.md}"; else printf 'rules-%s' "${1%.md}"; fi
 }
 for rule_path in "${rule_paths[@]}"; do
-  if [[ "$rule_path" != */* || "$rule_path" == */index.md ]]; then
-    skill_name=$(rule_skill_name "$rule_path")
-    expected_rule="\`rules/$rule_path\` / \`$skill_name\`"
-    printf '%s' "$global_instructions" | grep -Fq -- "$expected_rule"
-  fi
+  skill_name=$(rule_skill_name "$rule_path")
+  expected_rule="\`rules/$rule_path\` / \`$skill_name\`"
+  printf '%s' "$global_instructions" | grep -Fq -- "$expected_rule"
 done
 for shell in powershell bash; do
   for client in codex claude; do
@@ -63,10 +54,10 @@ for shell in powershell bash; do
     test "$(find "$package/skills" -name SKILL.md | wc -l)" -eq "$expected_skill_count"
     test ! -e "$package/skills/debugging/SKILL.md"
     if [ "$client" = claude ]; then
-      test -f "$package/skills/security-review/SKILL.md"
+      test -f "$package/skills/code-ui-review/references/api.md"
       test "$(find "$package/skills" -mindepth 3 -name SKILL.md | wc -l)" -eq 0
     else
-      test -f "$package/skills/reviews/security-review/SKILL.md"
+      test -f "$package/skills/reviews/code-ui-review/references/api.md"
     fi
     test ! -e "$package/skills/copywriting/SKILL.md"
     test ! -e "$package/skills/cro/SKILL.md"

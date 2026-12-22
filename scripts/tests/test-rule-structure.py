@@ -14,7 +14,7 @@ class RuleStructureTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.package = Path(directory.name)
-        self.write('rules/lang/index.md', '# Lang Rules\n\n| Topic | `references/a.md` | `rules-lang-a` |\n')
+        self.write('rules/lang/index.md', '# Lang Rules\n\n| Topic | `references/a.md` |\n')
         self.write('rules/lang/references/a.md', '# Lang A\n\n* Rule.\n')
         self.write('rules/git.md', '# Git Guidelines\n')
         self.write('AGENTS.md', 'Load `rules/lang/index.md` and `rules/git.md`.\n')
@@ -51,10 +51,23 @@ class RuleStructureTests(unittest.TestCase):
         self.write('AGENTS.md', 'Load `rules/lang/gone.md`.\n')
         self.assertRejected('routes to missing rule')
 
+    def test_rejects_skill_route_to_missing_topic_rule(self):
+        self.write('skills/review/SKILL.md', 'Apply `rules/lang/references/a.md` and `rules/lang/references/gone.md`.\n')
+        self.assertRejected('routes to missing rule rules/lang/references/gone.md')
+
     def test_rejects_claude_route_to_missing_skill(self):
-        self.write('CLAUDE.md', 'Invoke `rules-lang-a` and `rules-missing`.\n')
-        self.write('skills/rules-lang-a/SKILL.md', '---\nname: rules-lang-a\n---\n')
+        self.write('CLAUDE.md', 'Invoke `rules-lang`.\n')
+        self.write('skills/rules-lang/SKILL.md', '---\nname: rules-lang\n---\n')
+        VALIDATE.validate_rule_routing(self.package)
+        self.write('CLAUDE.md', 'Invoke `rules-lang` and `rules-missing`.\n')
         with self.assertRaisesRegex(ValueError, 'missing skill rules-missing'):
+            VALIDATE.validate_rule_routing(self.package)
+
+    def test_rejects_skill_route_to_removed_topic_skill(self):
+        self.write('CLAUDE.md', 'Invoke `rules-lang`.\n')
+        self.write('skills/rules-lang/SKILL.md', '---\nname: rules-lang\n---\n')
+        self.write('skills/review/SKILL.md', 'Load `rules-lang-a`.\n')
+        with self.assertRaisesRegex(ValueError, 'missing skill rules-lang-a'):
             VALIDATE.validate_rule_routing(self.package)
 
 

@@ -69,6 +69,21 @@
       ],
       "files": [],
       "id": 5
+    },
+    {
+      "id": 6,
+      "prompt": "Azure DevOps work item 4812 just says: 'Customers should be able to export their invoices.' Turn it into something we can build and verify.",
+      "expected_output": "Reads item 4812 and its comments first, inspects the current invoice code through research, and returns the fixed output template: outcome title, Given/When/Then criteria including an empty result and a failing export, out of scope, assumptions, size with driver. Because export spans formats and permissions, it splits into vertical slices (for example 'export one invoice as PDF', 'export a date range as CSV'), each with its own criteria, never 'backend' and 'UI'. The export format choice goes to business-review instead of being guessed. It offers a draft for the item and its children and writes nothing until the user confirms.",
+      "assertions": [
+        "Reads the existing work item before defining it",
+        "Writes acceptance criteria as Given/When/Then including at least one failure or edge case",
+        "Splits into vertical slices with their own criteria rather than by layer",
+        "Routes an open product decision to business-review instead of inventing it",
+        "Uses the template fields Title, Description, Acceptance criteria, Out of scope, Size, Children",
+        "Offers a tracker draft and does not create or update items without confirmation",
+        "Names implementation as the next step with the criteria feeding test-write"
+      ],
+      "files": []
     }
   ]
 }

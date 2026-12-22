@@ -22,10 +22,20 @@ Load this skill before the first search; retain and apply it to every subsequent
 
 ## Repository
 
-1. Locate the entry point. Known path, symbol, exact string, or configuration key: read it directly or search with `rg`. Unknown identifiers or behavior questions: run semantic retrieval first through `semantic-search` when installed. Skip it when a file listing of a small repository already shows the candidate files: read those directly.
+1. Locate the entry point. Known path, symbol, exact string, or configuration key: read it directly or search with `rg`. Unknown identifiers or behavior questions: run semantic retrieval first through `semantic-search` when installed. Without it, or when it finds nothing relevant, use [Lexical search](#lexical-search). Skip both when a file listing of a small repository already shows the candidate files: read those directly.
 2. Trace the flow from entry point through shared helpers to observable behavior. Search callers and tests of every symbol you will change.
 3. Check related implementations, tests, configuration, and documentation. Note established conventions and where they differ across clients, shells, or platforms.
 4. Verify the version the repository uses before relying on external behavior.
+
+### Lexical search
+
+Find code for a behavior question with `rg` alone:
+
+1. Derive candidate terms from the question: domain nouns and verbs, their synonyms, likely identifier spellings (`retryCount`, `retry_count`, `retry-count`), user-visible text, error messages, configuration keys, and route or command names.
+2. Search all candidates in one case-insensitive call that lists files with match counts, for example `rg -i -c -e retry -e backoff -e transient`. Add `-t <type>` or `-g '<glob>'` once the language or area is known. Match file names the same way: `rg --files | rg -i 'retry|transport'`.
+3. Read first the files with the most matches, and definitions before usages. Tests and documentation describe behavior in plain words, so include them.
+4. Use exact identifiers from those files for the next searches. When terms stay cold, search history: `git log -S '<term>'` or `git log -i --grep '<term>'` names the commits and files that introduced the behavior.
+5. When the question spans many directories, delegate the sweep to a read-only search subagent if the client has one, and keep only its conclusion.
 
 ## After each search
 

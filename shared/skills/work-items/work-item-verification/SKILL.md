@@ -5,7 +5,7 @@ description: Use when checking whether completed work satisfies a work item, tic
 
 # Work Item Verification
 
-Decide whether a completed change is done. Act as a verifier: inspect existing evidence and run only cheap checks that settle a specific criterion, never a full suite or a new architecture review. For a code review of the change itself, use `review-pull-request`.
+Decide whether a completed change is done. Act as a verifier: inspect existing evidence and run only cheap checks that settle a specific criterion, never a full suite or a new architecture review. For a code review of the change itself, use `code-ui-review`.
 
 ## 1. Collect the criteria
 
@@ -18,6 +18,7 @@ Decide whether a completed change is done. Act as a verifier: inspect existing e
 - Use direct evidence: changed files, observable behavior, command output, test results, or a user-confirmed outcome.
 - Reuse adequate existing evidence before running a check, and run only checks that answer the criterion.
 - A successful build is not proof of behavioral criteria.
+- Read the delivery state from the tracker as evidence: the linked pull request and its status, open review threads, and the pipeline result for the commit that contains the change. A failed or missing pipeline run, an unmerged pull request, or an unresolved blocking thread is a blocker; name it.
 - For criteria that rely on external technology behavior, apply the verification checkpoint in `technical-research`: compare the actual sources and versions with the implementation, not merely whether a lookup happened.
 
 ## 3. Check the Definition of Done
@@ -50,10 +51,11 @@ Verdict: complete | not complete
 | <criterion, marked "derived" if inferred> | met / unmet / unverified | <file:line, command and result, or reason> |
 
 Definition of Done: passed | failed (<item>)
+Delivery: <pull request and status>, pipeline <result and run link>, open blocking threads <count>
 Not run: <check> (<reason>)
 Open decisions: <only if any>
 ```
 
 ## Writing back
 
-Do not change the work item's state, fields, or comments unless the user asks for that specific action. Any write follows the remote-system rules (`rules-microsoft`), and a state change such as Resolved happens only when the verdict is complete.
+Offer the report as a ready comment for the work item, and, when the verdict is complete, the state change (such as Resolved). Post the comment or change the state only after the user confirms that specific write, following the remote-system rules (`rules-microsoft`); a state change happens only when the verdict is complete.

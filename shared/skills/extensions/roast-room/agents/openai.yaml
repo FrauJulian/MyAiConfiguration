@@ -1,3 +1,3 @@
-# Codex: run this skill only when the user names it ($roast-room or /skills); Claude uses disable-model-invocation.
+# Codex: implicit invocation stays on so business-review can start it; its description and plugin-workflow limit when.
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

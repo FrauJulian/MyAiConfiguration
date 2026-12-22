@@ -14,7 +14,7 @@ The agent may edit files and run read-only Git commands (status, diff, log, show
 
 Permission does not carry over: a commit request does not allow a push, and a push does not allow a pull request. General requests such as "finish this", "fix this", or "implement this" never authorize a Git write. When in doubt, leave changes uncommitted.
 
-Create commits only with `git commit` and push only with `git push`; never publish code through REST or hosting-provider APIs. Pull requests and their comments, votes, and merges on Azure DevOps, Gitea, or other hosts are remote writes under the remote-system rules (`rules/microsoft.md` / `rules-microsoft`).
+Create commits only with `git commit` and push only with `git push`; never publish code through REST or hosting-provider APIs. Pull requests and their comments, votes, and merges on Azure DevOps, GitHub, or other hosts are remote writes under the remote-system rules (`rules/microsoft.md` / `rules-microsoft`).
 
 ## Branches
 

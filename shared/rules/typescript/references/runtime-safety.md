@@ -13,3 +13,4 @@ Apply these rules when handling API payloads, user input, browser data, or other
 * Bound input size, nesting, parsing work, and response size before processing untrusted JSON or other structured data.
 * Throw only `Error` objects, never strings or plain objects, and chain the original error with `{ cause }` when wrapping it. Keep `useUnknownInCatchVariables` (part of `strict`) and narrow caught values before use. Use one error model per layer, exceptions or result types, and never swallow errors silently.
 * Do not use binary floating point for money or other exact decimals; use integer minor units or a decimal library. Exchange dates as ISO 8601 in UTC, and format numbers, dates, and currencies for users with `Intl`.
+* Assign `JSON.parse` results to `unknown`, because they are typed `any`, and compare URLs by parsed `origin` and `protocol` (`URL.parse`), never by string prefix.

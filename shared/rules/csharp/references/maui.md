@@ -5,7 +5,7 @@ Apply these rules when building or changing .NET MAUI apps. Performance and cros
 ## Performance
 
 * Measure before optimizing, on real devices in `Release` builds: profile startup and hot paths with `dotnet-trace` or the MAUI profiling tooling, and compare against a baseline. Emulators and `Debug` builds do not show shipping performance.
-* Choose the compilation strategy per platform and record why: ReadyToRun (the `Release` default, with `MauiEnableFullReadyToRun` for faster startup at a larger package), or NativeAOT for the smallest size and fastest startup where the app and its libraries are trim and AOT compatible. On Android, ReadyToRun requires `PublishTrimmed=true`.
+* Choose the compilation strategy per platform and record why. On .NET 11+ (CoreCLR), `Release` uses composite ReadyToRun, partial on Android unless `MauiEnableFullReadyToRun` trades package size for faster startup; Android ReadyToRun requires `PublishTrimmed=true`. On MAUI 8 to 10, `Release` uses Mono AOT. NativeAOT (`PublishAot`) gives the smallest size and fastest startup where the app and its libraries are trim and AOT compatible; it is experimental on Android. Do not set `UseMonoRuntime=true` on .NET 11 (NETSDK1242).
 * Keep the app trim and AOT safe: compiled bindings with `x:DataType` everywhere, no reflection-based serialization or DI scanning, and no trim warnings left unexplained.
 * Keep startup lean: register services in `MauiProgram` without doing work there, defer non-essential initialization until after the first page renders, and load data asynchronously.
 * Use `CollectionView` (not the deprecated `ListView`) with simple, flat item templates, and virtualize long lists. Avoid nested scroll views and per-item heavy converters or bindings.
@@ -26,3 +26,4 @@ Apply these rules when building or changing .NET MAUI apps. Performance and cros
 * Expect suspension and termination: persist essential state in lifecycle events and restore it on resume.
 * Set `SemanticProperties.Description` and `SemanticProperties.Hint` on meaningful images and controls without a visible label.
 * Build and test `Release` builds with trimming on every platform you ship. Trimming, AOT, and platform differences surface only there.
+* On .NET 10+, generate XAML at build time (`<MauiXamlInflator>SourceGen</MauiXamlInflator>`) for faster startup and build-time binding diagnostics.

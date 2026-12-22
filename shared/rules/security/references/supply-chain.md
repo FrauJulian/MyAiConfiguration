@@ -12,3 +12,5 @@ Apply these rules when changing dependencies, packages, plugins, builds, contain
 * Verify artifact provenance and integrity before release or installation; avoid downloading and executing unverified content dynamically.
 * Build containers from minimal, pinned base images, run them as a non-root user with a read-only filesystem where possible, and never bake secrets into image layers or build arguments.
 * Keep infrastructure as code reviewed and least privilege: no public storage, open ports, or wildcard IAM permissions by default, encryption enabled, and security-relevant settings checked in review or by policy tooling.
+* Install from the committed lockfile in frozen mode, and block dependency install and build scripts by default, allowing them only for reviewed packages; the language rules name the package-manager settings.
+* Delay adoption of new dependency releases with a cooldown period, and exempt urgent security fixes deliberately. Publish your own packages through trusted publishing (OIDC) with provenance and phishing-resistant 2FA, and disallow long-lived publish tokens.

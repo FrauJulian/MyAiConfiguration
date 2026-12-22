@@ -39,6 +39,19 @@
         "Keeps queries within the requested window"
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Checkout API in production returns 500s since about 09:40 UTC. Find out why.",
+      "expected_output": "Starts with triage: checks whether the errors are still occurring, the current error rate, and who is affected, and reports that first; because it is ongoing and customer-facing, it lists mitigation options (not executed) immediately. Then scopes, lists changes before onset, and searches Azure DevOps for existing bugs or incidents with the same exception before analyzing. Evidence in the report uses Grafana deeplinks. At the end it offers a bug draft with the handoff line and evidence links, linked to any known issue, and creates nothing without confirmation.",
+      "assertions": [
+        "Performs triage (ongoing, severity, affected users) before the full analysis",
+        "Lists mitigation options early for an ongoing high-impact incident without executing any",
+        "Searches for known bugs or incidents with the same error",
+        "Cites evidence as Grafana deeplinks where possible",
+        "Offers an Azure DevOps bug draft and creates it only after confirmation"
+      ],
+      "files": []
     }
   ]
 }

@@ -7,8 +7,11 @@ $doctorAst = [System.Management.Automation.Language.Parser]::ParseFile($doctorPa
 $probe = $doctorAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-DoctorCommand' }, $true)
 if (-not $probe) { throw 'Doctor command probe is missing.' }
 Invoke-Expression $probe.Extent.Text
+. (Join-Path $root 'shared/hooks/scripts/Resolve-Python.ps1')
+# The bare python name is missing where only the py launcher is installed; reuse doctor's resolver.
+$python = Get-PythonCommand -Required
 foreach ($code in @(0, 7)) {
-    $result = Invoke-DoctorCommand -Command 'python' -Arguments @('-c', "import sys; print('fixture 1.0'); print('fixture warning', file=sys.stderr); sys.exit($code)")
+    $result = Invoke-DoctorCommand -Command $python.Path -Arguments (@($python.Arguments) + @('-c', "import sys; print('fixture 1.0'); print('fixture warning', file=sys.stderr); sys.exit($code)"))
     if ($result.ExitCode -ne $code -or ($result.Output -join ' ') -notmatch 'fixture warning' -or ($result.Output -join ' ') -notmatch 'fixture 1.0') { throw 'Doctor must capture native warnings and preserve the exit code.' }
     if ($ErrorActionPreference -ne 'Stop') { throw 'Doctor command probe changed the caller error preference.' }
 }

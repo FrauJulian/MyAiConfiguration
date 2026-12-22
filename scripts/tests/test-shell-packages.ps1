@@ -17,19 +17,9 @@ foreach ($ruleFile in Get-ChildItem $rulesRoot -File -Filter '*.md' | Where-Obje
     $ruleLoadEntries += [pscustomobject]@{ Path = $ruleFile.Name; Skill = "rules-$($ruleFile.BaseName)" }
 }
 foreach ($ruleDirectory in Get-ChildItem $rulesRoot -Directory) {
-    foreach ($ruleFile in Get-ChildItem $ruleDirectory.FullName -File -Filter '*.md' -Recurse) {
-        $relative = $ruleFile.FullName.Substring($ruleDirectory.FullName.Length).TrimStart([char[]]@('\','/')).Replace('\','/')
-        if ($relative -eq 'index.md') {
-            $skill = "rules-$($ruleDirectory.Name)"
-            $ruleLoadEntries += [pscustomobject]@{ Path = "$($ruleDirectory.Name)/index.md"; Skill = $skill }
-        } else {
-            $parts = $relative.Substring(0, $relative.Length - 3).Split([char[]]@('/'))
-            $parts = @($parts | Where-Object { $_ -ne 'references' })
-            $skill = "rules-$($ruleDirectory.Name)-$($parts -join '-')"
-        }
-        if ($ruleSources.Skill -contains $skill) { throw "Duplicate generated rule skill name: $skill" }
-        $ruleSources += [pscustomobject]@{ Path = "$($ruleDirectory.Name)/$relative"; Skill = $skill }
-    }
+    $entry = [pscustomobject]@{ Path = "$($ruleDirectory.Name)/index.md"; Skill = "rules-$($ruleDirectory.Name)" }
+    $ruleSources += $entry
+    $ruleLoadEntries += $entry
 }
 $ruleSkillCount = $ruleSources.Count
 $globalInstructions = Get-Content (Join-Path $root 'shared/global-instructions.md') -Raw
@@ -56,7 +46,7 @@ foreach ($shell in @('powershell','bash')) {
         if (-not (Test-Path "$package/$launcher/SKILL.md") -or -not (Test-Path "$package/$launcher/agents/openai.yaml")) { throw "Missing roast-room launcher in $package" }
         if ($client -eq 'codex' -and -not (Test-Path "$package/rules/my-ai-configuration.rules")) { throw "Missing Codex execpolicy rules in $package" }
         if (@(Get-ChildItem "$package/skills" -Filter SKILL.md -Recurse).Count -ne $expectedSkillCount) { throw "Missing skills in $package" }
-        $securityReview = if ($client -eq 'claude') { 'skills/security-review/SKILL.md' } else { 'skills/reviews/security-review/SKILL.md' }
+        $securityReview = if ($client -eq 'claude') { 'skills/code-ui-review/references/api.md' } else { 'skills/reviews/code-ui-review/references/api.md' }
         if ($client -eq 'claude' -and @(Get-ChildItem "$package/skills" -Filter SKILL.md -Recurse | Where-Object { $_.Directory.Parent.FullName -ne (Resolve-Path "$package/skills").Path }).Count) { throw "Nested Claude skills in $package" }
         if ((Test-Path "$package/skills/debugging/SKILL.md") -or -not (Test-Path "$package/$securityReview") -or (Test-Path "$package/skills/copywriting/SKILL.md") -or (Test-Path "$package/skills/cro/SKILL.md") -or -not (Test-Path "$package/skills/media/SKILL.md") -or (Test-Path "$package/skills/marketing-plan/SKILL.md") -or (Test-Path "$package/skills/social/SKILL.md")) { throw "Incorrect skill catalog in $package" }
         $diagnostics = if ($client -eq 'claude') { 'skills' } else { 'skills/diagnostics' }

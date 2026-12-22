@@ -103,6 +103,10 @@ def remind_search(event):
     used_qmd = 'qmd-search.mjs' in command
     if not used_qmd and tool not in SEARCH_TOOLS and not SEARCH_COMMAND.search(command):
         return
+    # A Grep or Glob scoped to one existing file searches a known location, which the reminder exempts.
+    path = tool_input.get('path')
+    if tool in SEARCH_TOOLS and isinstance(path, str) and path and Path(path).is_file():
+        return
     marker = search_marker(session)
     if marker.is_symlink():
         return
