@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -169,6 +170,50 @@ class SessionStateHookTests(unittest.TestCase):
                 events = (config / '.ai-session/telemetry.jsonl').read_text(encoding='utf-8-sig').splitlines()
                 self.assertEqual(len(events), 10)
                 self.assertTrue(all(json.loads(line)['event'] == 'compact' for line in events))
+
+    def test_session_start_reports_only_stale_memory(self):
+        def entry(kind, days):
+            modified = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat().replace('+00:00', 'Z')
+            return f'---\nname: x\nmetadata:\n  type: {kind}\n  modified: {modified}\n---\nprivate memory content\n'
+        for shell, executable in SHELLS:
+            if not executable or not Path(executable).exists():
+                continue
+            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                config = base / 'config'
+                shutil.copytree(ROOT / 'shared/hooks/scripts', config / 'hooks/scripts')
+                workspace = base / 'workspace'
+                workspace.mkdir()
+                memory = base / 'project ü' / 'memory'
+                memory.parent.mkdir()
+                event = {'cwd': str(workspace), 'hook_event_name': 'SessionStart',
+                         'transcript_path': str(memory.parent / 'session.jsonl')}
+                run = lambda **changes: self.run_hook(shell, executable, 'pointer', config, workspace,
+                                                      json.dumps({**event, **changes}))
+                self.assertEqual(run(), '')
+                memory.mkdir()
+                files = {'MEMORY.md': 'index', 'fresh.md': entry('project', 29), 'old.md': entry('project', 31),
+                         'link.md': entry('reference', 95), 'feedback.md': entry('feedback', 31),
+                         'user.md': entry('user', 91), 'broken.md': '---\nmodified: nonsense\n---\n',
+                         'body.md': 'no header\nmodified: 2000-01-01\n'}
+                for name, content in files.items():
+                    (memory / name).write_text(content, encoding='utf-8')
+                os.utime(memory / 'MEMORY.md', (0, 0))
+                output = run()
+                self.assertEqual([line for line in output.splitlines() if line.startswith('- ')],
+                                 ['- link.md (reference, 95 days)', '- user.md (user, 91 days)',
+                                  '- old.md (project, 31 days)'])
+                self.assertNotIn('private memory content', output)
+                os.utime(memory / 'broken.md', (0, 0))
+                self.assertIn('- broken.md (project, ', run())
+                for changes in ({'hook_event_name': 'PreCompact'}, {'transcript_path': None},
+                                {'transcript_path': 'relative/session.jsonl'}):
+                    self.assertEqual(run(**changes), '')
+                for name, content in files.items():
+                    self.assertEqual((memory / name).read_text(encoding='utf-8'), content)
+                for index in range(12):
+                    (memory / f'bulk{index}.md').write_text(entry('project', 200), encoding='utf-8')
+                self.assertIn('- and 6 more', run())
 
     def test_missing_workspace_state_succeeds_without_config_fallback(self):
         for shell, executable in SHELLS:

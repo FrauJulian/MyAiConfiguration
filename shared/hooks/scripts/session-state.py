@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import subprocess
@@ -26,6 +27,47 @@ def state_path(workspace):
 def show_pointer(path):
     if path.is_file():
         print('Task state is available at ' + str(path) + '; validate its workspace and goal before reuse.')
+
+
+def show_stale_memory(transcript):
+    # shortcut: finds memory only beside the transcript, resolve the repository root when worktrees or autoMemoryDirectory matter.
+    if not isinstance(transcript, str) or not Path(transcript).is_absolute():
+        return
+    now = datetime.now(timezone.utc)
+    stale = []
+    for path in (Path(transcript).parent / 'memory').glob('*.md'):
+        # Names reach the model's context, so skip any that could carry more than a file name.
+        if path.name == 'MEMORY.md' or not re.fullmatch(r'[\w .-]{1,100}', path.name):
+            continue
+        try:
+            with path.open(encoding='utf-8-sig', errors='replace') as source:
+                parts = re.split(r'^---\s*$', source.read(8192), maxsplit=2, flags=re.M)
+            header = parts[1] if len(parts) == 3 and not parts[0].strip() else ''
+            fields = dict(re.findall(r'^\s*(type|modified):\s*["\']?([^\s"\']+)', header, flags=re.M))
+            try:
+                modified = datetime.fromisoformat(fields['modified']).astimezone(timezone.utc)
+            except (KeyError, ValueError, OverflowError):
+                modified = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+        except OSError:
+            continue
+        kind = fields.get('type')
+        if kind not in ('user', 'feedback', 'reference'):
+            kind = 'project'
+        age = (now - modified).days
+        if age >= (90 if kind in ('user', 'feedback') else 30):
+            stale.append((age, path.name, kind))
+    if not stale:
+        return
+    stale.sort(reverse=True)
+    print('Stale memory in ' + str(Path(transcript).parent / 'memory') + ':')
+    for age, name, kind in stale[:10]:
+        print(f'- {name} ({kind}, {age} days)')
+    if len(stale) > 10:
+        print(f'- and {len(stale) - 10} more')
+    print('Do not rely on these entries before checking them against the current source. If confirmed, write '
+          '"Verified: <today>" into the entry; if wrong, correct it or delete it with its MEMORY.md line. '
+          'Confirm or delete project and reference entries of 90 days or more this session, after the user\'s task. '
+          'For user and feedback entries, ask the user only if they conflict with current instructions; never delete them unasked.')
 
 
 def git_identity(workspace):
@@ -58,6 +100,8 @@ def hook_pointer():
         event = json.loads(raw) if raw.strip() else {}
         if not isinstance(event, dict):
             return
+        if event.get('hook_event_name') == 'SessionStart':
+            show_stale_memory(event.get('transcript_path'))
         show_pointer(state_path(event.get('cwd', os.getcwd())))
     except (ValueError, OSError, RecursionError):
         return

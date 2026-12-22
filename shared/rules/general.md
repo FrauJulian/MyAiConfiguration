@@ -25,6 +25,10 @@ Before an open search (unknown locations or identifiers, behavior questions, dis
 Known paths, symbols, strings, or errors use direct reads or `rg`. Unknown identifiers and behavior questions follow the repository route in `research`.
 For unknown identifiers, apply installed `semantic-search`: semantic retrieval first, with its documented failure and rephrasing fallback.
 
+## Persistent memory
+
+When the client has persistent memory, save non-obvious project or environment facts there as soon as they are verified, especially those that took failed attempts to find, so later sessions do not relearn them. Update an existing entry instead of adding a duplicate, and never store secrets. Treat memory as a hint: check it against the current source before relying on it, and correct or delete wrong entries.
+
 ## Verification and documentation
 
 Verify in proportion to the risk: run the cheapest check that would catch the likely failure, and broaden it for security, data loss, integration, or cross-component risk. Report only checks that ran, with their result, and name failures and material gaps.

@@ -26,7 +26,9 @@ CORRECTION = re.compile(r"^\s*(?:nein|nope|no|falsch|wrong)\b"
 
 BLOCK_REASON = ('The last message claims completion for changed code but cites no check. Run the cheapest relevant check '
                 'and report its real result, or state plainly that it was not run and why.')
-CORRECTION_CONTEXT = ('This prompt may correct you. If it reveals a durable rule rather than a one-off fix, propose that rule '
+CORRECTION_CONTEXT = ('This prompt may correct you. If it reveals a durable fact or preference for this project only, save it to '
+                      'the client\'s persistent memory when it has one; no approval is needed. '
+                      'If it reveals a durable rule for all projects rather than a one-off fix, propose that rule '
                       'in one line and ask for approval. After approval, store it in the user\'s configuration repository: '
                       '`shared/` for all clients, or `scripts/commands/add-instruction` for one client. Ask for the '
                       'repository path if unknown. Never change instructions without approval.')
